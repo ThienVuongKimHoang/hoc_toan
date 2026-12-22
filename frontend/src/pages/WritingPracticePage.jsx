@@ -32,8 +32,10 @@ const PARAGRAPHS = {
 const RUBRIC = [
   ['accuracy', 'Chính xác', 2, 'Nội dung đúng và đủ cho bước này (với Task 1: khớp số liệu biểu đồ)'],
   ['taskFit', 'Đúng yêu cầu bước', 2, 'Câu có làm đúng việc của bước này không (paraphrase, overview, nêu quan điểm…)'],
-  ['range', 'Độ đa dạng từ & cấu trúc', 3, '1 = đúng nhưng đơn giản · 2 = có từ ít phổ biến hoặc câu phức tốt · 3 = mức band 8–9'],
+  ['range', 'Độ đa dạng từ & cấu trúc', 4, '1 = đúng nhưng phổ thông/học thuộc (band 6) · 2 = tốt (band 7) · 3 = rất tốt (band 8) · 4 = xuất sắc (band 9)'],
 ]
+// Kết quả chấm trước khi đổi thang (chưa có field rubric): range tối đa 3, band = 4 + …
+const isOldRubric = r => !r.rubric
 
 const countWords = t => (t.trim().match(/\S+/g) || []).length
 const fmtDt = iso => iso ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''
@@ -382,7 +384,7 @@ function SentenceResult({ attempt, onUse, onNext, nextLabel }) {
 
       {r.checks && (
         <div className="wr-checks">
-          {RUBRIC.map(([k, label, max, desc]) => (
+          {RUBRIC.map(([k, label, max0, desc]) => { const max = k === 'range' && isOldRubric(r) ? 3 : max0; return (
             <div key={k} className="wr-check" title={desc}>
               <span className="wr-check-label">{label}</span>
               <span className="wr-check-dots">
@@ -390,9 +392,9 @@ function SentenceResult({ attempt, onUse, onNext, nextLabel }) {
               </span>
               <span className="wr-check-val">{r.checks[k] ?? 0}/{max}</span>
             </div>
-          ))}
+          ) })}
           <div className="wr-check-formula">
-            Band = 4 + ½ × (Chính xác + Đúng yêu cầu) + Độ đa dạng{errors.length > 0 ? ' − lỗi (0.5 lỗi nhỏ, 1 lỗi nặng)' : ''}
+            Band = {isOldRubric(r) ? 4 : 3} + ½ × (Chính xác + Đúng yêu cầu) + Độ đa dạng{errors.length > 0 ? ' − lỗi (0.5 lỗi nhỏ, 1 lỗi nặng' + (isOldRubric(r) ? '' : ', trừ tối đa 1.5') + ')' : ''}
           </div>
         </div>
       )}

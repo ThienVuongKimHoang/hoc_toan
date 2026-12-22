@@ -8,17 +8,21 @@ import FillBlankPractice from '../components/FillBlankPractice.jsx'
 import SentencePractice from '../components/vocab/SentencePractice.jsx'
 import {
   IconArrowLeft, IconSearch, IconX, IconTarget, IconPencil, IconRobot,
-  IconBookmark, IconTrash, IconChevronRight,
+  IconBookmark, IconTrash, IconList, IconGrid,
 } from '../components/VocabIcons.jsx'
+import WordRow from '../components/vocab/WordRow.jsx'
+import { BANDS, bandOf, bandRank } from '../utils/vocabBand.js'
 import '../components/vocab/vocab.css'
 
 // Ôn luyện IELTS (từ vựng) — thử nghiệm riêng tư 1 tài khoản.
 // Bộ từ: AWL (10 sublist) · NAWL · từ chủ đề IELTS band 7+ · "Nền tảng" (bộ 635 từ cũ).
 
-const PAGE_SIZE = 48
+const PAGE_SIZE = 60
 const SENTENCE_BATCH = 10
+const QUEUE_ADD_MAX = 100   // mỗi từ một request — giới hạn để không bắn hàng nghìn request
 
 const GROUPS = [
+  { id: 'all', label: 'Tất cả', desc: 'Toàn bộ kho từ. Lọc theo band, bộ từ hoặc tìm trực tiếp để ra đúng từ cần học.' },
   { id: 'mine', label: 'Từ đã lưu', desc: 'Từ và cụm bạn bôi đen để lưu khi luyện Reading / Writing.' },
   { id: 'awl', label: 'Học thuật AWL', desc: 'Academic Word List – 570 họ từ học thuật cốt lõi của IELTS Academic, học theo sublist 1 → 10 (sublist 1 phổ biến nhất).' },
   { id: 'topic', label: 'Chủ đề IELTS 7+', desc: 'Từ và cụm từ C1–C2 theo các chủ đề hay ra trong Writing Task 2 và Speaking Part 3.' },
@@ -32,15 +36,48 @@ const STATUS = [
   { id: 'learned', label: 'Đã thuộc' },
 ]
 
+const SORTS = [
+  { id: 'default', label: 'Theo bộ từ' },
+  { id: 'az', label: 'A → Z' },
+  { id: 'band-asc', label: 'Band thấp → cao' },
+  { id: 'band-desc', label: 'Band cao → thấp' },
+]
+const VIEW_KEY = 'vocab_view'
+
+// Bỏ dấu tiếng Việt để tìm "kinh te" vẫn ra "kinh tế"
+// rồi chuẩn hoá về dạng " tu1 tu2 " để chỉ khớp trọn âm tiết ("o nhiem" không khớp "sao nhiem")
+const fold = s => ' ' + (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd')
+  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '
+const groupOf = w => (w.category === 'mine' ? 'mine' : w.source)
+
+// Điểm khớp tìm kiếm (nhỏ = khớp tốt hơn), -1 = không khớp
+function matchScore(w, qEn, qVi) {
+  const en = w._en
+  if (en === qEn) return 0
+  if (en.startsWith(qEn)) return 1
+  if (w._enWords.some(t => t.startsWith(qEn))) return 2
+  if (w._family.some(f => f.startsWith(qEn))) return 3
+  if (en.includes(qEn)) return 4
+  if (w._colloc.includes(qEn)) return 5
+  if (qVi.length > 2) {
+    if (w._vi.startsWith(qVi.trimEnd())) return 6          // nghĩa bắt đầu bằng cụm cần tìm
+    if (w._vi.includes(qVi.trimEnd())) return 7            // cụm nằm trọn trong nghĩa
+  }
+  return -1
+}
+
 // "Đã thuộc" = trả lời đúng ≥ 3 lần và đúng nhiều hơn sai
 export const isLearned = p => !!p && p.correctCount >= 3 && p.correctCount > p.wrongCount
 const isToday = iso => iso && new Date(iso).toDateString() === new Date().toDateString()
 
 export default function VocabPage({ onBack }) {
-  const [group, setGroup] = useState('awl')
-  const [category, setCategory] = useState(null)       // null = lưới chủ đề
+  const [group, setGroup] = useState('all')
+  const [category, setCategory] = useState(null)       // null = mọi chủ đề trong bộ
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
+  const [bands, setBands] = useState([])               // [] = mọi band
+  const [sort, setSort] = useState('default')
+  const [view, setView] = useState(() => localStorage.getItem(VIEW_KEY) || 'list')
   const [page, setPage] = useState(1)
   const [selectedWord, setSelectedWord] = useState(null)
   const [progress, setProgress] = useState({})
@@ -62,7 +99,15 @@ export default function VocabPage({ onBack }) {
   }, [])
 
   // Bộ từ tĩnh + từ tự lưu (id ≥ 100000, category 'mine')
-  const allWords = useMemo(() => [...vocabulary, ...mine.map(w => ({ ...w, category: 'mine' }))], [mine])
+  // Kèm chỉ mục tìm kiếm (_en, _vi…) tính sẵn một lần
+  const allWords = useMemo(() => [...vocabulary, ...mine.map(w => ({ ...w, category: 'mine' }))].map((w, i) => {
+    const en = w.word.toLowerCase()
+    const vi = fold(w.vietnamese)
+    return {
+      ...w, _i: i, _en: en, _enWords: en.split(/[\s-]+/), _vi: vi,
+      _family: (w.family || []).map(f => f.toLowerCase()), _colloc: (w.collocations || []).join(' | ').toLowerCase(),
+    }
+  }), [mine])
   const allCategories = useMemo(
     () => [...categories, { id: 'mine', label: 'Từ đã lưu', group: 'mine', count: mine.length }], [mine])
 
@@ -98,8 +143,7 @@ export default function VocabPage({ onBack }) {
   }, [progress, allWords])
 
   const groupCats = allCategories.filter(c => c.group === group)
-  const activeGroup = GROUPS.find(g => g.id === group)
-  const activeCat = allCategories.find(c => c.id === category)
+  const activeGroup = GROUPS.find(g => g.id === group) || GROUPS[0]
 
   const matchStatus = useCallback(w => {
     const p = progress[w.id]
@@ -109,20 +153,70 @@ export default function VocabPage({ onBack }) {
     return true
   }, [progress, status])
 
-  const q = search.toLowerCase().trim()
-  const filtered = useMemo(() => {
-    if (!q && !category) return []
-    return allWords.filter(w => {
-      if (q) {
-        const hit = w.word.toLowerCase().includes(q) || w.vietnamese.toLowerCase().includes(q)
-        if (!hit) return false
-      } else if (w.category !== category) return false
-      return matchStatus(w)
-    })
-  }, [q, category, matchStatus, allWords])
+  const q = search.trim()
+  // Bước 1: lọc theo tìm kiếm + trạng thái (dùng chung cho mọi bộ đếm)
+  const base = useMemo(() => {
+    const qEn = q.toLowerCase()
+    const qVi = fold(q)
+    const out = []
+    for (const w of allWords) {
+      let score = 0
+      if (qEn) {
+        score = matchScore(w, qEn, qVi)
+        if (score < 0) continue
+      }
+      if (matchStatus(w)) out.push({ w, score })
+    }
+    return out
+  }, [allWords, q, matchStatus])
 
-  useEffect(() => { setPage(1) }, [q, category, status])
+  const inBand = useCallback(w => !bands.length || bands.includes(bandOf(w)?.id), [bands])
+  const inGroup = useCallback(w => group === 'all' || groupOf(w) === group, [group])
+  const inCat = useCallback(w => !category || w.category === category, [category])
+
+  // Số từ ở mỗi lựa chọn, tính theo các bộ lọc còn lại — biết trước bấm vào ra bao nhiêu từ
+  const { bandCounts, groupCounts, catCounts, elsewhere } = useMemo(() => {
+    const bc = {}, gc = { all: 0 }, cc = {}
+    let other = 0
+    for (const { w } of base) {
+      const b = inBand(w)
+      if (inGroup(w) && inCat(w)) { const id = bandOf(w)?.id; if (id) bc[id] = (bc[id] || 0) + 1 }
+      if (b) {
+        gc.all++
+        const g = groupOf(w)
+        gc[g] = (gc[g] || 0) + 1
+        if (inGroup(w)) cc[w.category] = (cc[w.category] || 0) + 1
+        else other++
+      }
+    }
+    return { bandCounts: bc, groupCounts: gc, catCounts: cc, elsewhere: other }
+  }, [base, inBand, inGroup, inCat])
+
+  const filtered = useMemo(() => {
+    const rows = base.filter(({ w }) => inBand(w) && inGroup(w) && inCat(w))
+    const cmp = {
+      default: (a, b) => (q ? a.score - b.score : 0) || a.w._i - b.w._i,
+      az: (a, b) => a.w._en.localeCompare(b.w._en),
+      'band-asc': (a, b) => bandRank(a.w) - bandRank(b.w) || a.w._i - b.w._i,
+      'band-desc': (a, b) => (bandRank(b.w) % 99) - (bandRank(a.w) % 99) || a.w._i - b.w._i,
+    }[sort]
+    return rows.sort(cmp).map(r => r.w)
+  }, [base, inBand, inGroup, inCat, sort, q])
+
+  useEffect(() => { setPage(1) }, [q, category, status, group, bands, sort])
   const paginated = filtered.slice(0, page * PAGE_SIZE)
+
+  const hasFilter = !!q || bands.length > 0 || group !== 'all' || !!category || status !== 'all'
+  function resetFilters() {
+    setSearch(''); setBands([]); setGroup('all'); setCategory(null); setStatus('all')
+  }
+  function toggleBand(id) {
+    setBands(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]))
+  }
+  function changeView(v) {
+    setView(v)
+    localStorage.setItem(VIEW_KEY, v)
+  }
 
   const toggleQueue = useCallback((word) => {
     const next = !queueIds.has(word.id)
@@ -187,8 +281,6 @@ export default function VocabPage({ onBack }) {
     setShowQueuePanel(false)
   }
 
-  const listWords = filtered
-  const showList = !!q || !!category
 
   return (
     <div className="tool-page">
@@ -264,87 +356,123 @@ export default function VocabPage({ onBack }) {
             <div className="vp-search vp-search--wide">
               <IconSearch size={16} className="vp-search-icon" />
               <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-                placeholder="Tìm trong toàn bộ từ vựng (tiếng Anh hoặc tiếng Việt)…" />
+                placeholder="Tìm từ, họ từ, collocation hoặc nghĩa tiếng Việt (gõ không dấu cũng được)…" />
               {search && <button className="vp-search-clear" onClick={() => setSearch('')} aria-label="Xoá tìm kiếm"><IconX size={14} /></button>}
             </div>
 
-            {!q && (
-              <div className="vp-groups" role="tablist">
-                {GROUPS.filter(g => g.id !== 'mine' || mine.length > 0).map(g => (
-                  <button key={g.id} role="tab" aria-selected={group === g.id}
-                    className={`vp-group${group === g.id ? ' active' : ''}`}
-                    onClick={() => { setGroup(g.id); setCategory(g.id === 'mine' ? 'mine' : null); setStatus('all') }}>
-                    {g.label}
-                    <span>{allCategories.filter(c => c.group === g.id).reduce((a, c) => a + (c.count || 0), 0)}</span>
+            <div className="vp-filter-row">
+              <span className="vp-filter-label">Band IELTS</span>
+              <div className="vp-band-chips">
+                <button className={`vp-bchip${bands.length === 0 ? ' active' : ''}`} onClick={() => setBands([])}>Mọi band</button>
+                {BANDS.map(b => (
+                  <button key={b.id} className={`vp-bchip vp-bchip--${b.id}${bands.includes(b.id) ? ' active' : ''}`}
+                    title={`Từ cấp ${b.cefr}`} onClick={() => toggleBand(b.id)} aria-pressed={bands.includes(b.id)}>
+                    {b.label}<span>{bandCounts[b.id] || 0}</span>
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="vp-groups" role="tablist">
+              {GROUPS.filter(g => g.id !== 'mine' || mine.length > 0).map(g => (
+                <button key={g.id} role="tab" aria-selected={group === g.id}
+                  className={`vp-group${group === g.id ? ' active' : ''}`}
+                  onClick={() => { setGroup(g.id); setCategory(null) }}>
+                  {g.label}
+                  <span>{groupCounts[g.id] || 0}</span>
+                </button>
+              ))}
+            </div>
+            <p className="vp-group-desc">{activeGroup.desc}</p>
+
+            {groupCats.length > 1 && (
+              <div className="vp-cat-chips">
+                <button className={`vp-cchip${!category ? ' active' : ''}`} onClick={() => setCategory(null)}>Tất cả chủ đề</button>
+                {groupCats.map(c => {
+                  const st = catStats[c.id] || { total: 0, learned: 0 }
+                  const pct = st.total ? Math.round((st.learned / st.total) * 100) : 0
+                  return (
+                    <button key={c.id} className={`vp-cchip${category === c.id ? ' active' : ''}`}
+                      onClick={() => setCategory(category === c.id ? null : c.id)}
+                      title={`${st.total} từ · đã thuộc ${st.learned}`}>
+                      {c.label}
+                      <span className="vp-cchip-n">{catCounts[c.id] || 0}</span>
+                      <i className="vp-cchip-bar" style={{ width: `${pct}%` }} />
+                    </button>
+                  )
+                })}
+              </div>
             )}
 
-            {!showList ? (
-              <>
-                <p className="vp-group-desc">{activeGroup.desc}</p>
-                <div className="vp-cat-grid">
-                  {groupCats.map(c => {
-                    const s = catStats[c.id] || { total: 0, learned: 0 }
-                    const pct = s.total ? Math.round((s.learned / s.total) * 100) : 0
-                    return (
-                      <button key={c.id} className="vp-cat-card" onClick={() => { setCategory(c.id); setStatus('all') }}>
-                        <span className="vp-cat-name">{c.label}</span>
-                        <span className="vp-cat-meta">{s.total} từ · đã thuộc {s.learned}</span>
-                        <span className="vp-cat-bar"><i style={{ width: `${pct}%` }} /></span>
-                        <span className="vp-cat-go">Học <IconChevronRight size={14} sw={2.2} /></span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </>
+            <div className="vp-toolbar">
+              <div className="vp-seg" role="group" aria-label="Trạng thái">
+                {STATUS.map(st => (
+                  <button key={st.id} className={status === st.id ? 'active' : ''} onClick={() => setStatus(st.id)}>{st.label}</button>
+                ))}
+              </div>
+              <label className="vp-sort">
+                <span>Sắp xếp</span>
+                <select value={sort} onChange={e => setSort(e.target.value)}>
+                  {SORTS.map(o => <option key={o.id} value={o.id}>{o.id === 'default' && q ? 'Liên quan nhất' : o.label}</option>)}
+                </select>
+              </label>
+              <div className="vp-seg vp-seg--icons" role="group" aria-label="Kiểu hiển thị">
+                <button className={view === 'list' ? 'active' : ''} onClick={() => changeView('list')} title="Danh sách gọn" aria-label="Danh sách gọn"><IconList size={15} /></button>
+                <button className={view === 'grid' ? 'active' : ''} onClick={() => changeView('grid')} title="Dạng thẻ" aria-label="Dạng thẻ"><IconGrid size={15} /></button>
+              </div>
+              <span className="vp-results-info">
+                <b>{filtered.length.toLocaleString('vi-VN')}</b> từ
+                {hasFilter && <button className="vp-reset" onClick={resetFilters}>Bỏ lọc</button>}
+              </span>
+            </div>
+
+            {filtered.length > 0 && (
+              <div className="vp-list-actions">
+                {filtered.length <= QUEUE_ADD_MAX ? (
+                  <button className="vp-btn vp-btn--sm vp-btn--ghost" onClick={() => addAllToQueue(filtered)}>
+                    <IconBookmark size={13} /> Thêm {filtered.length > 1 ? `${filtered.length} từ này` : 'từ này'} vào ôn
+                  </button>
+                ) : (
+                  <span className="vp-hint">Lọc còn ≤ {QUEUE_ADD_MAX} từ để thêm cả loạt vào hàng ôn</span>
+                )}
+                <button className="vp-btn vp-btn--sm vp-btn--primary" onClick={() => startPractice('sentence', filtered)}>
+                  <IconRobot size={13} /> Đặt câu với {Math.min(SENTENCE_BATCH, filtered.length)} từ ngẫu nhiên
+                </button>
+              </div>
+            )}
+
+            {filtered.length === 0 ? (
+              <div className="vp-empty">
+                <p>Không có từ nào phù hợp.</p>
+                {elsewhere > 0 && (
+                  <button className="vp-btn vp-btn--sm vp-btn--ghost" onClick={() => { setGroup('all'); setCategory(null) }}>
+                    Có {elsewhere} kết quả ở bộ từ khác — xem tất cả
+                  </button>
+                )}
+              </div>
             ) : (
               <>
-                <div className="vp-list-head">
-                  {!q && activeCat && activeCat.id !== 'mine' && (
-                    <button className="vp-crumb" onClick={() => setCategory(null)}>
-                      <IconArrowLeft size={14} sw={2.2} /> {activeGroup.label}
-                    </button>
-                  )}
-                  <h2>{q ? `Kết quả cho "${search.trim()}"` : activeCat?.label}</h2>
-                  {!q && listWords.length > 0 && (
-                    <div className="vp-list-actions">
-                      <button className="vp-btn vp-btn--sm vp-btn--ghost" onClick={() => addAllToQueue(listWords)}>
-                        <IconBookmark size={13} /> Thêm cả chủ đề vào ôn
-                      </button>
-                      <button className="vp-btn vp-btn--sm vp-btn--primary" onClick={() => startPractice('sentence', listWords)}>
-                        <IconRobot size={13} /> Đặt câu với {Math.min(SENTENCE_BATCH, listWords.length)} từ ngẫu nhiên
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                <div className="vp-status-tabs">
-                  {STATUS.map(s => (
-                    <button key={s.id} className={`vp-tab${status === s.id ? ' active' : ''}`} onClick={() => setStatus(s.id)}>{s.label}</button>
-                  ))}
-                  <span className="vp-results-info">{filtered.length} từ</span>
-                </div>
-
-                {filtered.length === 0 ? (
-                  <div className="vp-empty"><p>Không có từ nào phù hợp.</p></div>
+                {view === 'list' ? (
+                  <div className="vp-rows">
+                    {paginated.map(word => (
+                      <WordRow key={word.id} word={word} onClick={setSelectedWord}
+                        inQueue={queueIds.has(word.id)} learned={isLearned(progress[word.id])} />
+                    ))}
+                  </div>
                 ) : (
-                  <>
-                    <div className="vp-grid">
-                      {paginated.map(word => (
-                        <WordCard key={word.id} word={word} onClick={setSelectedWord}
-                          inQueue={queueIds.has(word.id)} learned={isLearned(progress[word.id])} />
-                      ))}
-                    </div>
-                    {paginated.length < filtered.length && (
-                      <div className="vp-load-more-wrap">
-                        <button className="vp-btn vp-btn--ghost" onClick={() => setPage(p => p + 1)}>
-                          Xem thêm ({filtered.length - paginated.length} từ còn lại)
-                        </button>
-                      </div>
-                    )}
-                  </>
+                  <div className="vp-grid">
+                    {paginated.map(word => (
+                      <WordCard key={word.id} word={word} onClick={setSelectedWord}
+                        inQueue={queueIds.has(word.id)} learned={isLearned(progress[word.id])} />
+                    ))}
+                  </div>
+                )}
+                {paginated.length < filtered.length && (
+                  <div className="vp-load-more-wrap">
+                    <button className="vp-btn vp-btn--ghost" onClick={() => setPage(p => p + 1)}>
+                      Xem thêm ({(filtered.length - paginated.length).toLocaleString('vi-VN')} từ còn lại)
+                    </button>
+                  </div>
                 )}
               </>
             )}

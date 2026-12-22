@@ -307,24 +307,35 @@ def chart_to_text(chart: Optional[dict]) -> str:
 RUBRIC_KEYS = ("accuracy", "taskFit", "range")
 
 
-RUBRIC_MAX = {"accuracy": 2, "taskFit": 2, "range": 3}
+RUBRIC_MAX = {"accuracy": 2, "taskFit": 2, "range": 4}
+# Tăng khi đổi thang chấm: kết quả cũ (thang khác) không được dùng lại cho câu nộp lại.
+RUBRIC_VERSION = 2
+MAX_ERROR_PENALTY = 1.5
 
 
 def sentence_band(checks: dict, errors: list) -> float:
-    """4 + 0.5×(accuracy + taskFit) + range, trừ lỗi. Đúng, ổn nhưng đơn giản (2,2,1) → 7.0;
-    từ vựng/cấu trúc tốt (2,2,2) → 8.0; chỉ câu thật sự xuất sắc (2,2,3) mới 9.0."""
-    band = 4.0 + 0.5 * (checks.get("accuracy", 0) + checks.get("taskFit", 0)) + checks.get("range", 0)
-    for e in errors:
-        band -= 1.0 if e.get("severity") == "major" else 0.5
+    """3 + 0.5×(accuracy + taskFit) + range, trừ lỗi (nhỏ −0.5, nặng −1, tổng trừ tối đa 1.5
+    vì lỗi đã kéo accuracy/range xuống — không để một câu nhiều lỗi nhỏ tụt về 2.0).
+    Đúng & làm đúng việc (2,2) thì band do range quyết định: câu đúng nhưng phổ thông/
+    học thuộc (range 1) → 6.0; tốt (2) → 7.0; rất tốt (3) → 8.0; xuất sắc (4) → 9.0."""
+    band = 3.0 + 0.5 * (checks.get("accuracy", 0) + checks.get("taskFit", 0)) + checks.get("range", 0)
+    penalty = sum(1.0 if e.get("severity") == "major" else 0.5 for e in errors)
+    band -= min(MAX_ERROR_PENALTY, penalty)
     return ielts._clamp_band(max(2.0, band))
 
 
 def _rubric_text(is_t1: bool) -> str:
     return f"""Score the sentence on 3 criteria (use these exact definitions):
-- "accuracy": is the content correct and complete for this step? 2 = fully accurate{" (matches the chart data)" if is_t1 else ""}; 1 = a minor inaccuracy or omission; 0 = wrong, off-topic or unfinished.
-- "taskFit": does the sentence do the job described in CURRENT STEP? 2 = clearly yes; 1 = partly (e.g. paraphrase stays very close to the task wording, overview includes too many numbers, thesis is vague); 0 = no.
-- "range" (0-3): vocabulary and grammar range. 3 = sophisticated and natural, the kind of sentence found in a band 8-9 script (precise less common vocabulary AND a complex structure, effortlessly); 2 = good range: some less common vocabulary or an effective complex structure; 1 = correct and clear but ordinary, mostly common words and a simple structure (most paraphrases of the task belong here); 0 = very basic or hard to understand. Be strict: 3 is rare.
-Judge "range" on what is written. Common, correct academic choices (show/illustrate/compare/depict, use/utilise, percentage/proportion/share) are ALL acceptable and must never be marked as errors."""
+- "accuracy": is the content correct and complete for this step? 2 = fully accurate{" (matches the chart data; sensible approximations such as 'around 90%' for 88% or 'just over a quarter' for 26% ARE accurate)" if is_t1 else ""}; 1 = a minor inaccuracy or omission; 0 = wrong, off-topic or unfinished.
+- "taskFit": does the sentence do the job described in CURRENT STEP? 2 = clearly yes; 1 = partly (e.g. paraphrase stays very close to the task wording, overview includes specific numbers or misses the main features, thesis is vague); 0 = no.
+- "range" (0-4): lexical and grammatical range AS A REAL IELTS EXAMINER SEES IT. Calibrate carefully — most sentences by intermediate learners are 1 or 2:
+  4 = exceptional (band 9): precise, natural, less common vocabulary AND flexible complex structure, effortless, nothing to improve. Extremely rare.
+  3 = very good (band 8): skilful, precise word choice (e.g. accurate collocations like "accounted for the lion's share", "a marginal decline") with a well-controlled complex structure, fully natural.
+  2 = good (band 7): some less common vocabulary used appropriately OR an effective complex structure, still with some ordinary or slightly awkward phrasing.
+  1 = adequate (band 6): correct and clear but ordinary — common words, simple structure, a paraphrase that mostly swaps synonyms for the task wording, or a memorised template.
+  0 = limited (band 5 or below): very basic, repetitive or hard to follow.
+Memorised openers and fillers ("it is obvious/clear/immediately apparent that", "the given chart demonstrates/illustrates", "namely", "as can be seen") do NOT count as range — judge only the rest of the sentence. Rare words used imprecisely or stacked for decoration LOWER range.
+Common, correct academic choices (show/illustrate/compare/depict, use/utilise, percentage/proportion/share) are acceptable and must never be marked as errors — but they also do not earn range above 1 on their own."""
 
 
 def grade_sentence(llm: LLM, prompt: dict, step: dict, sentence: str, previous: list[str],
@@ -365,7 +376,7 @@ The student is practising ONE sentence at a time for IELTS Academic Writing {"Ta
 {_rubric_text(is_t1)}
 
 Then list:
-- "errors": ONLY objective mistakes a strict examiner would penalise: grammar, spelling, wrong word or collocation, wrong meaning, data that contradicts the chart, missing required content. A word that is correct but which you would personally phrase differently is NOT an error. Empty array if none.
+- "errors": ONLY mistakes a strict examiner would penalise: grammar, spelling, articles, agreement, wrong word, an unnatural or non-native collocation a native writer would not use (e.g. "reached the highest figure in most of the causes", "gained the contrast data"), wrong meaning, data that contradicts the chart, missing required content. Read every phrase carefully: do not miss awkward phrasing just because the grammar is correct. A word that is correct and natural but which you would personally phrase differently is NOT an error; neither is a sensible rounded number. Empty array if none.
   - "error": exact substring copied character-by-character from the student sentence (1-8 words)
   - "fix": corrected replacement; "type": "grammar" | "vocab" | "coherence" | "task"
   - "severity": "minor" (does not block understanding) or "major" (changes meaning, wrong data, or a basic grammar error)
@@ -416,6 +427,7 @@ Return ONLY JSON:
         "dataCheck": str(data.get("dataCheck") or "") if is_t1 else "",
         "changeNote": str(data.get("changeNote") or "") if last_attempt else "",
         "model": llm.last_model,
+        "rubric": RUBRIC_VERSION,
     }
 
 

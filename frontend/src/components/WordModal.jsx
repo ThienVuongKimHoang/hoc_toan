@@ -3,6 +3,7 @@ import { generateExamples } from '../store/vocabStore.js'
 import { tokenizeIpa } from '../utils/ipa.js'
 import { IconX, IconSpeaker, IconBookmark, IconBookmarkFilled, IconRobot, IconRefresh, IconEye, IconLoader, IconPencil, IconTrash } from './VocabIcons.jsx'
 import { categoryLabel } from '../utils/vocabCategories.js'
+import BandBadge from './vocab/BandBadge.jsx'
 
 function speak(text) {
   window.speechSynthesis.cancel()
@@ -84,7 +85,7 @@ export default function WordModal({ word, inQueue, progress, onToggleQueue, onPr
 
         <p className="vp-modal-pos">
           {word.pos}
-          {word.level && <span className={`vp-level vp-level--${word.level}`}>{word.level}</span>}
+          <BandBadge word={word} />
         </p>
         <p className="vp-modal-viet">{word.vietnamese}</p>
         <div className="vp-modal-chips">

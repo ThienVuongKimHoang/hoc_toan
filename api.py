@@ -3828,12 +3828,13 @@ async def writing_grade_sentence(prompt_id: int, request: Request, caller: dict 
     # Nộp lại đúng câu đã chấm (chỉ khác khoảng trắng/hoa thường) → trả lại kết quả cũ,
     # để cùng một câu không bao giờ nhận hai band khác nhau.
     norm = lambda t: " ".join(t.split()).lower()
-    same = next((a for a in reversed(step_attempts)
-                 if norm(a["text"]) == norm(text) and "checks" in (a["result"] or {})), None)
+    # Chỉ dùng lại / so sánh với kết quả chấm cùng thang (rubric) hiện tại.
+    cur = [a for a in step_attempts if (a["result"] or {}).get("rubric") == writing_practice.RUBRIC_VERSION]
+    same = next((a for a in reversed(cur) if norm(a["text"]) == norm(text)), None)
     if same:
         result = dict(same["result"], repeated=True)
     else:
-        last = step_attempts[-1] if step_attempts else None
+        last = cur[-1] if cur else None
         try:
             result = await run_in_threadpool(
                 writing_practice.grade_sentence, _writing_llm(), data, step, text, previous, last)

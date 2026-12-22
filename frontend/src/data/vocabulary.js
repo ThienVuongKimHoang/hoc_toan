@@ -43,7 +43,7 @@ export const categories = [
     "id": "awl-6",
     "label": "AWL – Sublist 6",
     "group": "awl",
-    "count": 59
+    "count": 60
   },
   {
     "id": "awl-7",
@@ -73,7 +73,7 @@ export const categories = [
     "id": "nawl-1",
     "label": "NAWL – Phần 1",
     "group": "nawl",
-    "count": 142
+    "count": 143
   },
   {
     "id": "nawl-2",
@@ -157,7 +157,7 @@ export const categories = [
     "id": "media",
     "label": "Truyền thông & Quảng cáo",
     "group": "topic",
-    "count": 37
+    "count": 38
   },
   {
     "id": "ielts-health",
@@ -261,7 +261,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˌæksəˈdɛnəli",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 2,
@@ -272,7 +273,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "kəˈlɪʒən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 3,
@@ -283,7 +285,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "krəʃ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 4,
@@ -294,7 +297,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "dəˈbri",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 5,
@@ -305,7 +309,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "draʊn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 6,
@@ -316,7 +321,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ɪˈvækjəˌeɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 7,
@@ -327,7 +333,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˈɛvədənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 8,
@@ -338,7 +345,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˈfræʤəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 9,
@@ -349,7 +357,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˈfrægmənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 10,
@@ -360,7 +369,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "aɪˌdɛntəfəˈkeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 11,
@@ -371,7 +381,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˌɪˈnɛvətəbəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 12,
@@ -382,7 +393,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˌɪˈnɛvətəbli",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 13,
@@ -393,7 +405,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˈmɪnəməl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 14,
@@ -404,7 +417,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˈmoʊtərɪst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 15,
@@ -415,7 +429,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "plənʤ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 16,
@@ -426,7 +441,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "slæm",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 17,
@@ -437,7 +453,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "slæp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 18,
@@ -448,7 +465,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "slæʃ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 19,
@@ -459,7 +477,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "smæʃ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 20,
@@ -470,7 +489,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "snæp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 21,
@@ -481,7 +501,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "spɪl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 22,
@@ -492,7 +513,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "spɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 23,
@@ -503,7 +525,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "spaɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 24,
@@ -514,7 +537,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˈstəmbəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 25,
@@ -525,7 +549,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˈtræʤədi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 26,
@@ -536,7 +561,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "ˈtræʤɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 27,
@@ -547,7 +573,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "rɪst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 28,
@@ -558,7 +585,8 @@ export const vocabulary = [
     "topic": "Accidents",
     "category": "accidents",
     "ipa": "jɛl",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 29,
@@ -569,7 +597,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "əbˈsərd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 30,
@@ -580,7 +609,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈkæʒəwəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 31,
@@ -591,7 +621,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈkələrfəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 32,
@@ -602,7 +633,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈkrɪstəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 33,
@@ -613,7 +645,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈdɪfər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 34,
@@ -624,7 +657,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˌdɪfərˈɛnʧiˌeɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 35,
@@ -635,7 +669,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "dɪˈstɪŋkt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 36,
@@ -646,7 +681,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "dɪˈstɪŋkʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 37,
@@ -657,7 +693,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "dɪˈstɪŋktɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 38,
@@ -668,7 +705,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "dɪˈstɪŋgwɪʃ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 39,
@@ -679,7 +717,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ɪˈlæbərˌeɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 40,
@@ -690,7 +729,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈfæbrɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 41,
@@ -701,7 +741,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈfæbjələs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 42,
@@ -712,7 +753,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "feɪd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 43,
@@ -723,7 +765,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "feɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 44,
@@ -734,7 +777,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "geɪz",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 45,
@@ -745,7 +789,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈgoʊldən",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 46,
@@ -756,7 +801,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈgɔrʤəs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 47,
@@ -767,7 +813,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "greɪs",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 48,
@@ -778,7 +825,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "aɪˈdɛntɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 49,
@@ -789,7 +837,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "mægˈnɪfɪsənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 50,
@@ -800,7 +849,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈneɪkəd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 51,
@@ -811,7 +861,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈaʊtˌfɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 52,
@@ -822,7 +873,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "pæʧ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 53,
@@ -833,7 +885,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "rɪˈdɪkjələs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 54,
@@ -844,7 +897,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "roʊˈbəst",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 55,
@@ -855,7 +909,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈsɛksi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 56,
@@ -866,7 +921,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ʃeɪpt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 57,
@@ -877,7 +933,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "strænd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 58,
@@ -888,7 +945,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈstraɪkɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 59,
@@ -899,7 +957,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˈtɛksʧər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 60,
@@ -910,7 +969,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "θrɛd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 61,
@@ -921,7 +981,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "ˌtrænsfərˈmeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 62,
@@ -932,7 +993,8 @@ export const vocabulary = [
     "topic": "Appearance",
     "category": "appearance",
     "ipa": "twɪst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 63,
@@ -943,7 +1005,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "əˈpɑləˌʤi",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 64,
@@ -954,7 +1017,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ɑrˈtɪkjəˌleɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 65,
@@ -965,7 +1029,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "əˈsərt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 66,
@@ -976,7 +1041,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "əˈsərʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 67,
@@ -987,7 +1053,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "əˈʃʊrəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 68,
@@ -998,7 +1065,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "əˈʃʊr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 69,
@@ -1009,7 +1077,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˈbreɪkˌdaʊn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 70,
@@ -1020,7 +1089,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˈbrɔdli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 71,
@@ -1031,7 +1101,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˈklɛrəˌfaɪ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 72,
@@ -1042,7 +1113,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˈklɛrɪti",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 73,
@@ -1053,7 +1125,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "kənˈsil",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 74,
@@ -1064,7 +1137,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "kənˈsid",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 75,
@@ -1075,7 +1149,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "kənˈgræʧəˌleɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 76,
@@ -1086,7 +1161,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "kənˈsəlt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 77,
@@ -1097,7 +1173,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "kənˈsəltənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 78,
@@ -1108,7 +1185,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˌkɑnsəlˈteɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 79,
@@ -1119,7 +1197,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "kənˈveɪ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 80,
@@ -1130,7 +1209,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˌkɔrəˈspɑnd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 81,
@@ -1141,7 +1221,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˌkɔrəˈspɑndəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 82,
@@ -1152,7 +1233,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˌkɔrəˈspɑndənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 83,
@@ -1163,7 +1245,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "kju",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 84,
@@ -1174,7 +1257,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ɪnkˈwaɪər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 85,
@@ -1185,7 +1269,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˈɛnvəˌloʊp",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 86,
@@ -1196,7 +1281,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ɪkˈsplɪsət",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 87,
@@ -1207,7 +1293,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ɪkˈsplɪsətli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 88,
@@ -1218,7 +1305,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˈfræŋkli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 89,
@@ -1229,7 +1317,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˈʤɛsʧər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 90,
@@ -1240,7 +1329,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "hɪnt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 91,
@@ -1251,7 +1341,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˈmɛtəfɔr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 92,
@@ -1262,7 +1353,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "ˈɑbstəkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 93,
@@ -1273,7 +1365,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "pɔz",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 94,
@@ -1284,7 +1377,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "kˈwiri",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 95,
@@ -1295,7 +1389,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "rɪˈsɪpiənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 96,
@@ -1306,7 +1401,8 @@ export const vocabulary = [
     "topic": "Communication",
     "category": "communication",
     "ipa": "riˈmaɪndər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 97,
@@ -1317,7 +1413,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "sɪˈnɛrioʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 98,
@@ -1328,7 +1425,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˈsɛldəm",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 99,
@@ -1339,7 +1437,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "spæm",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 100,
@@ -1350,7 +1449,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˌægrɪˈkəlʧərəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 101,
@@ -1361,7 +1461,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˈægrɪˌkəlʧər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 102,
@@ -1372,7 +1473,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˈbækˌdrɑp",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 103,
@@ -1383,7 +1485,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "beɪ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 104,
@@ -1394,7 +1497,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "kəˈnæl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 105,
@@ -1405,7 +1509,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˈkætəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 106,
@@ -1416,7 +1521,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "keɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 107,
@@ -1427,7 +1533,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "klɪf",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 108,
@@ -1438,7 +1545,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˈkoʊstəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 109,
@@ -1449,7 +1557,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˈkəltəˌveɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 110,
@@ -1460,7 +1569,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˈhɑrvəst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 111,
@@ -1471,7 +1581,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "mɪl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 112,
@@ -1482,7 +1593,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˈpɛzənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 113,
@@ -1493,7 +1605,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "spɛkˈtækjələr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 114,
@@ -1504,7 +1617,8 @@ export const vocabulary = [
     "topic": "Countryside",
     "category": "countryside",
     "ipa": "ˈvɪlɪʤər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 115,
@@ -1515,7 +1629,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈeɪnʤəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 116,
@@ -1526,7 +1641,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈbɪʃəp",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 117,
@@ -1537,7 +1653,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "blɛs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 118,
@@ -1548,7 +1665,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈblɛsɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 119,
@@ -1559,7 +1677,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˌkɑŋgrəˈgeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 120,
@@ -1570,7 +1689,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "kəlt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 121,
@@ -1581,7 +1701,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈdimən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 122,
@@ -1592,7 +1713,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈdɛvəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 123,
@@ -1603,7 +1725,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "dɪˈvərs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 124,
@@ -1614,7 +1737,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "dɪˈvərsɪti",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 125,
@@ -1625,7 +1749,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "dɪˈvaɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 126,
@@ -1636,7 +1761,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈdɔktərɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 127,
@@ -1647,7 +1773,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈfaɪrˌwərk",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 128,
@@ -1658,7 +1785,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈhɛrɪtɪʤ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 129,
@@ -1669,7 +1797,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˌɪnˈdɪʤənəs",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 130,
@@ -1680,7 +1809,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈlɛgəsi",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 131,
@@ -1691,7 +1821,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "məŋk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 132,
@@ -1702,7 +1833,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "mɔsk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 133,
@@ -1713,7 +1845,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "mɪθ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 134,
@@ -1724,7 +1857,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈɔfərɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 135,
@@ -1735,7 +1869,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈpɛrɪʃ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 136,
@@ -1746,7 +1881,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈpæstər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 137,
@@ -1757,7 +1893,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "priʧ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 138,
@@ -1768,7 +1905,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˌprɛzərˈveɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 139,
@@ -1779,7 +1917,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈrɪʧuəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 140,
@@ -1790,7 +1929,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈseɪkrɪd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 141,
@@ -1801,7 +1941,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈsækrəˌfaɪs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 142,
@@ -1812,7 +1953,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "seɪnt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 143,
@@ -1823,7 +1965,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈsɛkjələr",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 144,
@@ -1834,7 +1977,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "sɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 145,
@@ -1845,7 +1989,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "sɪmˈbɑlɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 146,
@@ -1856,7 +2001,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "θiˈɑləʤi",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 147,
@@ -1867,7 +2013,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈtraɪbəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 148,
@@ -1878,7 +2025,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "traɪb",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 149,
@@ -1889,7 +2037,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "vaʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 150,
@@ -1900,7 +2049,8 @@ export const vocabulary = [
     "topic": "Culture and Religion",
     "category": "culture",
     "ipa": "ˈwərʃɪp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 151,
@@ -1911,7 +2061,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əbˈzɔrb",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 152,
@@ -1922,7 +2073,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈæbˌstrækt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 153,
@@ -1933,7 +2085,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əˈkædəmi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 154,
@@ -1944,7 +2097,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈækˌsɛnt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 155,
@@ -1955,7 +2109,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əˈkɑmplɪʃ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 156,
@@ -1966,7 +2121,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əˈkɑmplɪʃmənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 157,
@@ -1977,7 +2133,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əˈkjumjəˌleɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 158,
@@ -1988,7 +2145,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əˌkjumjəˈleɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 159,
@@ -1999,7 +2157,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌækwəˈzɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 160,
@@ -2010,7 +2169,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌædəpˈteɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 161,
@@ -2021,7 +2181,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ədˈmɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 162,
@@ -2032,7 +2193,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈæləˌkeɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 163,
@@ -2043,7 +2205,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌæləˈkeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 164,
@@ -2054,7 +2217,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əˈnæləʤi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 165,
@@ -2065,7 +2229,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əreɪ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 166,
@@ -2076,7 +2241,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əˈsaɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 167,
@@ -2087,7 +2253,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əˈteɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 168,
@@ -2098,7 +2265,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "əˈtɛndəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 169,
@@ -2109,7 +2277,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈbɛnʧˌmɑrk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 170,
@@ -2120,7 +2289,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "sərˈtɪfɪkət",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 171,
@@ -2131,7 +2301,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "kəmˈpəlsəri",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 172,
@@ -2142,7 +2313,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "kərˈɪkjələm",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 173,
@@ -2153,7 +2325,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈdɛpjəti",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 174,
@@ -2164,7 +2337,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "iz",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 175,
@@ -2175,7 +2349,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈɛʤəˌkeɪtər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 176,
@@ -2186,7 +2361,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌɛləˈmɛnʧri",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 177,
@@ -2197,7 +2373,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": null,
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 178,
@@ -2208,7 +2385,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ɪkˈwɪp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 179,
@@ -2219,7 +2397,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ɪkˈwɪvələnt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 180,
@@ -2230,7 +2409,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈɛksələns",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 181,
@@ -2241,7 +2421,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ɪkˈsklud",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 182,
@@ -2252,7 +2433,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ɪkˈskluʒən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 183,
@@ -2263,7 +2445,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ɪkˈsklusɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 184,
@@ -2274,7 +2457,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ɪkˈsklusɪvli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 185,
@@ -2285,7 +2469,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ɪkˌspɛrɪˈmɛntəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 186,
@@ -2296,7 +2481,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈɛkˌstrækt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 187,
@@ -2307,7 +2493,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "fəˈsɪləˌteɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 188,
@@ -2318,7 +2505,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈfækəlti",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 189,
@@ -2329,7 +2517,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈfɑstər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 190,
@@ -2340,7 +2529,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈgaɪdəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 191,
@@ -2351,7 +2541,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈgaɪˌdlaɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 192,
@@ -2362,7 +2553,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌɪnkərˈɛkt",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 193,
@@ -2373,7 +2565,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈɪndɛks",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 194,
@@ -2384,7 +2577,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌɪnəˈlɛkʧuəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 195,
@@ -2395,7 +2589,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌɪnərˈækt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 196,
@@ -2406,7 +2601,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌɪnərˈækʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 197,
@@ -2417,7 +2613,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌɪnərˈæktɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 198,
@@ -2428,7 +2625,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌɪnərˈmidiɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 199,
@@ -2439,7 +2637,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "aɪˈrɑnɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 200,
@@ -2450,7 +2649,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "aɪˈrɑnɪkli",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 201,
@@ -2461,7 +2661,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈaɪrəni",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 202,
@@ -2472,7 +2673,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈlɪtərəsi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 203,
@@ -2483,7 +2685,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈlɪtərˌɛri",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 204,
@@ -2494,7 +2697,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌmæθəˈmætɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 205,
@@ -2505,7 +2709,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌmɛθəˈdɑləʤi",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 206,
@@ -2516,7 +2721,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "nɪˈglɛkt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 207,
@@ -2527,7 +2733,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈnoʊtˌbʊk",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 208,
@@ -2538,7 +2745,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈnɑvələst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 209,
@@ -2549,7 +2757,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈnərsəri",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 210,
@@ -2560,7 +2769,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ɑpt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 211,
@@ -2571,7 +2781,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈɔrəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 212,
@@ -2582,7 +2793,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "pæd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 213,
@@ -2593,7 +2805,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "pɑrˌtɪsəˈpeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 214,
@@ -2604,7 +2817,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "pɪr",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 215,
@@ -2615,7 +2829,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "fəˈlɑsəfər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 216,
@@ -2626,7 +2841,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌfɪləˈsɑfɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 217,
@@ -2637,7 +2853,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "poʊstˈpoʊn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 218,
@@ -2648,7 +2865,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "pəˈtɛnʃəli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 219,
@@ -2659,7 +2877,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "prækˈtɪʃənər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 220,
@@ -2670,7 +2889,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈprɛmɪs",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 221,
@@ -2681,7 +2901,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "pərˈstiʤəs",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 222,
@@ -2692,7 +2913,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈprɪvɪlɪʤ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 223,
@@ -2703,7 +2925,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "prəˈgrɛsɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 224,
@@ -2714,7 +2937,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "pənʧ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 225,
@@ -2725,7 +2949,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈræŋkɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 226,
@@ -2736,7 +2961,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈreɪʃiˌoʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 227,
@@ -2747,7 +2973,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌrɛʤɪˈstreɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 228,
@@ -2758,7 +2985,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "rɪˈmeɪndər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 229,
@@ -2769,7 +2997,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "riˈvɪʒən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 230,
@@ -2780,7 +3009,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈskɑlər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 231,
@@ -2791,7 +3021,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈskɑlərˌʃɪp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 232,
@@ -2802,7 +3033,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈsɛməˌnɑr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 233,
@@ -2813,7 +3045,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "skɪp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 234,
@@ -2824,7 +3057,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈstɪmjəˌleɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 235,
@@ -2835,7 +3069,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈstɪmjələs",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 236,
@@ -2846,7 +3081,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "səˈspɛnd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 237,
@@ -2857,7 +3093,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "səˈspɛnʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 238,
@@ -2868,7 +3105,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈtɛnjər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 239,
@@ -2879,7 +3117,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈtɛkstˌbʊk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 240,
@@ -2890,7 +3129,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈθiˌsɪs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 241,
@@ -2901,7 +3141,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "θəroʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 242,
@@ -2912,7 +3153,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈθəroʊli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 243,
@@ -2923,7 +3165,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "tjuˈɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 244,
@@ -2934,7 +3177,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˌəndərˈgræʤəwət",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 245,
@@ -2945,7 +3189,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "ˈəndərˌteɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 246,
@@ -2956,7 +3201,8 @@ export const vocabulary = [
     "topic": "Education",
     "category": "education",
     "ipa": "vərs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 247,
@@ -2967,7 +3213,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ɛsˈθɛtɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 248,
@@ -2978,7 +3225,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "əmˈjuzɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 249,
@@ -2989,7 +3237,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˌænəˈmeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 250,
@@ -3000,7 +3249,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "əˈnɑnəməs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 251,
@@ -3011,7 +3261,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ænˈtɪsəˌpeɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 252,
@@ -3022,7 +3273,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈɑrtˌwərk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 253,
@@ -3033,7 +3285,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈɑdiˌoʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 254,
@@ -3044,7 +3297,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "əˈθɛnɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 255,
@@ -3055,7 +3309,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "baɪˈɑgrəfi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 256,
@@ -3066,7 +3321,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈbrɔdˌkæstər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 257,
@@ -3077,7 +3333,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "kwaɪər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 258,
@@ -3088,7 +3345,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˌklæsəfəˈkeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 259,
@@ -3099,7 +3357,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈklæsəˌfaɪ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 260,
@@ -3110,7 +3369,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "klɪp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 261,
@@ -3121,7 +3381,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "kəmˈpoʊz",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 262,
@@ -3132,7 +3393,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "kəmˈpoʊzər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 263,
@@ -3143,7 +3405,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˌkɑmpəˈzɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 264,
@@ -3154,7 +3417,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "kəmˈpraɪz",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 265,
@@ -3165,7 +3429,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "kənˈtrɪbjətər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 266,
@@ -3176,7 +3441,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈkɑpiˌraɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 267,
@@ -3187,7 +3453,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈkəvərɪʤ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 268,
@@ -3198,7 +3465,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈkətɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 269,
@@ -3209,7 +3477,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈdeɪbju",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 270,
@@ -3220,7 +3489,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "dɪˈpɪkt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 271,
@@ -3231,7 +3501,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "dɪˈskloʊz",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 272,
@@ -3242,7 +3513,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "dɪˈskloʊʒər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 273,
@@ -3253,7 +3525,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "dɪˈstɔrt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 274,
@@ -3264,7 +3537,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "dəb",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 275,
@@ -3275,7 +3549,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈduoʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 276,
@@ -3286,7 +3561,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˌɛdəˈtɔriəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 277,
@@ -3297,7 +3573,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ɪnˈrɪʧ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 278,
@@ -3308,7 +3585,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈɛsəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 279,
@@ -3319,7 +3597,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ɛˈsɛnʃəli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 280,
@@ -3330,7 +3609,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ɪˈvoʊk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 281,
@@ -3341,7 +3621,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ɪgˈzɪbɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 282,
@@ -3352,7 +3633,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "feɪm",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 283,
@@ -3363,7 +3645,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": null,
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 284,
@@ -3374,7 +3657,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈfʊtɪʤ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 285,
@@ -3385,7 +3669,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈʤɛnjuˌaɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 286,
@@ -3396,7 +3681,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈʤɛnjuˌaɪnli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 287,
@@ -3407,7 +3693,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "gɪg",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 288,
@@ -3418,7 +3705,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈɪmɪʤri",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 289,
@@ -3429,7 +3717,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˌɪnfluˈɛnʃəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 290,
@@ -3440,7 +3729,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ɪŋk",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 291,
@@ -3451,7 +3741,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˌɪnspərˈeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 292,
@@ -3462,7 +3753,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈʤərnəˌlɪzəm",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 293,
@@ -3473,7 +3765,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈliflət",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 294,
@@ -3484,7 +3777,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈlaɪˌnəp",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 295,
@@ -3495,7 +3789,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈlɪstɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 296,
@@ -3506,7 +3801,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈloʊgoʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 297,
@@ -3517,7 +3813,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈlɪrɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 298,
@@ -3528,7 +3825,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈmeɪnˌstrim",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 299,
@@ -3539,7 +3837,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈmeɪkɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 300,
@@ -3550,7 +3849,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈmænjəˌskrɪpt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 301,
@@ -3561,7 +3861,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "mæsk",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 302,
@@ -3572,7 +3873,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈmɛlədi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 303,
@@ -3583,7 +3885,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈmɛmˌwɑr",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 304,
@@ -3594,7 +3897,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈmɛrət",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 305,
@@ -3605,7 +3909,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "mɪsˈlidɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 306,
@@ -3616,7 +3921,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈmoʊʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 307,
@@ -3627,7 +3933,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈnuzˌlɛtər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 308,
@@ -3638,7 +3945,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈɑprə",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 309,
@@ -3649,7 +3957,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈɔrkəstrə",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 310,
@@ -3660,7 +3969,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˌaʊtˈstændɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 311,
@@ -3671,7 +3981,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈoʊvərli",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 312,
@@ -3682,7 +3993,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "pɔrˈtreɪ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 313,
@@ -3693,7 +4005,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "proʊb",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 314,
@@ -3704,7 +4017,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "pəˈblɪsɪti",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 315,
@@ -3715,7 +4029,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈpəblɪʃɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 316,
@@ -3726,7 +4041,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "pəŋk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 317,
@@ -3737,7 +4053,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈpəzəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 318,
@@ -3748,7 +4065,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈreɪtɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 319,
@@ -3759,7 +4077,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "rɪˈnaʊnd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 320,
@@ -3770,7 +4089,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "rɪˈpɔrtədli",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 321,
@@ -3781,7 +4101,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "rɪˈpɔrtɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 322,
@@ -3792,7 +4113,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˌrɛvəˈleɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 323,
@@ -3803,7 +4125,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "rɪˈvaɪvəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 324,
@@ -3814,7 +4137,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "rɑk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 325,
@@ -3825,7 +4149,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈskændəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 326,
@@ -3836,7 +4161,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈskrinɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 327,
@@ -3847,7 +4173,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈʃɑkɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 328,
@@ -3858,7 +4185,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "skɛʧ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 329,
@@ -3869,7 +4197,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "sˈloʊgən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 330,
@@ -3880,7 +4209,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈsoʊˌloʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 331,
@@ -3891,7 +4221,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈspɛktəkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 332,
@@ -3902,7 +4233,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈspɑnsərˌʃɪp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 333,
@@ -3913,7 +4245,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈspɑˌtlaɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 334,
@@ -3924,7 +4257,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈsupər",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 335,
@@ -3935,7 +4269,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "sʊˈpərb",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 336,
@@ -3946,7 +4281,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "θiˈætrɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 337,
@@ -3957,7 +4293,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": null,
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 338,
@@ -3968,7 +4305,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈtriˌoʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 339,
@@ -3979,7 +4317,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ənˈfoʊld",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 340,
@@ -3990,7 +4329,8 @@ export const vocabulary = [
     "topic": "Entertainment and Media",
     "category": "entertainment",
     "ipa": "ˈvoʊkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 341,
@@ -4001,7 +4341,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "əˈbəndəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 342,
@@ -4012,7 +4353,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈæsəd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 343,
@@ -4023,7 +4365,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈeɪkər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 344,
@@ -4034,7 +4377,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈæktɪvɪst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 345,
@@ -4045,7 +4389,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈædvəˌkeɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 346,
@@ -4056,7 +4401,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈænˌsɛstər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 347,
@@ -4067,7 +4413,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "æʃ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 348,
@@ -4078,7 +4425,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "əˈwɛrnəs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 349,
@@ -4089,7 +4437,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈbænər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 350,
@@ -4100,7 +4449,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "bɛr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 351,
@@ -4111,7 +4461,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "bist",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 352,
@@ -4122,7 +4473,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "brid",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 353,
@@ -4133,7 +4485,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "bəg",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 354,
@@ -4144,7 +4497,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈkɑrbən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 355,
@@ -4155,7 +4509,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "klɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 356,
@@ -4166,7 +4521,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈkɑmpaʊnd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 357,
@@ -4177,7 +4533,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˌkɑnsərˈveɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 358,
@@ -4188,7 +4545,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "kənˈsərv",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 359,
@@ -4199,7 +4557,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "dæm",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 360,
@@ -4210,7 +4569,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈdɛzɪgˌneɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 361,
@@ -4221,7 +4581,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "dɪˈstrəkʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 362,
@@ -4232,7 +4593,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "dɪˈstrəktɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 363,
@@ -4243,7 +4605,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "dɪˈmɪnɪʃ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 364,
@@ -4254,7 +4617,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "dɪˈzæstrəs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 365,
@@ -4265,7 +4629,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "dɪˈskɑrd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 366,
@@ -4276,7 +4641,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "dɪˈspoʊzəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 367,
@@ -4287,7 +4653,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "dɪˈspoʊz",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 368,
@@ -4298,7 +4665,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈdraɪvɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 369,
@@ -4309,7 +4677,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "draʊt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 370,
@@ -4320,7 +4689,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "dəmp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 371,
@@ -4331,7 +4701,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈɛkoʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 372,
@@ -4342,7 +4713,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ɛkəˈlɑʤɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 373,
@@ -4353,7 +4725,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ɪˈmɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 374,
@@ -4364,7 +4737,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈirəpt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 375,
@@ -4375,7 +4749,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ɪgˈzɑtɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 376,
@@ -4386,7 +4761,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈfɔrˌkæst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 377,
@@ -4397,7 +4773,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈgrinˌhaʊs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 378,
@@ -4408,7 +4785,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈhæbəˌtæt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 379,
@@ -4419,7 +4797,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈhɑrməni",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 380,
@@ -4430,7 +4809,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈhɪdən",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 381,
@@ -4441,7 +4821,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "hərˈaɪzən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 382,
@@ -4452,7 +4833,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "hɔrn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 383,
@@ -4463,7 +4845,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈlɑrʤˌskeɪl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 384,
@@ -4474,7 +4857,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈlɪtər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 385,
@@ -4485,7 +4869,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "lɔg",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 386,
@@ -4496,7 +4881,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "lum",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 387,
@@ -4507,7 +4893,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "mərˈin",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 388,
@@ -4518,7 +4905,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈmɪnəˌmaɪz",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 389,
@@ -4529,7 +4917,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈmɪnət",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 390,
@@ -4540,7 +4929,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈmɑnstər",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 391,
@@ -4551,7 +4941,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "nɛst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 392,
@@ -4562,7 +4953,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "pɑnd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 393,
@@ -4573,7 +4965,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "prɪˈsid",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 394,
@@ -4584,7 +4977,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈprɛsɪdənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 395,
@@ -4595,7 +4989,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈprɛdətər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 396,
@@ -4606,7 +5001,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ræt",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 397,
@@ -4617,7 +5013,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˌriprəˈdus",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 398,
@@ -4628,7 +5025,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˌriprəˈdəkʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 399,
@@ -4639,7 +5037,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "roʊz",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 400,
@@ -4650,7 +5049,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ʃɔr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 401,
@@ -4661,7 +5061,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "straɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 402,
@@ -4672,7 +5073,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈsəmɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 403,
@@ -4683,7 +5085,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "sərʤ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 404,
@@ -4694,7 +5097,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "səˈsteɪnəbəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 405,
@@ -4705,7 +5109,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "təreɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 406,
@@ -4716,7 +5121,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "taɪd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 407,
@@ -4727,7 +5133,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈtɑksɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 408,
@@ -4738,7 +5145,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "træp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 409,
@@ -4749,7 +5157,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "tsuˈnɑmi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 410,
@@ -4760,7 +5169,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈvɛriəbəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 411,
@@ -4771,7 +5181,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˌvɛriˈeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 412,
@@ -4782,7 +5193,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈvɛrid",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 413,
@@ -4793,7 +5205,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈvərtɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 414,
@@ -4804,7 +5217,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "wid",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 415,
@@ -4815,7 +5229,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "ˈwaɪdˈsprɛd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 416,
@@ -4826,7 +5241,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "wɪdθ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 417,
@@ -4837,7 +5253,8 @@ export const vocabulary = [
     "topic": "Environment and the Natural World",
     "category": "environment",
     "ipa": "wərm",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 418,
@@ -4848,7 +5265,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "əˈdɑpʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 419,
@@ -4859,7 +5277,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "bɪˈtreɪ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 420,
@@ -4870,7 +5289,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈbədi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 421,
@@ -4881,7 +5301,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈbəfər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 422,
@@ -4892,7 +5313,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "kəmˈpænjən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 423,
@@ -4903,7 +5325,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈkɑmprəˌmaɪz",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 424,
@@ -4914,7 +5337,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "kənˈfrənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 425,
@@ -4925,7 +5349,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˌkɑnfrənˈteɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 426,
@@ -4936,7 +5361,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈkaʊnsəlɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 427,
@@ -4947,7 +5373,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈkaʊnsələr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 428,
@@ -4958,7 +5385,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "dɪˈpɛndəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 429,
@@ -4969,7 +5397,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "dɪˈpɛndənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 430,
@@ -4980,7 +5409,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "dɪˈlɛmə",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 431,
@@ -4991,7 +5421,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "dɪˈvɔrs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 432,
@@ -5002,7 +5433,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ɪmˈbreɪs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 433,
@@ -5013,7 +5445,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ɛnˈkərɪʤmənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 434,
@@ -5024,7 +5457,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ɪnˈkərəʤɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 435,
@@ -5035,7 +5469,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ɛnˈgeɪʤmənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 436,
@@ -5046,7 +5481,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈgæðərɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 437,
@@ -5057,7 +5493,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˌɪnˈhɛrət",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 438,
@@ -5068,7 +5505,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˌɪnərˈfɪr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 439,
@@ -5079,7 +5517,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˌɪnərˈfɪrəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 440,
@@ -5090,7 +5529,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈlaɪˈflɔŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 441,
@@ -5101,7 +5541,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": null,
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 442,
@@ -5112,7 +5553,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": null,
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 443,
@@ -5123,7 +5565,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈmæʤɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 444,
@@ -5134,7 +5577,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "meɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 445,
@@ -5145,7 +5589,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈminɪŋfəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 446,
@@ -5156,7 +5601,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "mˈjuʧuəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 447,
@@ -5167,7 +5613,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈɔfˌsprɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 448,
@@ -5178,7 +5625,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ərˈɪʤəˌneɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 449,
@@ -5189,7 +5637,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈpæʃənət",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 450,
@@ -5200,7 +5649,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈpæsɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 451,
@@ -5211,7 +5661,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈprɛʃəs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 452,
@@ -5222,7 +5673,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈriləˈzeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 453,
@@ -5233,7 +5685,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "rɪˈzɛmbəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 454,
@@ -5244,7 +5697,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "rɪˈzaɪd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 455,
@@ -5255,7 +5709,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈrɛzɪdəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 456,
@@ -5266,7 +5721,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˌrɛzɪˈdɛnʃəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 457,
@@ -5277,7 +5733,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈroʊmæns",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 458,
@@ -5288,7 +5745,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "seɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 459,
@@ -5299,7 +5757,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈskætərd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 460,
@@ -5310,7 +5769,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˌsɛpərˈeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 461,
@@ -5321,7 +5781,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈsɪblɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 462,
@@ -5332,7 +5793,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "spɛl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 463,
@@ -5343,7 +5805,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "spɔɪl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 464,
@@ -5354,7 +5817,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "spaʊs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 465,
@@ -5365,7 +5829,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "səˈpɔrtɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 466,
@@ -5376,7 +5841,8 @@ export const vocabulary = [
     "topic": "Family and Relationships",
     "category": "family",
     "ipa": "ˈwɪdoʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 467,
@@ -5387,7 +5853,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈæpəˌtaɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 468,
@@ -5398,7 +5865,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈbælənst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 469,
@@ -5409,7 +5877,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈbɛrəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 470,
@@ -5420,7 +5889,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "blɛnd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 471,
@@ -5431,7 +5901,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈkeɪtər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 472,
@@ -5442,7 +5913,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ʧɑp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 473,
@@ -5453,7 +5925,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ʧəŋk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 474,
@@ -5464,7 +5937,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈkɑkˌteɪl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 475,
@@ -5475,7 +5949,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈkɑmpləmənt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 476,
@@ -5486,7 +5961,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "kənˈsəmʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 477,
@@ -5497,7 +5973,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈdɛri",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 478,
@@ -5508,7 +5985,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "dɪp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 479,
@@ -5519,7 +5997,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "dreɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 480,
@@ -5530,7 +6009,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ɪˈlɪməˌneɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 481,
@@ -5541,7 +6021,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈfleɪvər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 482,
@@ -5552,7 +6033,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "græsp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 483,
@@ -5563,7 +6045,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "graɪnd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 484,
@@ -5574,7 +6057,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈhændˌfʊl",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 485,
@@ -5585,7 +6069,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ərb",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 486,
@@ -5596,7 +6081,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈlitər",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 487,
@@ -5607,7 +6093,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ɔrˈgænɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 488,
@@ -5618,7 +6105,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈprɑsɛsɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 489,
@@ -5629,7 +6117,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈproʊˌtin",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 490,
@@ -5640,7 +6129,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "rɪˈmeɪnz",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 491,
@@ -5651,7 +6141,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈrɛzəˌdu",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 492,
@@ -5662,7 +6153,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "soʊk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 493,
@@ -5673,7 +6165,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "spaɪs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 494,
@@ -5684,7 +6177,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "stɔl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 495,
@@ -5695,7 +6189,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "stər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 496,
@@ -5706,7 +6201,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "sək",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 497,
@@ -5717,7 +6213,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "sˈwɔloʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 498,
@@ -5728,7 +6225,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "ˈwɔrmɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 499,
@@ -5739,7 +6237,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "wit",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 500,
@@ -5750,7 +6249,8 @@ export const vocabulary = [
     "topic": "Food and Cooking",
     "category": "food",
     "ipa": "wɪp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 501,
@@ -5761,7 +6261,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "əˈbɔrʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 502,
@@ -5772,7 +6273,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ækˈsɛlərˌeɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 503,
@@ -5783,7 +6285,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "əˈkjut",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 504,
@@ -5794,7 +6297,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "əˈdɪkʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 505,
@@ -5805,7 +6309,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "əˈdhɪr",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 506,
@@ -5816,7 +6321,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌædˈvərs",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 507,
@@ -5827,7 +6333,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "eɪdz",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 508,
@@ -5838,7 +6345,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "əˈlaʊəns",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 509,
@@ -5849,7 +6357,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈæmbjələns",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 510,
@@ -5860,7 +6369,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "æŋˈzaɪəti",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 511,
@@ -5871,7 +6381,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌbɛnəˈfɪʃəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 512,
@@ -5882,7 +6393,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌbɛnəˈfɪʃiˌɛri",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 513,
@@ -5893,7 +6405,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "blid",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 514,
@@ -5904,7 +6417,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈkrɑnɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 515,
@@ -5915,7 +6429,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈsərkjəˌleɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 516,
@@ -5926,7 +6441,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈsərkjəˌleɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 517,
@@ -5937,7 +6453,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈklɪnɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 518,
@@ -5948,7 +6465,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈklɪnɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 519,
@@ -5959,7 +6477,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈkləstər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 520,
@@ -5970,7 +6489,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌkɑmpləˈkeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 521,
@@ -5981,7 +6501,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "kənˈfaɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 522,
@@ -5992,7 +6513,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌkɑnfərˈmeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 523,
@@ -6003,7 +6525,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈkɑnʃəsnəs",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 524,
@@ -6014,7 +6537,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "kənˈsɪdərəbəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 525,
@@ -6025,7 +6549,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "kənˈsɪdərəbli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 526,
@@ -6036,7 +6561,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "koʊp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 527,
@@ -6047,7 +6573,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈkɔrəˌleɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 528,
@@ -6058,7 +6585,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌkɔrəˈleɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 529,
@@ -6069,7 +6597,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈkaʊntləs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 530,
@@ -6080,7 +6609,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "kræk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 531,
@@ -6091,7 +6621,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈdæmɪʤɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 532,
@@ -6102,7 +6633,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈdifɛkt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 533,
@@ -6113,7 +6645,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "dɪˈfɪʃənsi",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 534,
@@ -6124,7 +6657,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈdɛfəsət",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 535,
@@ -6135,7 +6669,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈdɛləkət",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 536,
@@ -6146,7 +6681,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "dɪˈprɛʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 537,
@@ -6157,7 +6693,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "dɪˈpraɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 538,
@@ -6168,7 +6705,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "dɪˈtɪriərˌeɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 539,
@@ -6179,7 +6717,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌdaɪəgˈnoʊs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 540,
@@ -6190,7 +6729,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌdaɪəgˈnoʊsəs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 541,
@@ -6201,7 +6741,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌdɪsəˈbɪlɪti",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 542,
@@ -6212,7 +6753,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "dɪˈseɪbəld",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 543,
@@ -6223,7 +6765,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈdɪsˌʧɑrʤ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 544,
@@ -6234,7 +6777,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "dɪˈskərɪʤ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 545,
@@ -6245,7 +6789,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "dɪˈsɔrdər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 546,
@@ -6256,7 +6801,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "doʊˈneɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 547,
@@ -6267,7 +6813,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈdoʊnər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 548,
@@ -6278,7 +6825,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "doʊs",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 549,
@@ -6289,7 +6837,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈɛlˌboʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 550,
@@ -6300,7 +6849,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ɪmˈbɛd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 551,
@@ -6311,7 +6861,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ɪnˈdʊr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 552,
@@ -6322,7 +6873,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɛpɪˈdɛmɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 553,
@@ -6333,7 +6885,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈɛkˌsɛs",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 554,
@@ -6344,7 +6897,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ɪkˈsɛsɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 555,
@@ -6355,7 +6909,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ɪkˈspoʊʒər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 556,
@@ -6366,7 +6921,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈfeɪtəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 557,
@@ -6377,7 +6933,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈfivər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 558,
@@ -6388,7 +6945,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈfaɪbər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 559,
@@ -6399,7 +6957,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "faɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 560,
@@ -6410,7 +6969,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "fɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 561,
@@ -6421,7 +6981,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "flɛʃ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 562,
@@ -6432,7 +6993,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "fluɪd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 563,
@@ -6443,7 +7005,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "fərˈbɪd",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 564,
@@ -6454,7 +7017,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈhæzərd",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 565,
@@ -6465,7 +7029,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "hil",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 566,
@@ -6476,7 +7041,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈhɛlθˌkɛr",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 567,
@@ -6487,7 +7053,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪmˈjun",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 568,
@@ -6498,7 +7065,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪndəˈkeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 569,
@@ -6509,7 +7077,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈɪndəˌkeɪtər",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 570,
@@ -6520,7 +7089,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈfɛkt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 571,
@@ -6531,7 +7101,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈhɪbət",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 572,
@@ -6542,7 +7113,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈʤɛkt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 573,
@@ -6553,7 +7125,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈʤɛkʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 574,
@@ -6564,7 +7137,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈsərt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 575,
@@ -6575,7 +7149,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈsərʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 576,
@@ -6586,7 +7161,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈstrəkt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 577,
@@ -6597,7 +7173,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈɪnˌteɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 578,
@@ -6608,7 +7185,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈtɛnsɪˌfaɪ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 579,
@@ -6619,7 +7197,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈtɛnsɪti",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 580,
@@ -6630,7 +7209,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌɪnˈtɛnsɪv",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 581,
@@ -6641,7 +7221,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈaɪsəˌleɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 582,
@@ -6652,7 +7233,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈkɪdni",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 583,
@@ -6663,7 +7245,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "kɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 584,
@@ -6674,7 +7257,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "læp",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 585,
@@ -6685,7 +7269,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "lɪm",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 586,
@@ -6696,7 +7281,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈlɪvər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 587,
@@ -6707,7 +7293,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌmɛdəˈkeɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 588,
@@ -6718,7 +7305,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌmɛdəˈteɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 589,
@@ -6729,7 +7317,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈmɪrəkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 590,
@@ -6740,7 +7329,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈmɑdərˌeɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 591,
@@ -6751,7 +7341,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈnərsɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 592,
@@ -6762,7 +7353,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "nuˈtrɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 593,
@@ -6773,7 +7365,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "əˈbisəti",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 594,
@@ -6784,7 +7377,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈpɑrʃəli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 595,
@@ -6795,7 +7389,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "fəˈzɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 596,
@@ -6806,7 +7401,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "pɪl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 597,
@@ -6817,7 +7413,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈprɛgnənsi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 598,
@@ -6828,7 +7425,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "prɪˈlɪməˌnɛri",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 599,
@@ -6839,7 +7437,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "prəˈskraɪb",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 600,
@@ -6850,7 +7449,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "prəˈskrɪpʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 601,
@@ -6861,7 +7461,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌsaɪkiˈætrɪk",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 602,
@@ -6872,7 +7473,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌsaɪkəˈlɑʤɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 603,
@@ -6883,7 +7485,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "pəls",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 604,
@@ -6894,7 +7497,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌriəˌbɪləˈteɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 605,
@@ -6905,7 +7509,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "rɪˈliv",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 606,
@@ -6916,7 +7521,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈrɛmədi",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 607,
@@ -6927,7 +7533,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "rɪˈmuvəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 608,
@@ -6938,7 +7545,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "skræʧ",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 609,
@@ -6949,7 +7557,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "səˈvɪrli",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 610,
@@ -6960,7 +7569,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "skəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 611,
@@ -6971,7 +7581,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "stroʊk",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 612,
@@ -6982,7 +7593,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌsəpləˈmɛnt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 613,
@@ -6993,7 +7605,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈsərʤɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 614,
@@ -7004,7 +7617,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈsərʤɪkəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 615,
@@ -7015,7 +7629,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "sərˈvaɪvəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 616,
@@ -7026,7 +7641,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "sərˈvaɪvər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 617,
@@ -7037,7 +7653,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈsɪnˌdroʊm",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 618,
@@ -7048,7 +7665,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈtərmənəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 619,
@@ -7059,7 +7677,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈtərməˌneɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 620,
@@ -7070,7 +7689,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈtɛstɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 621,
@@ -7081,7 +7701,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈθɛrəpɪst",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 622,
@@ -7092,7 +7713,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "θəm",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 623,
@@ -7103,7 +7725,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈtɪʃu",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 624,
@@ -7114,7 +7737,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "təˈbæˌkoʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 625,
@@ -7125,7 +7749,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "trænzˈmɪʃən",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 626,
@@ -7136,7 +7761,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "trænzˈmɪt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 627,
@@ -7147,7 +7773,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈtrɔmə",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 628,
@@ -7158,7 +7785,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈtrɪgər",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 629,
@@ -7169,7 +7797,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌəndərˈgoʊ",
-    "source": "basic"
+    "source": "basic",
+    "level": "C1"
   },
   {
     "id": 630,
@@ -7180,7 +7809,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈjusləs",
-    "source": "basic"
+    "source": "basic",
+    "level": "A2"
   },
   {
     "id": 631,
@@ -7191,7 +7821,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "veɪn",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 632,
@@ -7202,7 +7833,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈvɪzəbəl",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 633,
@@ -7213,7 +7845,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈwikən",
-    "source": "basic"
+    "source": "basic",
+    "level": "B1"
   },
   {
     "id": 634,
@@ -7224,7 +7857,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˌwɛlˈbiɪŋ",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 635,
@@ -7235,7 +7869,8 @@ export const vocabulary = [
     "topic": "Health and Well-being",
     "category": "health",
     "ipa": "ˈwərˌkaʊt",
-    "source": "basic"
+    "source": "basic",
+    "level": "B2"
   },
   {
     "id": 636,
@@ -15895,6 +16530,28 @@ export const vocabulary = [
     "sublist": 6
   },
   {
+    "id": 2452,
+    "word": "scope",
+    "pos": "n.",
+    "vietnamese": "phạm vi, phạm vi hoạt động hoặc ảnh hưởng",
+    "example": "The scope of this research is limited to urban secondary school students in developed countries.",
+    "topic": "AWL Sublist 6",
+    "category": "awl-6",
+    "ipa": "skoʊp",
+    "source": "awl",
+    "level": "C1",
+    "collocations": [
+      "within the scope of",
+      "beyond the scope",
+      "scope of the study",
+      "limited scope"
+    ],
+    "family": [
+      "scopic"
+    ],
+    "sublist": 6
+  },
+  {
     "id": 988,
     "word": "subsidy",
     "pos": "n.",
@@ -23300,6 +23957,31 @@ export const vocabulary = [
     "family": [
       "horizontally",
       "horizontality"
+    ],
+    "sublist": 1
+  },
+  {
+    "id": 2453,
+    "word": "synthesis",
+    "pos": "n.",
+    "vietnamese": "sự tổng hợp; sự phối hợp các phần thành một thể thống nhất",
+    "example": "The synthesis of qualitative and quantitative data provided a more comprehensive understanding of the issue.",
+    "topic": "NAWL Part 1",
+    "category": "nawl-1",
+    "ipa": "ˈsɪnθəsəs",
+    "source": "nawl",
+    "level": "C1",
+    "collocations": [
+      "dialectical synthesis",
+      "data synthesis",
+      "chemical synthesis",
+      "synthesis of ideas"
+    ],
+    "family": [
+      "synthesize",
+      "synthetic",
+      "synthesizer",
+      "synthetically"
     ],
     "sublist": 1
   },
@@ -45376,6 +46058,28 @@ export const vocabulary = [
       "censor",
       "censorious",
       "uncensored"
+    ]
+  },
+  {
+    "id": 2454,
+    "word": "indoctrinate",
+    "pos": "v.",
+    "vietnamese": "nhồi sọ, sáo nhiễm tư tưởng (thường mang nghĩa tiêu cực)",
+    "example": "Critics argue that state-funded schools risk indoctrinating students with a single political ideology.",
+    "topic": "media, news, advertising and social media",
+    "category": "media",
+    "ipa": "",
+    "source": "topic",
+    "level": "C1",
+    "collocations": [
+      "indoctrinate students",
+      "indoctrinate young people",
+      "politically indoctrinated",
+      "indoctrinate the masses"
+    ],
+    "family": [
+      "indoctrination",
+      "indoctrinator"
     ]
   },
   {

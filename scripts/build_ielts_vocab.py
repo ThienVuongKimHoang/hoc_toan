@@ -303,6 +303,35 @@ def enrich(words: list, cache: dict) -> None:
         run_batches(todo, 12, do, "sinh nội dung")
 
 
+# ─── 4. Cấp độ cho bộ "Nền tảng" ────────────────────────────────────────────
+
+LEVELS = ("A2", "B1", "B2", "C1", "C2")
+
+
+def basic_levels(old: list, cache: dict) -> None:
+    """Bộ 635 từ cũ không có level — nhờ AI xếp CEFR để lọc được theo band."""
+    store = cache.setdefault("basic_level", {})
+
+    def do(batch):
+        data = llm_json(
+            "Assign the CEFR level (A2, B1, B2, C1 or C2) of each English word/phrase below, in the sense given "
+            "(Vietnamese meaning). Judge like the English Vocabulary Profile: how advanced a learner must be to use it.\n"
+            'Return JSON: {"items": [{"id": 1, "level": "B1"}]}\n\n'
+            + json.dumps([{"id": w["id"], "word": w["word"], "meaning": w["vietnamese"]} for w in batch], ensure_ascii=False),
+            max_tokens=1500, temperature=0)
+        with _lock:
+            for x in data.get("items") or []:
+                if isinstance(x, dict) and x.get("level") in LEVELS:
+                    store[str(x.get("id"))] = x["level"]
+        save_cache(cache)
+
+    for _ in range(3):
+        todo = [w for w in old if str(w["id"]) not in store]
+        if not todo:
+            break
+        run_batches(todo, 40, do, "xếp cấp độ")
+
+
 # ─── Main ────────────────────────────────────────────────────────────────────
 
 def main():
@@ -328,6 +357,11 @@ def main():
         w.update(MANUAL_FIXES.get(w["id"], {}))
         w["source"] = "basic"
     print(f"   còn {len(unfixed)} trường nghi dính chữ không sửa được (giữ nguyên)")
+
+    print("1b) Xếp cấp độ CEFR cho bộ Nền tảng…", flush=True)
+    basic_levels(old, cache)
+    for w in old:
+        w["level"] = cache["basic_level"].get(str(w["id"]), "B1")
 
     existing = {w["word"].lower() for w in old}
 
@@ -356,7 +390,11 @@ def main():
     store = cache["entries"]
 
     vocab = list(old)
-    next_id = 636
+    # Giữ nguyên id đã phát hành (vocab_progress trỏ theo id): từ cũ lấy lại id cũ,
+    # từ mới nhận id sau id lớn nhất — không bao giờ đánh số lại.
+    prev_ids = {(w["source"], w["category"], w["word"].lower()): w["id"]
+                for w in extract_array(src_text, "vocabulary") if w["id"] > 635}
+    next_id = max([635, *prev_ids.values()]) + 1
     categories = [{"id": "all", "label": "Tất cả", "group": "all", "count": None}]
     counts: dict = {}
 
@@ -365,14 +403,18 @@ def main():
         e = store.get(word.lower())
         if not e:
             return
+        key = (source, category, word.lower())
+        if key in prev_ids:
+            wid = prev_ids[key]
+        else:
+            wid, next_id = next_id, next_id + 1
         vocab.append({
-            "id": next_id, "word": word, "pos": e["pos"], "vietnamese": e["vietnamese"],
+            "id": wid, "word": word, "pos": e["pos"], "vietnamese": e["vietnamese"],
             "example": e["example"], "topic": topic_en, "category": category,
             "ipa": to_ipa(word), "source": source, "level": e["level"],
             "collocations": e["collocations"], "family": e["family"], **extra,
         })
         counts[category] = counts.get(category, 0) + 1
-        next_id += 1
 
     for a in sorted(awl_words, key=lambda a: a["sublist"]):
         add(a["word"], f"awl-{a['sublist']}", f"AWL Sublist {a['sublist']}", "awl", sublist=a["sublist"])
@@ -406,6 +448,7 @@ def main():
         + "export const vocabulary = " + json.dumps(vocab, ensure_ascii=False, indent=2) + ";\n",
         "utf-8")
 
+    vocab.sort(key=lambda w: w["id"])
     missing = len(all_new) - (len(vocab) - 635)
     print(f"Xong: {len(vocab)} từ (mới {len(vocab) - 635}, thiếu {missing}). Ghi {DEST.relative_to(ROOT)}")
     if unfixed:

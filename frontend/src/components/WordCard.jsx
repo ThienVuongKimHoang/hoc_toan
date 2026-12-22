@@ -1,5 +1,6 @@
 import { IconBookmarkFilled, IconChevronRight, IconCheck } from './VocabIcons.jsx'
 import { categoryLabel } from '../utils/vocabCategories.js'
+import BandBadge from './vocab/BandBadge.jsx'
 
 export default function WordCard({ word, onClick, inQueue, learned }) {
   return (
@@ -11,7 +12,7 @@ export default function WordCard({ word, onClick, inQueue, learned }) {
       <h3 className="vp-card-word">{word.word}</h3>
       <p className="vp-card-pos">
         {word.pos}
-        {word.level && <span className={`vp-level vp-level--${word.level}`}>{word.level}</span>}
+        <BandBadge word={word} />
       </p>
       <p className="vp-card-viet">{word.vietnamese}</p>
       <div className="vp-card-foot">
