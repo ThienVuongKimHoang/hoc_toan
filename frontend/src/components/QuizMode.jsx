@@ -22,7 +22,7 @@ function pickWrongOptions(correctWord, allWords) {
 
 function buildFillBlank(word, example) {
   if (!example) return null
-  const regex = new RegExp(`\\b${word}\\b`, 'gi')
+  const regex = new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi')
   if (!regex.test(example)) return null
   return example.replace(regex, '_____')
 }

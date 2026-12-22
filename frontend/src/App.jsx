@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { ROLES, hasAdminAccess, hasTeacherAccess, hasVocabAccess, hasWritingAccess, authHeaders, getToken } from './auth/mockUsers.js'
 import Header from './components/Header.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -23,7 +23,8 @@ import GeoViewerPage from './pages/GeoViewerPage.jsx'
 import InclinePlanePage from './pages/InclinePlanePage.jsx'
 import YoungInterferencePage from './pages/YoungInterferencePage.jsx'
 import WhiteboardPage from './pages/WhiteboardPage.jsx'
-import VocabPage from './pages/VocabPage.jsx'
+// Tải riêng khi mở trang: bộ từ vựng IELTS (~2.400 từ) nặng, không nhét vào bundle chính
+const VocabPage = lazy(() => import('./pages/VocabPage.jsx'))
 import WritingPracticePage from './pages/WritingPracticePage.jsx'
 import ImageConvertPage from './pages/ImageConvertPage.jsx'
 import { startEventStream, stopEventStream } from './realtime/eventStream.js'
@@ -738,7 +739,9 @@ export default function App() {
     return (
       <>
         {header}
-        <VocabPage user={user} onBack={() => { setHash(''); setView('home') }} />
+        <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#475569' }}>Đang tải bộ từ vựng…</div>}>
+          <VocabPage user={user} onBack={() => { setHash(''); setView('home') }} />
+        </Suspense>
       </>
     )
   }

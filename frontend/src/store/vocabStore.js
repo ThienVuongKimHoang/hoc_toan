@@ -42,3 +42,16 @@ export async function generateExamples(word, vietnamese) {
   if (!res.ok) throw new Error('Không tạo được câu ví dụ')
   return res.json()
 }
+
+// Bài luyện "Đặt câu với từ" — AI chấm câu; server tự cộng tiến độ khi câu đạt.
+export async function checkSentence(word, sentence) {
+  const res = await fetch('/api/vocab/check-sentence', {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ wordId: word.id, word: word.word, pos: word.pos, vietnamese: word.vietnamese, sentence }),
+  })
+  let data = null
+  try { data = await res.json() } catch { /* body rỗng */ }
+  if (!res.ok) throw new Error(data?.detail || data?.error || 'Không chấm được câu')
+  return data
+}

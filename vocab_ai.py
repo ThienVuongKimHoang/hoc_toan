@@ -32,3 +32,57 @@ def parse_llm_json(raw: str) -> dict:
         return json.loads(cleaned)
     except json.JSONDecodeError as e:
         raise ValueError("Không thể phân tích phản hồi từ AI.") from e
+
+
+# ─── Bài luyện "Đặt câu với từ" — AI chấm câu học sinh tự đặt ────────────────
+
+CHECK_SENTENCE_PROMPT = """A Vietnamese IELTS learner is practising the target word/phrase below by writing their own sentence.
+
+Target: "{word}" ({pos}) — Vietnamese meaning: {meaning}
+Student sentence: {sentence}
+
+Evaluate. Rules:
+- "usedTarget": true if the sentence contains the target (any correct inflection/word-family form counts).
+- "usedCorrectly": true if the target is used with the right meaning, grammar and collocation.
+- "score": 0-10 for the whole sentence (target usage weighs most; 9-10 = natural, accurate, academic).
+- "errors": ONLY real mistakes (grammar, wrong word/collocation, spelling, wrong meaning of the target). Empty if none. Do NOT invent errors for correct wording.
+  - "error": exact substring copied character-by-character from the student sentence (1-8 words)
+  - "fix": the correction, "type": "grammar" | "vocab" | "coherence" | "task", "explain": VIETNAMESE explanation of why.
+- "corrected": the student sentence with only the errors fixed.
+- "better": a natural IELTS-style (band 7.5+) sentence with the same idea that uses the target well.
+- "feedback": 1-2 sentences in VIETNAMESE about how the target was used.
+- "collocationTip": 1 sentence in VIETNAMESE with useful collocations/patterns for the target.
+
+Return ONLY JSON:
+{{"usedTarget": true, "usedCorrectly": true, "score": 7, "errors": [{{"error": "...", "fix": "...", "type": "grammar", "explain": "..."}}], "corrected": "...", "better": "...", "feedback": "...", "collocationTip": "..."}}"""
+
+
+def check_sentence(llm, word: str, pos: str, meaning: str, sentence: str) -> dict:
+    """llm: writing_practice.LLM (GPU, lỗi thì Groq). Trả về kết quả đã chuẩn hoá."""
+    import ielts_grading as ielts  # import muộn: module này vốn chỉ chứa prompt/parse thuần
+
+    data = llm.json([
+        {"role": "system", "content": "You are an IELTS vocabulary tutor. Return ONLY valid JSON."},
+        {"role": "user", "content": CHECK_SENTENCE_PROMPT.format(
+            word=word, pos=pos or "?", meaning=meaning or "?", sentence=sentence)},
+    ], temperature=0.2, max_tokens=1200)
+    try:
+        score = max(0, min(10, round(float(data.get("score")))))
+    except (TypeError, ValueError):
+        score = 0
+    errors = ielts.locate_corrections(sentence, [
+        {"error": str(e.get("error") or ""), "fix": str(e.get("fix") or ""),
+         "explain": str(e.get("explain") or ""), "type": str(e.get("type") or "")}
+        for e in (data.get("errors") or []) if isinstance(e, dict) and e.get("error")
+    ])
+    return {
+        "usedTarget": bool(data.get("usedTarget")),
+        "usedCorrectly": bool(data.get("usedCorrectly")),
+        "score": score,
+        "errors": errors,
+        "corrected": str(data.get("corrected") or ""),
+        "better": str(data.get("better") or ""),
+        "feedback": str(data.get("feedback") or ""),
+        "collocationTip": str(data.get("collocationTip") or ""),
+        "model": llm.last_model,
+    }

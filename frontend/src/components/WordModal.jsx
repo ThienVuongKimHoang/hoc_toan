@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { generateExamples } from '../store/vocabStore.js'
 import { tokenizeIpa } from '../utils/ipa.js'
-import { IconX, IconSpeaker, IconBookmark, IconBookmarkFilled, IconRobot, IconRefresh, IconEye, IconLoader } from './VocabIcons.jsx'
+import { IconX, IconSpeaker, IconBookmark, IconBookmarkFilled, IconRobot, IconRefresh, IconEye, IconLoader, IconPencil } from './VocabIcons.jsx'
 import { categoryLabel } from '../utils/vocabCategories.js'
 
 function speak(text) {
@@ -12,16 +12,16 @@ function speak(text) {
   window.speechSynthesis.speak(u)
 }
 
-function highlightWord(sentence, word) {
-  const parts = sentence.split(new RegExp(`(\\b${word}s?\\b)`, 'gi'))
-  return parts.map((part, i) =>
-    part.toLowerCase().startsWith(word.toLowerCase())
-      ? <strong key={i} className="vp-hl">{part}</strong>
-      : part
-  )
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// Tô đậm từ (và các dạng trong họ từ / dạng chia thì đơn giản) trong câu ví dụ
+export function highlightWord(sentence, word, family = []) {
+  const forms = [word, ...family].filter(Boolean).sort((a, b) => b.length - a.length).map(escapeRe)
+  const re = new RegExp(`(\\b(?:${forms.join('|')})(?:s|es|d|ed|ing)?\\b)`, 'gi')
+  return sentence.split(re).map((part, i) => (i % 2 === 1 ? <strong key={i} className="vp-hl">{part}</strong> : part))
 }
 
-export default function WordModal({ word, inQueue, onToggleQueue, onClose }) {
+export default function WordModal({ word, inQueue, progress, onToggleQueue, onPractice, onClose }) {
   const [examples, setExamples] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -82,14 +82,41 @@ export default function WordModal({ word, inQueue, onToggleQueue, onClose }) {
           </div>
         )}
 
-        <p className="vp-modal-pos">{word.pos}</p>
+        <p className="vp-modal-pos">
+          {word.pos}
+          {word.level && <span className={`vp-level vp-level--${word.level}`}>{word.level}</span>}
+        </p>
         <p className="vp-modal-viet">{word.vietnamese}</p>
-        {word.category && <span className="vp-chip vp-chip--modal">{categoryLabel(word.category)}</span>}
+        <div className="vp-modal-chips">
+          {word.category && <span className="vp-chip">{categoryLabel(word.category)}</span>}
+          {progress && progress.correctCount + progress.wrongCount > 0 && (
+            <span className="vp-chip vp-chip--soft">Đúng {progress.correctCount} · Sai {progress.wrongCount}</span>
+          )}
+        </div>
+
+        {word.collocations?.length > 0 && (
+          <div className="vp-modal-block">
+            <span className="vp-modal-label">Collocations</span>
+            <div className="vp-colls">{word.collocations.map((c, i) => <span key={i} className="vp-coll">{c}</span>)}</div>
+          </div>
+        )}
+        {word.family?.length > 0 && (
+          <div className="vp-modal-block">
+            <span className="vp-modal-label">Họ từ</span>
+            <div className="vp-colls">{word.family.map((c, i) => <span key={i} className="vp-coll vp-coll--soft">{c}</span>)}</div>
+          </div>
+        )}
+
+        {onPractice && (
+          <button className="vp-btn vp-btn--primary vp-modal-practice" onClick={() => onPractice(word)}>
+            <IconPencil size={15} /> Đặt câu với từ này — AI chấm
+          </button>
+        )}
 
         {word.example && (
           <div className="vp-pdf-example">
-            <span className="vp-pdf-ex-label">Ví dụ gốc</span>
-            <span>{highlightWord(word.example, word.word)}</span>
+            <span className="vp-pdf-ex-label">Ví dụ</span>
+            <span>{highlightWord(word.example, word.word, word.family)}</span>
             <button className="vp-icon-btn vp-icon-btn--sm" onClick={() => speak(word.example)} aria-label="Phát âm ví dụ">
               <IconSpeaker size={15} />
             </button>
@@ -122,7 +149,7 @@ export default function WordModal({ word, inQueue, onToggleQueue, onClose }) {
                 <div className="vp-example-item" key={i}>
                   <div className="vp-example-en">
                     <span className="vp-ex-num">{i + 1}</span>
-                    <p>{highlightWord(ex.english, word.word)}</p>
+                    <p>{highlightWord(ex.english, word.word, word.family)}</p>
                     <button className="vp-icon-btn vp-icon-btn--sm" onClick={() => speak(ex.english)} aria-label="Phát âm">
                       <IconSpeaker size={14} />
                     </button>

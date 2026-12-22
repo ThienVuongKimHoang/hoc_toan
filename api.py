@@ -3625,6 +3625,33 @@ async def vocab_generate_examples(request: Request, caller: dict = Depends(requi
         raise HTTPException(502, str(e))
 
 
+@app.post("/api/vocab/check-sentence")
+async def vocab_check_sentence(request: Request, caller: dict = Depends(require_vocab_beta_user)):
+    """Bài luyện "Đặt câu với từ": AI (Qwen trên GPU, lỗi thì Groq) chấm câu học sinh tự đặt.
+    Dùng đúng từ và đạt từ 7/10 trở lên thì cộng 1 lần đúng vào tiến độ của từ đó."""
+    body = await request.json()
+    sentence = str(body.get("sentence") or "").strip()
+    word = str(body.get("word") or "").strip()
+    if not word or not sentence:
+        raise HTTPException(400, "Thiếu từ hoặc câu.")
+    if len(sentence) > 600:
+        raise HTTPException(400, "Câu quá dài — chỉ cần 1 câu.")
+    try:
+        result = await run_in_threadpool(
+            vocab_ai.check_sentence, _writing_llm(), word[:80],
+            str(body.get("pos") or "")[:20], str(body.get("vietnamese") or "")[:200], sentence)
+    except Exception as e:
+        raise HTTPException(502, f"Không chấm được câu: {e}")
+    try:
+        word_id = int(body.get("wordId"))
+    except (TypeError, ValueError):
+        word_id = None
+    if word_id and 1 <= word_id <= 5000:
+        passed = result["usedCorrectly"] and result["score"] >= 7
+        result["progress"] = db.record_vocab_result(caller["id"], word_id, passed)
+    return result
+
+
 # ─── Luyện Writing IELTS — thử nghiệm riêng tư (cùng tài khoản "Ôn luyện IELTS") ──
 # Sinh đề + chấm từng câu / cả bài bằng Qwen trên GPU (writing_practice.py), lỗi thì
 # Groq. Gọi LLM qua run_in_threadpool: một lần chấm mất vài giây, chạy thẳng trong

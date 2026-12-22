@@ -17,7 +17,7 @@ function shuffle(arr) {
 }
 
 function makeBlank(sentence, word) {
-  const regex = new RegExp(`\\b(${word}(?:s|ed|ing|er|est|ly)?)\\b`, 'gi')
+  const regex = new RegExp(`\\b(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:s|ed|ing|er|est|ly)?)\\b`, 'gi')
   return sentence.replace(regex, m => '_'.repeat(m.length))
 }
 
@@ -113,7 +113,7 @@ export default function FillBlankPractice({ words, onClose, onRecordResult }) {
   }, [])
 
   function highlight(text, word) {
-    const parts = text.split(new RegExp(`(\\b${word}(?:s|ed|ing|er|est|ly)?\\b)`, 'gi'))
+    const parts = text.split(new RegExp(`(\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:s|ed|ing|er|est|ly)?\\b)`, 'gi'))
     return parts.map((p, i) => p.toLowerCase().startsWith(word.toLowerCase()) ? <mark key={i} className="vp-hl">{p}</mark> : p)
   }
 

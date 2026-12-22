@@ -37,3 +37,6 @@ src/*.pdf
 .claude/
 CLAUDE.md
 .mcp.json
+
+# Cache AI của scripts/build_ielts_vocab.py
+scripts/data/vocab_cache.json
