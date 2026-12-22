@@ -71,3 +71,4 @@ mark.rd-evidence { background: #FDE68A; border-radius: 3px; padding: 0 2px; }
 .rd-fb-bad { color: var(--wr-red); font-weight: 700; }
 .rd-fb-explain { margin-top: 4px; color: #334155; line-height: 1.5; }
 .rd-submit-bottom { width: 100%; margin-top: 16px; }
+.rd-level-desc { font-weight: 500; opacity: .7; margin-left: 2px; }

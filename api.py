@@ -3722,7 +3722,8 @@ async def reading_create(request: Request, caller: dict = Depends(require_ielts_
     types = [t for t in (body.get("types") or []) if t in reading_practice.QUESTION_TYPES]
     try:
         data = await run_in_threadpool(
-            reading_practice.generate, _writing_llm(), str(body.get("topicHint") or "")[:120], types or None)
+            reading_practice.generate, _writing_llm(), str(body.get("topicHint") or "")[:120], types or None,
+            str(body.get("level") or reading_practice.DEFAULT_LEVEL))
     except Exception as e:
         raise HTTPException(502, f"Không tạo được bài đọc: {e}")
     return _reading_view(db.create_reading_passage(caller["id"], data))

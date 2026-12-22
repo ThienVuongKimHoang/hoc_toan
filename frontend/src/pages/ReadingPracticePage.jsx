@@ -17,6 +17,13 @@ const TYPES = [
   ['completion', 'Điền từ (Sentence completion)'],
 ]
 const TYPE_LABEL = Object.fromEntries(TYPES)
+// Độ khó — khớp reading_practice.LEVELS ở server
+const LEVELS = [
+  ['medium', 'Vừa', 'Band 6–6.5 · như Passage 1'],
+  ['hard', 'Khó', 'Band 7–7.5 · như Passage 2'],
+  ['expert', 'Rất khó', 'Band 8+ · như Passage 3'],
+]
+const LEVEL_LABEL = Object.fromEntries(LEVELS.map(([id, label]) => [id, label]))
 const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii']
 
 const fmtDt = iso => iso ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''
@@ -31,6 +38,7 @@ export default function ReadingPracticePage({ onBack }) {
   const [openId, setOpenId] = useState(null)
   const [topic, setTopic] = useState('')
   const [types, setTypes] = useState(TYPES.map(t => t[0]))
+  const [level, setLevel] = useState(() => localStorage.getItem('reading_level') || 'hard')
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState('')
 
@@ -43,7 +51,7 @@ export default function ReadingPracticePage({ onBack }) {
   const create = async () => {
     setCreating(true); setError('')
     try {
-      const p = await rs.createPassage(topic.trim(), types)
+      const p = await rs.createPassage(topic.trim(), types, level)
       setTopic('')
       setOpenId(p.id)
       reload()
@@ -80,6 +88,16 @@ export default function ReadingPracticePage({ onBack }) {
               onChange={e => setTopic(e.target.value)} />
           </div>
           <div className="rd-types">
+            <span>Độ khó</span>
+            {LEVELS.map(([id, label, desc]) => (
+              <label key={id} className={`rd-type ${level === id ? 'on' : ''}`} title={desc}>
+                <input type="radio" name="rd-level" checked={level === id} disabled={creating}
+                  onChange={() => { setLevel(id); localStorage.setItem('reading_level', id) }} />
+                {label} <small className="rd-level-desc">{desc}</small>
+              </label>
+            ))}
+          </div>
+          <div className="rd-types">
             <span>Dạng câu hỏi</span>
             {TYPES.map(([id, label]) => (
               <label key={id} className={`rd-type ${types.includes(id) ? 'on' : ''}`}>
@@ -90,7 +108,7 @@ export default function ReadingPracticePage({ onBack }) {
             ))}
           </div>
           <button className="wr-btn wr-btn--primary" disabled={creating} onClick={create}>
-            {creating ? <><Spinner /> AI đang viết bài đọc và câu hỏi (~30 giây)…</> : 'Tạo bài đọc mới'}
+            {creating ? <><Spinner /> AI đang viết bài đọc và câu hỏi (~40 giây)…</> : 'Tạo bài đọc mới'}
           </button>
         </div>
 
@@ -108,7 +126,7 @@ export default function ReadingPracticePage({ onBack }) {
                         <span className="wr-tag wr-tag--task1">Reading</span>
                         <span className="wr-history-text">
                           <strong style={{ textTransform: 'none' }}>{p.title}</strong>
-                          <span>{p.topic} · {p.total} câu</span>
+                          <span>{p.topic} · {p.total} câu{p.level ? ` · ${LEVEL_LABEL[p.level] || p.level}` : ''}</span>
                         </span>
                         <span className="wr-history-meta">
                           {p.lastScore != null ? <><span>{p.lastScore}/{p.total}</span><BandChip band={p.lastBand} size="sm" /></> : <span>Chưa làm</span>}

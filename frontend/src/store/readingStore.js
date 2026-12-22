@@ -12,7 +12,7 @@ async function call(url, opts = {}) {
 export const listPassages = () => call('/api/reading/passages')
 export const getPassage = (id) => call(`/api/reading/passages/${id}`)
 export const deletePassage = (id) => call(`/api/reading/passages/${id}`, { method: 'DELETE' })
-export const createPassage = (topicHint, types) =>
-  call('/api/reading/passages', { method: 'POST', body: JSON.stringify({ topicHint, types }) })
+export const createPassage = (topicHint, types, level) =>
+  call('/api/reading/passages', { method: 'POST', body: JSON.stringify({ topicHint, types, level }) })
 export const submitPassage = (id, answers, seconds) =>
   call(`/api/reading/passages/${id}/submit`, { method: 'POST', body: JSON.stringify({ answers, seconds }) })

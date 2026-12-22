@@ -2748,6 +2748,7 @@ def list_reading_passages(user_id, limit: int = 100) -> list:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("""
                 SELECT p.id, p.created_at, p.data->>'title' AS title, p.data->>'topic' AS topic,
+                       p.data->>'level' AS level,
                        jsonb_array_length(COALESCE(p.data->'questions', '[]'::jsonb)) AS total,
                        (SELECT a.result FROM reading_attempts a WHERE a.passage_id = p.id
                          ORDER BY a.created_at DESC LIMIT 1) AS last_result
@@ -2756,7 +2757,7 @@ def list_reading_passages(user_id, limit: int = 100) -> list:
             """, (user_id, limit))
             rows = cur.fetchall()
     return [{"id": r["id"], "createdAt": _iso(r["created_at"]), "title": r["title"] or "",
-             "topic": r["topic"] or "", "total": r["total"],
+             "topic": r["topic"] or "", "total": r["total"], "level": r["level"] or "",
              "lastScore": (r["last_result"] or {}).get("score"),
              "lastBand": (r["last_result"] or {}).get("band")} for r in rows]
 
