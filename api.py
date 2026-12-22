@@ -3721,10 +3721,21 @@ async def writing_grade_sentence(prompt_id: int, request: Request, caller: dict 
             latest[a["stepKey"]] = a["text"]
     order = [s["key"] for s in steps]
     previous = [latest[k] for k in order[:order.index(step_key)] if k in latest]
-    try:
-        result = await run_in_threadpool(writing_practice.grade_sentence, _writing_llm(), data, step, text, previous)
-    except Exception as e:
-        raise HTTPException(502, f"Không chấm được câu: {e}")
+    step_attempts = [a for a in p["attempts"] if a["kind"] == "sentence" and a["stepKey"] == step_key]
+    # Nộp lại đúng câu đã chấm (chỉ khác khoảng trắng/hoa thường) → trả lại kết quả cũ,
+    # để cùng một câu không bao giờ nhận hai band khác nhau.
+    norm = lambda t: " ".join(t.split()).lower()
+    same = next((a for a in reversed(step_attempts)
+                 if norm(a["text"]) == norm(text) and "checks" in (a["result"] or {})), None)
+    if same:
+        result = dict(same["result"], repeated=True)
+    else:
+        last = step_attempts[-1] if step_attempts else None
+        try:
+            result = await run_in_threadpool(
+                writing_practice.grade_sentence, _writing_llm(), data, step, text, previous, last)
+        except Exception as e:
+            raise HTTPException(502, f"Không chấm được câu: {e}")
     return db.add_writing_attempt(caller["id"], prompt_id, "sentence", step_key, text, result, result.get("model"))
 
 

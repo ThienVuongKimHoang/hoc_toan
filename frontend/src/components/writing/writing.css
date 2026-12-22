@@ -221,3 +221,19 @@
 .wr-essay-history h4 { margin: 0 8px 0 0; font-size: 0.86rem; }
 .wr-essay-pill { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--wr-border); background: #fff; border-radius: 999px; padding: 4px 10px 4px 4px; cursor: pointer; font: inherit; font-size: 0.8rem; }
 .wr-essay-pill.active { border-color: var(--wr-navy); }
+
+/* Tiêu chí chấm 1 câu + gợi ý không trừ điểm */
+.wr-note { background: #F5F8FF; border-left: 3px solid var(--wr-navy); border-radius: 8px; padding: 9px 12px; font-size: 0.86rem; line-height: 1.5; color: #1E293B; }
+.wr-checks { display: flex; flex-direction: column; gap: 6px; background: var(--wr-soft); border-radius: 10px; padding: 10px 12px; }
+.wr-check { display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 10px; font-size: 0.84rem; }
+.wr-check-label { font-weight: 600; }
+.wr-check-dots { display: flex; gap: 4px; }
+.wr-check-dots i { width: 22px; height: 8px; border-radius: 999px; background: #CBD5E1; display: inline-block; }
+.wr-check-dots i.on { background: var(--wr-navy); }
+.wr-check-val { font-weight: 700; color: var(--wr-sub); font-size: 0.78rem; }
+.wr-check-formula { font-size: 0.74rem; color: #64748B; margin-top: 2px; }
+.wr-err-type em { display: block; font-style: normal; color: var(--wr-red); font-size: 0.65rem; margin-top: 2px; }
+.wr-suggests { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 6px; }
+.wr-suggests li { display: flex; flex-direction: column; gap: 3px; background: #F8FAFC; border-left: 3px solid #94A3B8; border-radius: 8px; padding: 8px 12px; }
+.wr-sug-old { color: var(--wr-sub); }
+@media (max-width: 560px) { .wr-check { grid-template-columns: 1fr auto; } .wr-check-dots { grid-column: 1 / -1; grid-row: 2; } }

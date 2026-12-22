@@ -30,6 +30,7 @@ load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 FALLBACK_MODEL = "openai/gpt-oss-120b"     # Groq — chỉ dùng khi GPU lỗi
 GPU_TIMEOUT = httpx.Timeout(120.0, connect=10.0)
+SEED = 42                                  # cố định để cùng đầu vào → cùng kết quả
 
 
 def _gpu_config() -> tuple[str, str, str]:
@@ -73,7 +74,7 @@ class LLM:
         if base:
             body = {
                 "model": model, "messages": messages, "temperature": temperature,
-                "max_tokens": max_tokens,
+                "max_tokens": max_tokens, "seed": SEED,
                 # Qwen: tắt chế độ suy nghĩ — nhanh hơn nhiều và không lẫn <think> vào JSON
                 "chat_template_kwargs": {"enable_thinking": False},
             }
@@ -93,6 +94,7 @@ class LLM:
         if not self.groq_chat:
             raise RuntimeError(f"Không gọi được model chấm bài trên GPU: {gpu_err}")
         extra = {"response_format": {"type": "json_object"}} if json_mode else {}
+        extra["seed"] = SEED
         resp = self.groq_chat(model=FALLBACK_MODEL, messages=messages,
                               temperature=temperature, max_tokens=max_tokens, **extra)
         self.last_model = FALLBACK_MODEL
@@ -299,13 +301,52 @@ def chart_to_text(chart: Optional[dict]) -> str:
     return "\n".join(lines)
 
 
-def grade_sentence(llm: LLM, prompt: dict, step: dict, sentence: str, previous: list[str]) -> dict:
+# Band của 1 câu KHÔNG để model tự "cảm" (mỗi lần một khác, chênh 6.0–7.0 với câu gần
+# như y hệt). Model chỉ chấm 3 tiêu chí theo thang cố định + liệt kê lỗi thật; band được
+# tính bằng công thức dưới đây. Gợi ý văn phong ("suggestions") tách riêng, KHÔNG trừ điểm.
+RUBRIC_KEYS = ("accuracy", "taskFit", "range")
+
+
+RUBRIC_MAX = {"accuracy": 2, "taskFit": 2, "range": 3}
+
+
+def sentence_band(checks: dict, errors: list) -> float:
+    """4 + 0.5×(accuracy + taskFit) + range, trừ lỗi. Đúng, ổn nhưng đơn giản (2,2,1) → 7.0;
+    từ vựng/cấu trúc tốt (2,2,2) → 8.0; chỉ câu thật sự xuất sắc (2,2,3) mới 9.0."""
+    band = 4.0 + 0.5 * (checks.get("accuracy", 0) + checks.get("taskFit", 0)) + checks.get("range", 0)
+    for e in errors:
+        band -= 1.0 if e.get("severity") == "major" else 0.5
+    return ielts._clamp_band(max(2.0, band))
+
+
+def _rubric_text(is_t1: bool) -> str:
+    return f"""Score the sentence on 3 criteria (use these exact definitions):
+- "accuracy": is the content correct and complete for this step? 2 = fully accurate{" (matches the chart data)" if is_t1 else ""}; 1 = a minor inaccuracy or omission; 0 = wrong, off-topic or unfinished.
+- "taskFit": does the sentence do the job described in CURRENT STEP? 2 = clearly yes; 1 = partly (e.g. paraphrase stays very close to the task wording, overview includes too many numbers, thesis is vague); 0 = no.
+- "range" (0-3): vocabulary and grammar range. 3 = sophisticated and natural, the kind of sentence found in a band 8-9 script (precise less common vocabulary AND a complex structure, effortlessly); 2 = good range: some less common vocabulary or an effective complex structure; 1 = correct and clear but ordinary, mostly common words and a simple structure (most paraphrases of the task belong here); 0 = very basic or hard to understand. Be strict: 3 is rare.
+Judge "range" on what is written. Common, correct academic choices (show/illustrate/compare/depict, use/utilise, percentage/proportion/share) are ALL acceptable and must never be marked as errors."""
+
+
+def grade_sentence(llm: LLM, prompt: dict, step: dict, sentence: str, previous: list[str],
+                   last_attempt: Optional[dict] = None) -> dict:
     task = prompt.get("task")
     is_t1 = task == "task1"
     chart_txt = chart_to_text(prompt.get("chart")) if is_t1 else ""
     prev_txt = "\n".join(f"- {p}" for p in previous if p) or "(none yet)"
 
-    user = f"""You are a strict but encouraging IELTS Writing tutor for Vietnamese learners.
+    last_txt = ""
+    if last_attempt:
+        lr = last_attempt.get("result") or {}
+        flagged = "; ".join(f"'{e.get('error')}' → '{e.get('fix')}'" for e in lr.get("errors") or []) or "none"
+        last_txt = f"""
+=== THE STUDENT'S PREVIOUS ATTEMPT AT THIS STEP (for consistency) ===
+Sentence: {last_attempt.get("text")}
+Errors you flagged then: {flagged}
+Be CONSISTENT: wording you accepted last time must not become an error now unless it is objectively wrong in the new sentence.
+Fill "changeNote" (VIETNAMESE, 1-2 sentences): what the student changed compared with the previous attempt and whether it made the sentence better, worse or the same, and why.
+"""
+
+    user = f"""You are a fair, consistent IELTS Writing examiner helping a Vietnamese learner.
 The student is practising ONE sentence at a time for IELTS Academic Writing {"Task 1" if is_t1 else "Task 2"}.
 
 === TASK ===
@@ -317,44 +358,63 @@ The student is practising ONE sentence at a time for IELTS Academic Writing {"Ta
 
 === SENTENCES THE STUDENT ALREADY WROTE FOR EARLIER STEPS (context only, do not grade) ===
 {prev_txt}
-
+{last_txt}
 === STUDENT SENTENCE TO GRADE ===
 {sentence}
 
-Grade ONLY the student sentence for this step. Rules:
-- "band": estimated IELTS band (0-9, 0.5 steps) for the language quality of this sentence AND how well it does the job of this step.
-- "errors": ONLY real mistakes (grammar, wrong word/collocation, spelling, unclear linking, wrong data vs chart, off-task). Do NOT invent errors for correct, natural wording. Empty array if no errors.
-  - "error": exact substring copied character-by-character from the student sentence (2-8 words).
-  - "fix": corrected replacement for that substring.
-  - "type": "grammar" | "vocab" | "coherence" | "task".
-  - "explain": in VIETNAMESE, say concretely why it is wrong.
-- "corrected": the student's sentence with only the errors fixed (keep their ideas and structure).
-- "upgraded": a natural Band 7.5-8 version of the same idea for this step{", with accurate data from the chart" if is_t1 else ""}.
-- "verdict": 1-2 sentences in VIETNAMESE: overall evaluation for this step (is it doing the step's job?).
-- "tips": 1-3 short tips in VIETNAMESE to improve (structure, vocabulary to use).
-{'- "dataCheck": in VIETNAMESE, whether numbers/trends mentioned match the chart data (or "" if the sentence has no data).' if is_t1 else ""}
+{_rubric_text(is_t1)}
+
+Then list:
+- "errors": ONLY objective mistakes a strict examiner would penalise: grammar, spelling, wrong word or collocation, wrong meaning, data that contradicts the chart, missing required content. A word that is correct but which you would personally phrase differently is NOT an error. Empty array if none.
+  - "error": exact substring copied character-by-character from the student sentence (1-8 words)
+  - "fix": corrected replacement; "type": "grammar" | "vocab" | "coherence" | "task"
+  - "severity": "minor" (does not block understanding) or "major" (changes meaning, wrong data, or a basic grammar error)
+  - "explain": VIETNAMESE, say concretely why it is wrong
+- "suggestions": 0-2 optional style improvements (NOT errors, do not affect the score): {{"original": exact substring of 1-8 words, "better": "...", "explain": VIETNAMESE}}. Only suggest something clearly better, not a mere synonym swap.
+- "corrected": the student sentence with ONLY the errors fixed (identical to the student sentence if there are no errors).
+- "upgraded": a model answer for this step at band 7.5-8: natural, precise and concise like a real high-scoring script. Do NOT stack rare synonyms or decorative adverbs (avoid phrasing like "comparatively depict", "over the year 2020"). It must not contain anything you flagged as an error or suggestion.
+- "verdict": 1-2 sentences in VIETNAMESE explaining the scores.
+- "tips": 1-3 short tips in VIETNAMESE.
+{'- "dataCheck": VIETNAMESE, whether numbers/trends in the sentence match the chart data ("" if it mentions no data).' if is_t1 else ""}
+{'- "changeNote": see above.' if last_attempt else ""}
 
 Return ONLY JSON:
-{{"band": 6.0, "verdict": "...", "errors": [{{"error": "...", "fix": "...", "type": "grammar", "explain": "..."}}], "corrected": "...", "upgraded": "...", "tips": ["..."]{', "dataCheck": "..."' if is_t1 else ""}}}"""
+{{"checks": {{"accuracy": 2, "taskFit": 1, "range": 1}}, "errors": [{{"error": "...", "fix": "...", "type": "grammar", "severity": "minor", "explain": "..."}}], "suggestions": [{{"original": "...", "better": "...", "explain": "..."}}], "corrected": "...", "upgraded": "...", "verdict": "...", "tips": ["..."]{', "dataCheck": "..."' if is_t1 else ""}{', "changeNote": "..."' if last_attempt else ""}}}"""
 
     data = llm.json([
         {"role": "system", "content": "You are an IELTS Writing examiner. Return ONLY valid JSON."},
         {"role": "user", "content": user},
-    ], temperature=0.2, max_tokens=1500)
+    ], temperature=0.0, max_tokens=1800)
 
+    checks_in = data.get("checks") if isinstance(data.get("checks"), dict) else {}
+    checks = {}
+    for k in RUBRIC_KEYS:
+        try:
+            checks[k] = max(0, min(RUBRIC_MAX[k], int(round(float(checks_in.get(k, 0))))))
+        except (TypeError, ValueError):
+            checks[k] = 0
     errors = ielts.locate_corrections(sentence, [
         {"error": str(e.get("error") or ""), "fix": str(e.get("fix") or ""),
-         "explain": str(e.get("explain") or ""), "type": str(e.get("type") or "")}
-        for e in (data.get("errors") or []) if isinstance(e, dict) and e.get("error")
+         "explain": str(e.get("explain") or ""), "type": str(e.get("type") or ""),
+         "severity": "major" if e.get("severity") == "major" else "minor"}
+        for e in (data.get("errors") or [])
+        if isinstance(e, dict) and e.get("error") and str(e.get("error")).strip() != str(e.get("fix") or "").strip()
     ])
+    suggestions = [
+        {"original": str(x.get("original") or ""), "better": str(x.get("better") or ""), "explain": str(x.get("explain") or "")}
+        for x in (data.get("suggestions") or []) if isinstance(x, dict) and x.get("better")
+    ][:2]
     return {
-        "band": ielts._clamp_band(data.get("band")),
+        "band": sentence_band(checks, errors),
+        "checks": checks,
         "verdict": str(data.get("verdict") or ""),
         "errors": errors,
+        "suggestions": suggestions,
         "corrected": str(data.get("corrected") or ""),
         "upgraded": str(data.get("upgraded") or ""),
         "tips": [str(t) for t in (data.get("tips") or [])][:4],
         "dataCheck": str(data.get("dataCheck") or "") if is_t1 else "",
+        "changeNote": str(data.get("changeNote") or "") if last_attempt else "",
         "model": llm.last_model,
     }
 

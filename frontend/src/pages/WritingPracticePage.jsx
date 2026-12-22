@@ -27,6 +27,13 @@ const PARAGRAPHS = {
   task2: [['paraphrase', 'thesis'], ['bp1_topic', 'bp1_support'], ['bp2_topic', 'bp2_support'], ['conclusion']],
 }
 
+// Ba tiêu chí chấm 1 câu — band tính bằng công thức cố định ở writing_practice.sentence_band
+const RUBRIC = [
+  ['accuracy', 'Chính xác', 2, 'Nội dung đúng và đủ cho bước này (với Task 1: khớp số liệu biểu đồ)'],
+  ['taskFit', 'Đúng yêu cầu bước', 2, 'Câu có làm đúng việc của bước này không (paraphrase, overview, nêu quan điểm…)'],
+  ['range', 'Độ đa dạng từ & cấu trúc', 3, '1 = đúng nhưng đơn giản · 2 = có từ ít phổ biến hoặc câu phức tốt · 3 = mức band 8–9'],
+]
+
 const countWords = t => (t.trim().match(/\S+/g) || []).length
 const fmtDt = iso => iso ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''
 
@@ -367,6 +374,26 @@ function SentenceResult({ attempt, onUse, onNext, nextLabel }) {
         </div>
       </div>
 
+      {r.repeated && <div className="wr-note">Câu này giống hệt lần bạn đã nộp trước đó nên giữ nguyên kết quả chấm cũ.</div>}
+      {r.changeNote && <div className="wr-note"><b>So với lần trước:</b> {r.changeNote}</div>}
+
+      {r.checks && (
+        <div className="wr-checks">
+          {RUBRIC.map(([k, label, max, desc]) => (
+            <div key={k} className="wr-check" title={desc}>
+              <span className="wr-check-label">{label}</span>
+              <span className="wr-check-dots">
+                {Array.from({ length: max }, (_, i) => <i key={i} className={i < (r.checks[k] ?? 0) ? 'on' : ''} />)}
+              </span>
+              <span className="wr-check-val">{r.checks[k] ?? 0}/{max}</span>
+            </div>
+          ))}
+          <div className="wr-check-formula">
+            Band = 4 + ½ × (Chính xác + Đúng yêu cầu) + Độ đa dạng{errors.length > 0 ? ' − lỗi (0.5 lỗi nhỏ, 1 lỗi nặng)' : ''}
+          </div>
+        </div>
+      )}
+
       <div className="wr-result-block">
         <h4>Câu của bạn {errors.length > 0 && <span className="wr-muted-sm">— bấm vào chỗ tô màu để xem lỗi</span>}</h4>
         <AnnotatedEssay text={attempt.text} corrections={errors} editable={false} canEdit={false} />
@@ -378,7 +405,7 @@ function SentenceResult({ attempt, onUse, onNext, nextLabel }) {
           <ul className="wr-errors">
             {errors.map((e, i) => (
               <li key={i} className={`wr-err wr-err--${e.type}`}>
-                <span className="wr-err-type">{ANNOT_TYPES[e.type] || e.type}</span>
+                <span className="wr-err-type">{ANNOT_TYPES[e.type] || e.type}{e.severity === 'major' && <em>nặng</em>}</span>
                 <span className="wr-err-change"><s>{e.error}</s> {I.arrow(12)} <b>{e.fix}</b></span>
                 <span className="wr-err-explain">{e.explain}</span>
               </li>
@@ -387,6 +414,20 @@ function SentenceResult({ attempt, onUse, onNext, nextLabel }) {
         </div>
       ) : (
         <div className="wr-ok">{I.check(15)} Không phát hiện lỗi ngữ pháp hay từ vựng.</div>
+      )}
+
+      {r.suggestions?.length > 0 && (
+        <div className="wr-result-block">
+          <h4>Gợi ý diễn đạt <span className="wr-muted-sm">— không phải lỗi, không trừ điểm</span></h4>
+          <ul className="wr-suggests">
+            {r.suggestions.map((x, i) => (
+              <li key={i}>
+                <span className="wr-err-change">{x.original && <><span className="wr-sug-old">{x.original}</span> {I.arrow(12)} </>}<b>{x.better}</b></span>
+                {x.explain && <span className="wr-err-explain">{x.explain}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {r.dataCheck && <div className="wr-result-block wr-datacheck"><h4>Kiểm tra số liệu</h4><p>{r.dataCheck}</p></div>}
