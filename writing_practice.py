@@ -1,0 +1,369 @@
+"""
+Luyện Writing IELTS — thử nghiệm riêng tư (cùng tài khoản với "Ôn luyện IELTS").
+
+  1. Sinh đề chuẩn IELTS Academic: Task 1 (biểu đồ — số liệu JSON, frontend tự vẽ SVG)
+     và Task 2 (essay).
+  2. Luyện từng câu lẻ theo các bước dựng bài (mở bài → overview → chi tiết …),
+     mỗi câu được chấm band + chỉ lỗi + gợi ý sửa.
+  3. Chấm cả bài theo 4 tiêu chí — dùng lại ielts_grading.grade_essay.
+
+Model chính là Qwen tự host trên GPU (endpoint OpenAI-compatible, cấu hình qua
+WRITING_LLM_BASE_URL / WRITING_LLM_API_KEY / WRITING_LLM_MODEL trong .env).
+GPU không với tới được → rơi về Groq (truyền hàm groq_chat từ api.py để giữ
+nguyên cơ chế xoay vòng key khi bị rate-limit).
+"""
+from __future__ import annotations
+
+import json
+import os
+import random
+import re
+from typing import Callable, Optional
+
+import httpx
+from dotenv import load_dotenv
+
+import ielts_grading as ielts
+
+# Docker nạp .env qua env_file; chạy uvicorn trực tiếp thì tự đọc (không ghi đè biến đã có)
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
+FALLBACK_MODEL = "openai/gpt-oss-120b"     # Groq — chỉ dùng khi GPU lỗi
+GPU_TIMEOUT = httpx.Timeout(120.0, connect=10.0)
+
+
+def _gpu_config() -> tuple[str, str, str]:
+    base = (os.getenv("WRITING_LLM_BASE_URL") or "").rstrip("/")
+    key = os.getenv("WRITING_LLM_API_KEY") or ""
+    model = os.getenv("WRITING_LLM_MODEL") or "qwen4-35b-a3b"
+    return base, key, model
+
+
+def _strip_think(text: str) -> str:
+    return re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip()
+
+
+def parse_json(raw: str) -> dict:
+    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", _strip_think(raw).strip(), flags=re.IGNORECASE)
+    try:
+        return json.loads(raw)
+    except Exception:
+        m = re.search(r"\{.*\}", raw, re.DOTALL)
+        if m:
+            return json.loads(m.group(0))
+        raise ValueError("AI trả về dữ liệu không đúng định dạng JSON.")
+
+
+class LLM:
+    """Gọi GPU trước, lỗi thì Groq. `last_model` ghi lại model thực sự đã trả lời.
+
+    Có thêm `.chat.completions.create(...)` kiểu SDK OpenAI để truyền thẳng vào
+    ielts_grading.grade_essay (hàm đó nhận một client và tự gọi create)."""
+
+    def __init__(self, groq_chat: Optional[Callable] = None):
+        self.groq_chat = groq_chat
+        self.last_model = None
+        self.chat = self                 # client.chat.completions.create(...)
+        self.completions = self
+
+    def complete(self, messages: list, *, temperature: float = 0.3, max_tokens: int = 2000,
+                 json_mode: bool = True) -> str:
+        base, key, model = _gpu_config()
+        gpu_err = None
+        if base:
+            body = {
+                "model": model, "messages": messages, "temperature": temperature,
+                "max_tokens": max_tokens,
+                # Qwen: tắt chế độ suy nghĩ — nhanh hơn nhiều và không lẫn <think> vào JSON
+                "chat_template_kwargs": {"enable_thinking": False},
+            }
+            if json_mode:
+                body["response_format"] = {"type": "json_object"}
+            try:
+                r = httpx.post(f"{base}/chat/completions", json=body, timeout=GPU_TIMEOUT,
+                               headers={"Authorization": f"Bearer {key}"} if key else {})
+                r.raise_for_status()
+                content = r.json()["choices"][0]["message"].get("content") or ""
+                if content.strip():
+                    self.last_model = model
+                    return _strip_think(content)
+                gpu_err = RuntimeError("GPU trả về nội dung rỗng")
+            except Exception as e:      # mạng/tunnel chết, 5xx, timeout … → fallback
+                gpu_err = e
+        if not self.groq_chat:
+            raise RuntimeError(f"Không gọi được model chấm bài trên GPU: {gpu_err}")
+        extra = {"response_format": {"type": "json_object"}} if json_mode else {}
+        resp = self.groq_chat(model=FALLBACK_MODEL, messages=messages,
+                              temperature=temperature, max_tokens=max_tokens, **extra)
+        self.last_model = FALLBACK_MODEL
+        return resp.choices[0].message.content or ""
+
+    # ── shim kiểu SDK cho ielts_grading.grade_essay ──
+    def create(self, *, model=None, messages, temperature=0.3, max_tokens=2000, response_format=None, **_):
+        text = self.complete(messages, temperature=temperature, max_tokens=max_tokens,
+                             json_mode=bool(response_format))
+
+        class _Msg:  # noqa: D401 — đối tượng tối thiểu giống resp.choices[0].message
+            content = text
+
+        class _Choice:
+            message = _Msg()
+
+        class _Resp:
+            choices = [_Choice()]
+
+        return _Resp()
+
+    def json(self, messages: list, *, temperature: float = 0.3, max_tokens: int = 2000) -> dict:
+        last = None
+        for attempt in range(2):
+            try:
+                return parse_json(self.complete(messages, temperature=temperature + 0.2 * attempt,
+                                                max_tokens=max_tokens))
+            except ValueError as e:
+                last = e
+        raise last
+
+
+# ─── Các bước luyện câu ───────────────────────────────────────────────────────
+# Khung cố định (để giao diện ổn định); AI chỉ bổ sung "hint" riêng cho từng đề.
+
+TASK1_STEPS = [
+    {"key": "intro", "label": "Mở bài – paraphrase đề",
+     "instruction": "Viết 1 câu giới thiệu biểu đồ bằng cách diễn đạt lại đề (đổi từ, đổi cấu trúc), KHÔNG chép nguyên văn."},
+    {"key": "overview", "label": "Overview – xu hướng chính",
+     "instruction": "Viết 1–2 câu nêu đặc điểm nổi bật nhất (xu hướng chung, mục cao nhất/thấp nhất). Không đưa số liệu chi tiết."},
+    {"key": "detail1", "label": "Chi tiết 1 – mô tả số liệu",
+     "instruction": "Viết 1 câu mô tả một nhóm số liệu cụ thể, có trích số và dùng từ chỉ xu hướng/so sánh chính xác."},
+    {"key": "detail2", "label": "Chi tiết 2 – mô tả số liệu",
+     "instruction": "Viết 1 câu mô tả nhóm số liệu còn lại, có trích số."},
+    {"key": "compare", "label": "So sánh",
+     "instruction": "Viết 1 câu so sánh hai đối tượng/mốc thời gian (whereas, while, compared with, twice as … as …)."},
+]
+
+TASK2_STEPS = [
+    {"key": "paraphrase", "label": "Mở bài – paraphrase đề",
+     "instruction": "Viết 1 câu giới thiệu chủ đề bằng cách diễn đạt lại đề bài."},
+    {"key": "thesis", "label": "Thesis – nêu quan điểm",
+     "instruction": "Viết 1 câu nêu rõ quan điểm/hướng trả lời của bạn cho toàn bài."},
+    {"key": "bp1_topic", "label": "Thân bài 1 – câu chủ đề",
+     "instruction": "Viết câu chủ đề cho đoạn thân bài 1 (luận điểm chính thứ nhất)."},
+    {"key": "bp1_support", "label": "Thân bài 1 – giải thích / ví dụ",
+     "instruction": "Viết 1 câu giải thích hoặc đưa ví dụ cụ thể để chứng minh luận điểm 1."},
+    {"key": "bp2_topic", "label": "Thân bài 2 – câu chủ đề",
+     "instruction": "Viết câu chủ đề cho đoạn thân bài 2 (luận điểm thứ hai hoặc quan điểm đối lập)."},
+    {"key": "bp2_support", "label": "Thân bài 2 – giải thích / ví dụ",
+     "instruction": "Viết 1 câu giải thích hoặc ví dụ cho luận điểm 2."},
+    {"key": "conclusion", "label": "Kết luận",
+     "instruction": "Viết 1 câu kết luận, tóm lại quan điểm — không thêm ý mới."},
+]
+
+ESSAY_TYPES = {
+    "opinion": "Opinion (To what extent do you agree or disagree?)",
+    "discussion": "Discussion (Discuss both views and give your own opinion.)",
+    "problem_solution": "Problem/Solution (What are the causes/problems? What solutions can be suggested?)",
+    "advantages": "Advantages/Disadvantages (Do the advantages outweigh the disadvantages?)",
+    "two_part": "Two-part question (two direct questions)",
+}
+
+CHART_TYPES = ("bar", "line", "pie", "table")
+
+TOPIC_POOL = [
+    "education", "technology", "environment", "health", "work and employment", "transport",
+    "urbanisation", "crime", "media and advertising", "globalisation", "family", "tourism",
+    "energy", "food and agriculture", "government spending", "culture and tradition", "sport",
+]
+
+
+def steps_for(task: str) -> list:
+    return [dict(s) for s in (TASK1_STEPS if task == "task1" else TASK2_STEPS)]
+
+
+# ─── Sinh đề ─────────────────────────────────────────────────────────────────
+
+def _clean_chart(chart: dict) -> dict:
+    """Ép dữ liệu biểu đồ về dạng frontend vẽ được: labels[], series[{name, values[number]}]."""
+    ctype = chart.get("type") if chart.get("type") in CHART_TYPES else "bar"
+    labels = [str(x) for x in (chart.get("labels") or [])][:12]
+    series = []
+    for s in (chart.get("series") or [])[:5]:
+        if not isinstance(s, dict):
+            continue
+        vals = []
+        for v in (s.get("values") or [])[:len(labels)]:
+            try:
+                vals.append(float(v))
+            except (TypeError, ValueError):
+                vals.append(0.0)
+        vals += [0.0] * (len(labels) - len(vals))
+        series.append({"name": str(s.get("name") or ""), "values": vals})
+    if not labels or not series:
+        raise ValueError("AI sinh biểu đồ thiếu số liệu, vui lòng tạo lại đề.")
+    if ctype == "pie":
+        series = series[:2]           # tối đa 2 hình tròn đặt cạnh nhau
+    return {
+        "type": ctype,
+        "title": str(chart.get("title") or ""),
+        "unit": str(chart.get("unit") or ""),
+        "xLabel": str(chart.get("xLabel") or ""),
+        "labels": labels,
+        "series": series,
+    }
+
+
+def generate_prompt(llm: LLM, task: str, topic_hint: str = "") -> dict:
+    topic = (topic_hint or "").strip()[:120] or random.choice(TOPIC_POOL)
+    steps = steps_for(task)
+    step_keys = ", ".join(f'"{s["key"]}"' for s in steps)
+    hints_tpl = json.dumps({s["key"]: "..." for s in steps})
+
+    if task == "task1":
+        chart_type = random.choice(CHART_TYPES)
+        user = f"""Create ONE realistic IELTS Academic Writing Task 1 question about the topic "{topic}".
+Use a {chart_type} chart{" (1 or 2 pie charts, values are percentages summing to ~100 each)" if chart_type == "pie" else ""}.
+The data must be plausible, with clear trends/contrasts so a student can write an overview. 3-7 labels, 1-4 series.
+
+Return ONLY JSON:
+{{
+  "topic": "short English topic, 2-5 words",
+  "question": "The {chart_type if chart_type != 'table' else 'table'} below shows ... Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+  "chart": {{
+    "type": "{chart_type}",
+    "title": "chart title",
+    "unit": "unit of the values, e.g. %, million tonnes, number of visitors (thousands)",
+    "xLabel": "what the labels are, e.g. Year, Country",
+    "labels": ["label1", "label2", "..."],
+    "series": [{{"name": "series name", "values": [numbers, one per label]}}]
+  }},
+  "hints": {hints_tpl},
+  "keyFeatures": ["2-4 main features a good overview should mention, in Vietnamese"],
+  "usefulPhrases": ["6-10 useful English phrases/collocations for THIS chart"]
+}}
+"hints" must have one key per step: {step_keys}. Each hint is 1 short sentence in VIETNAMESE telling the student what to write for that step for THIS chart (do NOT give the full answer sentence)."""
+    else:
+        etype = random.choice(list(ESSAY_TYPES))
+        user = f"""Create ONE realistic IELTS Academic Writing Task 2 question about the topic "{topic}".
+Essay type: {ESSAY_TYPES[etype]}.
+
+Return ONLY JSON:
+{{
+  "topic": "short English topic, 2-5 words",
+  "essayType": "{etype}",
+  "question": "the full task statement exactly as in a real IELTS exam, ending with the instruction line (e.g. 'To what extent do you agree or disagree?') and then 'Give reasons for your answer and include any relevant examples from your own knowledge or experience.'",
+  "hints": {hints_tpl},
+  "ideas": ["4-6 possible ideas/arguments in Vietnamese, each with the key English phrase in brackets"],
+  "usefulPhrases": ["6-10 useful English phrases/collocations for THIS topic"]
+}}
+"hints" must have one key per step: {step_keys}. Each hint is 1 short sentence in VIETNAMESE telling the student what to write for that step (do NOT give the full answer sentence)."""
+
+    data = llm.json([
+        {"role": "system", "content": "You are an experienced IELTS examiner and question writer. Return ONLY valid JSON."},
+        {"role": "user", "content": user},
+    ], temperature=0.8, max_tokens=1800)
+
+    hints = data.get("hints") if isinstance(data.get("hints"), dict) else {}
+    for s in steps:
+        s["hint"] = str(hints.get(s["key"]) or "")
+    question = str(data.get("question") or "").strip()
+    # Giao diện tự in "Write at least N words." — bỏ nếu model chèn vào đề
+    question = re.sub(r"\s*Write at least \d+ words\.?\s*$", "", question, flags=re.IGNORECASE).strip()
+    out = {
+        "task": task,
+        "topic": str(data.get("topic") or topic),
+        "question": question,
+        "steps": steps,
+        "usefulPhrases": [str(x) for x in (data.get("usefulPhrases") or [])][:12],
+        "model": llm.last_model,
+    }
+    if not out["question"]:
+        raise ValueError("AI không sinh được đề, vui lòng thử lại.")
+    if task == "task1":
+        out["chart"] = _clean_chart(data.get("chart") or {})
+        out["keyFeatures"] = [str(x) for x in (data.get("keyFeatures") or [])][:5]
+    else:
+        out["essayType"] = data.get("essayType") if data.get("essayType") in ESSAY_TYPES else etype
+        out["ideas"] = [str(x) for x in (data.get("ideas") or [])][:8]
+    return out
+
+
+# ─── Chấm 1 câu ──────────────────────────────────────────────────────────────
+
+def chart_to_text(chart: Optional[dict]) -> str:
+    if not chart:
+        return ""
+    lines = [f"{chart.get('type', '')} chart: {chart.get('title', '')} (unit: {chart.get('unit', '')})"]
+    labels = chart.get("labels") or []
+    for s in chart.get("series") or []:
+        pairs = ", ".join(f"{l}={v:g}" for l, v in zip(labels, s.get("values") or []))
+        lines.append(f"- {s.get('name') or 'value'}: {pairs}")
+    return "\n".join(lines)
+
+
+def grade_sentence(llm: LLM, prompt: dict, step: dict, sentence: str, previous: list[str]) -> dict:
+    task = prompt.get("task")
+    is_t1 = task == "task1"
+    chart_txt = chart_to_text(prompt.get("chart")) if is_t1 else ""
+    prev_txt = "\n".join(f"- {p}" for p in previous if p) or "(none yet)"
+
+    user = f"""You are a strict but encouraging IELTS Writing tutor for Vietnamese learners.
+The student is practising ONE sentence at a time for IELTS Academic Writing {"Task 1" if is_t1 else "Task 2"}.
+
+=== TASK ===
+{prompt.get("question", "")}
+{f"=== CHART DATA (ground truth) ==={chr(10)}{chart_txt}" if chart_txt else ""}
+
+=== CURRENT STEP ===
+{step.get("label")}: {step.get("instruction")}
+
+=== SENTENCES THE STUDENT ALREADY WROTE FOR EARLIER STEPS (context only, do not grade) ===
+{prev_txt}
+
+=== STUDENT SENTENCE TO GRADE ===
+{sentence}
+
+Grade ONLY the student sentence for this step. Rules:
+- "band": estimated IELTS band (0-9, 0.5 steps) for the language quality of this sentence AND how well it does the job of this step.
+- "errors": ONLY real mistakes (grammar, wrong word/collocation, spelling, unclear linking, wrong data vs chart, off-task). Do NOT invent errors for correct, natural wording. Empty array if no errors.
+  - "error": exact substring copied character-by-character from the student sentence (2-8 words).
+  - "fix": corrected replacement for that substring.
+  - "type": "grammar" | "vocab" | "coherence" | "task".
+  - "explain": in VIETNAMESE, say concretely why it is wrong.
+- "corrected": the student's sentence with only the errors fixed (keep their ideas and structure).
+- "upgraded": a natural Band 7.5-8 version of the same idea for this step{", with accurate data from the chart" if is_t1 else ""}.
+- "verdict": 1-2 sentences in VIETNAMESE: overall evaluation for this step (is it doing the step's job?).
+- "tips": 1-3 short tips in VIETNAMESE to improve (structure, vocabulary to use).
+{'- "dataCheck": in VIETNAMESE, whether numbers/trends mentioned match the chart data (or "" if the sentence has no data).' if is_t1 else ""}
+
+Return ONLY JSON:
+{{"band": 6.0, "verdict": "...", "errors": [{{"error": "...", "fix": "...", "type": "grammar", "explain": "..."}}], "corrected": "...", "upgraded": "...", "tips": ["..."]{', "dataCheck": "..."' if is_t1 else ""}}}"""
+
+    data = llm.json([
+        {"role": "system", "content": "You are an IELTS Writing examiner. Return ONLY valid JSON."},
+        {"role": "user", "content": user},
+    ], temperature=0.2, max_tokens=1500)
+
+    errors = ielts.locate_corrections(sentence, [
+        {"error": str(e.get("error") or ""), "fix": str(e.get("fix") or ""),
+         "explain": str(e.get("explain") or ""), "type": str(e.get("type") or "")}
+        for e in (data.get("errors") or []) if isinstance(e, dict) and e.get("error")
+    ])
+    return {
+        "band": ielts._clamp_band(data.get("band")),
+        "verdict": str(data.get("verdict") or ""),
+        "errors": errors,
+        "corrected": str(data.get("corrected") or ""),
+        "upgraded": str(data.get("upgraded") or ""),
+        "tips": [str(t) for t in (data.get("tips") or [])][:4],
+        "dataCheck": str(data.get("dataCheck") or "") if is_t1 else "",
+        "model": llm.last_model,
+    }
+
+
+# ─── Chấm cả bài ─────────────────────────────────────────────────────────────
+
+def grade_essay(llm: LLM, prompt: dict, essay: str) -> dict:
+    task = prompt.get("task")
+    chart_txt = chart_to_text(prompt.get("chart")) if task == "task1" else ""
+    result = ielts.grade_essay(llm, task, prompt.get("question", ""), chart_txt, essay)
+    result["model"] = llm.last_model
+    return result

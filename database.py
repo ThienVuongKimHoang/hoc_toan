@@ -350,6 +350,30 @@ CREATE TABLE IF NOT EXISTS vocab_progress (
 );
 CREATE INDEX IF NOT EXISTS idx_vocab_progress_user ON vocab_progress(user_id);
 
+-- Luyện Writing IELTS (thử nghiệm riêng tư cùng tài khoản với "Ôn luyện IELTS"):
+-- mỗi đề AI sinh ra là 1 dòng writing_prompts (data = đề + biểu đồ + các bước luyện),
+-- mỗi lần chấm 1 câu lẻ hoặc cả bài là 1 dòng writing_attempts.
+CREATE TABLE IF NOT EXISTS writing_prompts (
+    id          SERIAL      PRIMARY KEY,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    task        TEXT        NOT NULL CHECK (task IN ('task1', 'task2')),
+    data        JSONB       NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_writing_prompts_user ON writing_prompts(user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS writing_attempts (
+    id          SERIAL      PRIMARY KEY,
+    prompt_id   INT         NOT NULL REFERENCES writing_prompts(id) ON DELETE CASCADE,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind        TEXT        NOT NULL CHECK (kind IN ('sentence', 'essay')),
+    step_key    TEXT,
+    text        TEXT        NOT NULL,
+    result      JSONB       NOT NULL,
+    model       TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_writing_attempts_prompt ON writing_attempts(prompt_id, created_at);
+
 -- Session đăng nhập: token ngẫu nhiên phát khi login/register/google, xác minh
 -- danh tính người gọi ở mọi request thay vì tin ID client tự khai.
 CREATE TABLE IF NOT EXISTS sessions (
@@ -2488,6 +2512,111 @@ def clear_vocab_queue(user_id) -> None:
                 (user_id,),
             )
         conn.commit()
+
+
+# ── Luyện Writing IELTS ─────────────────────────────────────────────────────────
+
+def _iso(v):
+    return v.isoformat() if v else None
+
+
+def _writing_attempt_from_row(r: dict) -> dict:
+    return {
+        "id":        r["id"],
+        "promptId":  r["prompt_id"],
+        "kind":      r["kind"],
+        "stepKey":   r.get("step_key"),
+        "text":      r["text"],
+        "result":    r["result"],
+        "model":     r.get("model"),
+        "createdAt": _iso(r.get("created_at")),
+    }
+
+
+def create_writing_prompt(user_id, task: str, data: dict) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(
+                "INSERT INTO writing_prompts(user_id, task, data) VALUES(%s, %s, %s) RETURNING *",
+                (user_id, task, json.dumps(data, ensure_ascii=False)),
+            )
+            row = dict(cur.fetchone())
+        conn.commit()
+    return {"id": row["id"], "task": row["task"], "data": row["data"],
+            "createdAt": _iso(row["created_at"]), "attempts": []}
+
+
+def list_writing_prompts(user_id, limit: int = 100) -> list:
+    """Danh sách đề (không kèm bài làm) + số câu đã chấm + band bài viết gần nhất."""
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                SELECT p.id, p.task, p.created_at,
+                       p.data->>'question' AS question,
+                       p.data->>'topic'    AS topic,
+                       jsonb_array_length(COALESCE(p.data->'steps', '[]'::jsonb)) AS step_count,
+                       (SELECT COUNT(DISTINCT a.step_key) FROM writing_attempts a
+                         WHERE a.prompt_id = p.id AND a.kind = 'sentence') AS steps_done,
+                       (SELECT a.result->>'overallBand' FROM writing_attempts a
+                         WHERE a.prompt_id = p.id AND a.kind = 'essay'
+                         ORDER BY a.created_at DESC LIMIT 1) AS last_essay_band
+                  FROM writing_prompts p
+                 WHERE p.user_id = %s
+                 ORDER BY p.created_at DESC
+                 LIMIT %s
+            """, (user_id, limit))
+            rows = cur.fetchall()
+    out = []
+    for r in rows:
+        band = r.get("last_essay_band")
+        out.append({
+            "id": r["id"], "task": r["task"], "createdAt": _iso(r["created_at"]),
+            "question": r.get("question") or "", "topic": r.get("topic") or "",
+            "stepCount": r["step_count"], "stepsDone": r["steps_done"],
+            "lastEssayBand": float(band) if band not in (None, "") else None,
+        })
+    return out
+
+
+def get_writing_prompt(user_id, prompt_id: int) -> Optional[dict]:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM writing_prompts WHERE id=%s AND user_id=%s", (prompt_id, user_id))
+            row = cur.fetchone()
+            if not row:
+                return None
+            cur.execute(
+                "SELECT * FROM writing_attempts WHERE prompt_id=%s AND user_id=%s ORDER BY created_at",
+                (prompt_id, user_id),
+            )
+            attempts = cur.fetchall()
+    row = dict(row)
+    return {"id": row["id"], "task": row["task"], "data": row["data"],
+            "createdAt": _iso(row["created_at"]),
+            "attempts": [_writing_attempt_from_row(dict(a)) for a in attempts]}
+
+
+def add_writing_attempt(user_id, prompt_id: int, kind: str, step_key, text: str,
+                        result: dict, model: str) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                INSERT INTO writing_attempts(prompt_id, user_id, kind, step_key, text, result, model)
+                VALUES(%s, %s, %s, %s, %s, %s, %s) RETURNING *
+            """, (prompt_id, user_id, kind, step_key, text,
+                  json.dumps(result, ensure_ascii=False), model))
+            row = dict(cur.fetchone())
+        conn.commit()
+    return _writing_attempt_from_row(row)
+
+
+def delete_writing_prompt(user_id, prompt_id: int) -> bool:
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM writing_prompts WHERE id=%s AND user_id=%s", (prompt_id, user_id))
+            n = cur.rowcount
+        conn.commit()
+    return n > 0
 
 
 # ── Admin config ───────────────────────────────────────────────────────────────

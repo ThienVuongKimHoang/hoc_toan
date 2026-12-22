@@ -24,6 +24,7 @@ import InclinePlanePage from './pages/InclinePlanePage.jsx'
 import YoungInterferencePage from './pages/YoungInterferencePage.jsx'
 import WhiteboardPage from './pages/WhiteboardPage.jsx'
 import VocabPage from './pages/VocabPage.jsx'
+import WritingPracticePage from './pages/WritingPracticePage.jsx'
 import ImageConvertPage from './pages/ImageConvertPage.jsx'
 import { startEventStream, stopEventStream } from './realtime/eventStream.js'
 import { startVersionWatch } from './realtime/appVersion.js'
@@ -85,6 +86,7 @@ function parseHash() {
     return { view: 'lab-page', examId: null, classId: null, labId: lid || null, labReturnHash: retEnc ? decodeURIComponent(retEnc) : null }
   }
   if (hash === 'tools/vocab') return { view: 'vocab-page', examId: null, classId: null }
+  if (hash === 'tools/writing') return { view: 'writing-page', examId: null, classId: null }
   if (hash === 'tools/image-convert') return { view: 'image-convert-page', examId: null, classId: null }
   if (hash === 'tools/whiteboard') return { view: 'whiteboard-page', examId: null, classId: null }
   if (hash.startsWith('tools/whiteboard/')) {
@@ -392,6 +394,7 @@ export default function App() {
     : goLogin()
   const goTools = () => user ? setShowTeacherTools(true) : goLogin()
   const goVocabPage = () => { setHash('tools/vocab'); setView('vocab-page') }
+  const goWritingPage = () => { setHash('tools/writing'); setView('writing-page') }
   const goImageConvertPage = () => { setHash('tools/image-convert'); setView('image-convert-page') }
 
   // Sảnh chờ thi — không yêu cầu đăng nhập (auth xử lý trong ExamTakePage)
@@ -493,6 +496,7 @@ export default function App() {
       onGoHistory={goHistory}
       onGoSettings={goSettings}
       onGoVocab={goVocabPage}
+      onGoWriting={goWritingPage}
       onGoImageConvert={goImageConvertPage}
     />
   )
@@ -735,6 +739,21 @@ export default function App() {
       <>
         {header}
         <VocabPage user={user} onBack={() => { setHash(''); setView('home') }} />
+      </>
+    )
+  }
+
+  if (view === 'writing-page') {
+    if (!user) return (
+      <>{header}<AccessDenied message="Bạn cần đăng nhập để truy cập trang này." onGoHome={goHome} onGoLogin={goLogin} isLoggedIn={false} /></>
+    )
+    if (!hasVocabAccess(user)) return (
+      <>{header}<AccessDenied message="Tính năng đang trong giai đoạn thử nghiệm riêng tư." onGoHome={goHome} onGoLogin={goLogin} isLoggedIn={true} /></>
+    )
+    return (
+      <>
+        {header}
+        <WritingPracticePage onBack={() => { setHash(''); setView('home') }} />
       </>
     )
   }

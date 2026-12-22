@@ -65,6 +65,8 @@ import markdown_exam
 import listening_grading as listening
 import speaking_grading as speaking
 import vocab_ai
+import writing_practice
+from starlette.concurrency import run_in_threadpool
 
 # task_id → {"status": pending|running|done|error, "progress": [...], "result": ..., "error": ...}
 TASKS: dict[str, dict] = {}
@@ -3610,6 +3612,98 @@ async def vocab_generate_examples(request: Request, caller: dict = Depends(requi
         return vocab_ai.parse_llm_json(resp.choices[0].message.content)
     except ValueError as e:
         raise HTTPException(502, str(e))
+
+
+# ─── Luyện Writing IELTS — thử nghiệm riêng tư (cùng tài khoản "Ôn luyện IELTS") ──
+# Sinh đề + chấm từng câu / cả bài bằng Qwen trên GPU (writing_practice.py), lỗi thì
+# Groq. Gọi LLM qua run_in_threadpool: một lần chấm mất vài giây, chạy thẳng trong
+# route async sẽ chặn event loop — kéo theo mọi stream SSE đang mở.
+
+def _writing_llm():
+    return writing_practice.LLM(groq_chat=_groq_chat_with_key_rotation)
+
+
+def _writing_prompt_or_404(caller: dict, prompt_id: int) -> dict:
+    p = db.get_writing_prompt(caller["id"], prompt_id)
+    if not p:
+        raise HTTPException(404, "Không tìm thấy đề.")
+    return p
+
+
+@app.get("/api/writing/prompts")
+async def writing_list_prompts(caller: dict = Depends(require_vocab_beta_user)):
+    return db.list_writing_prompts(caller["id"])
+
+
+@app.post("/api/writing/prompts")
+async def writing_create_prompt(request: Request, caller: dict = Depends(require_vocab_beta_user)):
+    body = await request.json()
+    task = body.get("task")
+    if task not in ("task1", "task2"):
+        raise HTTPException(400, "task phải là task1 hoặc task2")
+    topic = str(body.get("topicHint") or "")[:120]
+    try:
+        data = await run_in_threadpool(writing_practice.generate_prompt, _writing_llm(), task, topic)
+    except Exception as e:
+        raise HTTPException(502, f"Không sinh được đề: {e}")
+    return db.create_writing_prompt(caller["id"], task, data)
+
+
+@app.get("/api/writing/prompts/{prompt_id}")
+async def writing_get_prompt(prompt_id: int, caller: dict = Depends(require_vocab_beta_user)):
+    return _writing_prompt_or_404(caller, prompt_id)
+
+
+@app.delete("/api/writing/prompts/{prompt_id}")
+async def writing_delete_prompt(prompt_id: int, caller: dict = Depends(require_vocab_beta_user)):
+    if not db.delete_writing_prompt(caller["id"], prompt_id):
+        raise HTTPException(404, "Không tìm thấy đề.")
+    return {"ok": True}
+
+
+@app.post("/api/writing/prompts/{prompt_id}/sentence")
+async def writing_grade_sentence(prompt_id: int, request: Request, caller: dict = Depends(require_vocab_beta_user)):
+    body = await request.json()
+    text = str(body.get("text") or "").strip()
+    step_key = str(body.get("stepKey") or "")
+    if not text:
+        raise HTTPException(400, "Bạn chưa viết câu nào.")
+    if len(text) > 1500:
+        raise HTTPException(400, "Câu quá dài — ở chế độ này chỉ luyện 1–2 câu mỗi lần.")
+    p = _writing_prompt_or_404(caller, prompt_id)
+    data = p["data"]
+    steps = data.get("steps") or []
+    step = next((s for s in steps if s.get("key") == step_key), None)
+    if not step:
+        raise HTTPException(400, "Bước luyện không hợp lệ.")
+    # Câu mới nhất của từng bước TRƯỚC bước này — làm ngữ cảnh để AI chấm liên kết
+    latest = {}
+    for a in p["attempts"]:
+        if a["kind"] == "sentence":
+            latest[a["stepKey"]] = a["text"]
+    order = [s["key"] for s in steps]
+    previous = [latest[k] for k in order[:order.index(step_key)] if k in latest]
+    try:
+        result = await run_in_threadpool(writing_practice.grade_sentence, _writing_llm(), data, step, text, previous)
+    except Exception as e:
+        raise HTTPException(502, f"Không chấm được câu: {e}")
+    return db.add_writing_attempt(caller["id"], prompt_id, "sentence", step_key, text, result, result.get("model"))
+
+
+@app.post("/api/writing/prompts/{prompt_id}/essay")
+async def writing_grade_essay(prompt_id: int, request: Request, caller: dict = Depends(require_vocab_beta_user)):
+    body = await request.json()
+    text = str(body.get("text") or "").strip()
+    if len(text.split()) < 20:
+        raise HTTPException(400, "Bài viết quá ngắn để chấm (cần ít nhất 20 từ).")
+    if len(text) > 12000:
+        raise HTTPException(400, "Bài viết quá dài.")
+    p = _writing_prompt_or_404(caller, prompt_id)
+    try:
+        result = await run_in_threadpool(writing_practice.grade_essay, _writing_llm(), p["data"], text)
+    except Exception as e:
+        raise HTTPException(502, f"Không chấm được bài: {e}")
+    return db.add_writing_attempt(caller["id"], prompt_id, "essay", None, text, result, result.get("model"))
 
 
 # ─── Điểm danh + Tiến độ học sinh + Báo cáo tổng hợp ──────────────────────────
