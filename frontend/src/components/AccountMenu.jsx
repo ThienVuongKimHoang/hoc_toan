@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import RoleBadge from './RoleBadge.jsx'
-import { ROLE_META, ROLES, hasTeacherAccess, hasVocabAccess } from '../auth/mockUsers.js'
+import { ROLE_META, ROLES, hasTeacherAccess, hasVocabAccess, hasWritingAccess } from '../auth/mockUsers.js'
 import { AvatarDisplay } from '../pages/ProfilePage.jsx'
 
 const IC = {
@@ -70,6 +70,8 @@ function buildMenu(user, actions) {
   // Tính năng "Ôn luyện IELTS" (từ vựng) đang thử nghiệm riêng tư cho 1 tài khoản duy nhất.
   if (hasVocabAccess(user)) {
     items.push({ icon: IC.ielts, label: 'Ôn luyện IELTS', action: actions.onGoVocab })
+  }
+  if (hasWritingAccess(user)) {
     items.push({ icon: IC.pen, label: 'Luyện Writing IELTS', action: actions.onGoWriting })
   }
 

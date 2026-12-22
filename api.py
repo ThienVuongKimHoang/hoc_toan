@@ -172,6 +172,17 @@ async def require_vocab_beta_user(user: dict = Depends(require_auth)) -> dict:
     return user
 
 
+# Trang "Luyện Writing IELTS" — thử nghiệm riêng tư, danh sách tài khoản riêng
+# (KHÔNG kéo theo quyền vào trang từ vựng).
+WRITING_BETA_USER_IDS = {"1782551719452", "1789204085317"}
+
+
+async def require_writing_beta_user(user: dict = Depends(require_auth)) -> dict:
+    if str(user.get("id")) not in WRITING_BETA_USER_IDS:
+        raise HTTPException(403, "Tính năng đang trong giai đoạn thử nghiệm riêng tư.")
+    return user
+
+
 @app.get("/api/security/check-ip")
 async def security_check_ip():
     """Nginx gọi endpoint này qua auth_request để hỏi IP hiện tại có bị cấm không.
@@ -3631,12 +3642,12 @@ def _writing_prompt_or_404(caller: dict, prompt_id: int) -> dict:
 
 
 @app.get("/api/writing/prompts")
-async def writing_list_prompts(caller: dict = Depends(require_vocab_beta_user)):
+async def writing_list_prompts(caller: dict = Depends(require_writing_beta_user)):
     return db.list_writing_prompts(caller["id"])
 
 
 @app.post("/api/writing/prompts")
-async def writing_create_prompt(request: Request, caller: dict = Depends(require_vocab_beta_user)):
+async def writing_create_prompt(request: Request, caller: dict = Depends(require_writing_beta_user)):
     body = await request.json()
     task = body.get("task")
     if task not in ("task1", "task2"):
@@ -3650,19 +3661,19 @@ async def writing_create_prompt(request: Request, caller: dict = Depends(require
 
 
 @app.get("/api/writing/prompts/{prompt_id}")
-async def writing_get_prompt(prompt_id: int, caller: dict = Depends(require_vocab_beta_user)):
+async def writing_get_prompt(prompt_id: int, caller: dict = Depends(require_writing_beta_user)):
     return _writing_prompt_or_404(caller, prompt_id)
 
 
 @app.delete("/api/writing/prompts/{prompt_id}")
-async def writing_delete_prompt(prompt_id: int, caller: dict = Depends(require_vocab_beta_user)):
+async def writing_delete_prompt(prompt_id: int, caller: dict = Depends(require_writing_beta_user)):
     if not db.delete_writing_prompt(caller["id"], prompt_id):
         raise HTTPException(404, "Không tìm thấy đề.")
     return {"ok": True}
 
 
 @app.post("/api/writing/prompts/{prompt_id}/sentence")
-async def writing_grade_sentence(prompt_id: int, request: Request, caller: dict = Depends(require_vocab_beta_user)):
+async def writing_grade_sentence(prompt_id: int, request: Request, caller: dict = Depends(require_writing_beta_user)):
     body = await request.json()
     text = str(body.get("text") or "").strip()
     step_key = str(body.get("stepKey") or "")
@@ -3691,7 +3702,7 @@ async def writing_grade_sentence(prompt_id: int, request: Request, caller: dict 
 
 
 @app.post("/api/writing/prompts/{prompt_id}/essay")
-async def writing_grade_essay(prompt_id: int, request: Request, caller: dict = Depends(require_vocab_beta_user)):
+async def writing_grade_essay(prompt_id: int, request: Request, caller: dict = Depends(require_writing_beta_user)):
     body = await request.json()
     text = str(body.get("text") or "").strip()
     if len(text.split()) < 20:

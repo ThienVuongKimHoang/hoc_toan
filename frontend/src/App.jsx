@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ROLES, hasAdminAccess, hasTeacherAccess, hasVocabAccess, authHeaders, getToken } from './auth/mockUsers.js'
+import { ROLES, hasAdminAccess, hasTeacherAccess, hasVocabAccess, hasWritingAccess, authHeaders, getToken } from './auth/mockUsers.js'
 import Header from './components/Header.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -747,7 +747,7 @@ export default function App() {
     if (!user) return (
       <>{header}<AccessDenied message="Bạn cần đăng nhập để truy cập trang này." onGoHome={goHome} onGoLogin={goLogin} isLoggedIn={false} /></>
     )
-    if (!hasVocabAccess(user)) return (
+    if (!hasWritingAccess(user)) return (
       <>{header}<AccessDenied message="Tính năng đang trong giai đoạn thử nghiệm riêng tư." onGoHome={goHome} onGoLogin={goLogin} isLoggedIn={true} /></>
     )
     return (

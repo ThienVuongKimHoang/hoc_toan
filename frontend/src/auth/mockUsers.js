@@ -155,3 +155,10 @@ export async function register({ name, email, password, grade }) {
     return { user: safe }
   }
 }
+
+// Trang "Luyện Writing IELTS" — danh sách riêng, không kéo theo quyền vào trang từ vựng.
+export const WRITING_BETA_USER_IDS = ['1782551719452', '1789204085317']
+
+export function hasWritingAccess(user) {
+  return !!user && WRITING_BETA_USER_IDS.includes(String(user.id))
+}
