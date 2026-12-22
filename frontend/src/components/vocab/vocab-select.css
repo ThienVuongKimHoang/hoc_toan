@@ -1,0 +1,32 @@
+/* Popover bôi đen → tra & lưu từ (dùng ở Reading, Writing) */
+.vsp { position: fixed; z-index: 9999; width: 320px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+.vsp--pill { width: auto; }
+.vsp-pill {
+  display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer;
+  background: #0F172A; color: #fff; font: inherit; font-size: 0.8rem; font-weight: 700;
+  padding: 7px 12px; border-radius: 999px; box-shadow: 0 8px 20px -8px rgba(15,23,42,.5); white-space: nowrap;
+}
+.vsp-pill:hover { background: #1E3A8A; }
+.vsp-card {
+  position: relative; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px;
+  box-shadow: 0 18px 40px -16px rgba(15,23,42,.35); color: #0F172A;
+}
+.vsp-x { position: absolute; top: 6px; right: 8px; border: none; background: none; font-size: 1.2rem; color: #94A3B8; cursor: pointer; line-height: 1; padding: 4px; }
+.vsp-x:hover { color: #0F172A; }
+.vsp-loading { display: flex; align-items: center; gap: 8px; color: #475569; font-size: 0.86rem; }
+.vsp-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #1E3A8A; border-right-color: transparent; animation: vsp-spin .7s linear infinite; }
+@keyframes vsp-spin { to { transform: rotate(360deg); } }
+.vsp-error { color: #991B1B; font-size: 0.84rem; padding-right: 16px; }
+.vsp-word { font-family: 'Baloo 2', 'Be Vietnam Pro', sans-serif; font-size: 1.3rem; font-weight: 800; color: #1E3A8A; padding-right: 20px; line-height: 1.2; }
+.vsp-ipa { font-family: 'Be Vietnam Pro', sans-serif; font-size: 0.82rem; font-weight: 400; color: #475569; margin-left: 8px; }
+.vsp-meta { font-size: 0.74rem; color: #64748B; font-style: italic; margin: 2px 0 6px; }
+.vsp-level { font-style: normal; margin-left: 6px; background: #FEF3C7; color: #B45309; font-weight: 800; font-size: 0.65rem; padding: 1px 6px; border-radius: 6px; }
+.vsp-viet { font-size: 0.92rem; line-height: 1.45; }
+.vsp-note { font-size: 0.8rem; color: #475569; background: #F5F8FF; border-radius: 8px; padding: 6px 8px; margin-top: 8px; line-height: 1.45; }
+.vsp-colls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.vsp-colls span { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 999px; padding: 2px 8px; font-size: 0.74rem; font-family: Georgia, serif; }
+.vsp-foot { margin-top: 12px; }
+.vsp-save { width: 100%; border: none; border-radius: 10px; background: #1E3A8A; color: #fff; font: inherit; font-weight: 700; font-size: 0.84rem; padding: 9px 12px; cursor: pointer; }
+.vsp-save:hover:not(:disabled) { background: #1E40AF; }
+.vsp-save:disabled { opacity: .6; cursor: default; }
+.vsp-ok { display: block; text-align: center; color: #059669; font-weight: 700; font-size: 0.86rem; background: #ECFDF5; border-radius: 10px; padding: 8px; }

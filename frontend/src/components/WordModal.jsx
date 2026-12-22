@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { generateExamples } from '../store/vocabStore.js'
 import { tokenizeIpa } from '../utils/ipa.js'
-import { IconX, IconSpeaker, IconBookmark, IconBookmarkFilled, IconRobot, IconRefresh, IconEye, IconLoader, IconPencil } from './VocabIcons.jsx'
+import { IconX, IconSpeaker, IconBookmark, IconBookmarkFilled, IconRobot, IconRefresh, IconEye, IconLoader, IconPencil, IconTrash } from './VocabIcons.jsx'
 import { categoryLabel } from '../utils/vocabCategories.js'
 
 function speak(text) {
@@ -21,7 +21,7 @@ export function highlightWord(sentence, word, family = []) {
   return sentence.split(re).map((part, i) => (i % 2 === 1 ? <strong key={i} className="vp-hl">{part}</strong> : part))
 }
 
-export default function WordModal({ word, inQueue, progress, onToggleQueue, onPractice, onClose }) {
+export default function WordModal({ word, inQueue, progress, onToggleQueue, onPractice, onDelete, onClose }) {
   const [examples, setExamples] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -106,6 +106,14 @@ export default function WordModal({ word, inQueue, progress, onToggleQueue, onPr
             <div className="vp-colls">{word.family.map((c, i) => <span key={i} className="vp-coll vp-coll--soft">{c}</span>)}</div>
           </div>
         )}
+
+        {word.source === 'mine' && (
+          <div className="vp-mine-row">
+            <span>Từ bạn đã lưu{word.savedFrom === 'reading' ? ' khi luyện Reading' : word.savedFrom === 'writing' ? ' khi luyện Writing' : ''}</span>
+            {onDelete && <button className="vp-btn vp-btn--sm vp-btn--ghost" onClick={() => onDelete(word)}><IconTrash size={13} /> Xoá khỏi kho</button>}
+          </div>
+        )}
+        {word.note && <p className="vp-mine-note">{word.note}</p>}
 
         {onPractice && (
           <button className="vp-btn vp-btn--primary vp-modal-practice" onClick={() => onPractice(word)}>

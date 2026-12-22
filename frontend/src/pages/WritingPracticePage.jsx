@@ -3,6 +3,7 @@ import * as ws from '../store/writingStore.js'
 import WritingChart from '../components/writing/WritingChart.jsx'
 import { AnnotatedEssay, BandChip, CRITERIA_META, ANNOT_TYPES } from '../components/IeltsGrade.jsx'
 import { blockReload } from '../realtime/reloadGuard.js'
+import VocabSelectPopover from '../components/vocab/VocabSelectPopover.jsx'
 import '../components/writing/writing.css'
 
 // Luyện Writing IELTS — thử nghiệm riêng tư (cùng tài khoản với "Ôn luyện IELTS").
@@ -214,7 +215,8 @@ function PromptView({ id, onClose }) {
 
   return (
     <div className="wr-page">
-      <div className="wr-container wr-container--wide">
+      {/* data-vocab-select: bôi đen từ ở đề, gợi ý, nhận xét AI hoặc bài viết → tra & lưu vào kho từ */}
+      <div className="wr-container wr-container--wide" data-vocab-select>
         <button className="wr-back" onClick={onClose}>{I.back(16)} Danh sách đề</button>
 
         <div className="wr-prompt-head">
@@ -269,6 +271,7 @@ function PromptView({ id, onClose }) {
             onRebuild={() => setEssayDraft(buildEssayFromSentences())} />
         )}
       </div>
+      <VocabSelectPopover source="writing" />
     </div>
   )
 }

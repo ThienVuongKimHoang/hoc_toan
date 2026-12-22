@@ -94,13 +94,15 @@ export function hasMemberAccess(role) {
   return (ROLE_META[role]?.tier ?? 0) >= 1
 }
 
-// Tính năng "Ôn luyện IELTS" (từ vựng) đang thử nghiệm riêng tư cho 1 tài khoản duy nhất —
-// so sánh bằng string vì id thật của user là số nguyên mili-giây (BIGINT).
-export const VOCAB_BETA_USER_ID = '1782551719452'
+// Bộ luyện IELTS (Từ vựng · Writing · Reading) đang thử nghiệm riêng tư — MỘT danh sách chung
+// (từ lưu khi đọc/viết nằm trong kho từ vựng). Giữ đồng bộ với IELTS_BETA_USER_IDS trong api.py.
+// So sánh bằng string vì id thật của user là số nguyên mili-giây (BIGINT).
+export const IELTS_BETA_USER_IDS = ['1782551719452', '1789204085317']
 
-export function hasVocabAccess(user) {
-  return !!user && String(user.id) === VOCAB_BETA_USER_ID
+export function hasIeltsAccess(user) {
+  return !!user && IELTS_BETA_USER_IDS.includes(String(user.id))
 }
+export const hasVocabAccess = hasIeltsAccess
 
 export async function login(email, password) {
   try {
@@ -156,9 +158,5 @@ export async function register({ name, email, password, grade }) {
   }
 }
 
-// Trang "Luyện Writing IELTS" — danh sách riêng, không kéo theo quyền vào trang từ vựng.
-export const WRITING_BETA_USER_IDS = ['1782551719452', '1789204085317']
-
-export function hasWritingAccess(user) {
-  return !!user && WRITING_BETA_USER_IDS.includes(String(user.id))
-}
+export const hasWritingAccess = hasIeltsAccess
+export const hasReadingAccess = hasIeltsAccess

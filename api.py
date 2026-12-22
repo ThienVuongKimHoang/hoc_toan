@@ -66,6 +66,7 @@ import listening_grading as listening
 import speaking_grading as speaking
 import vocab_ai
 import writing_practice
+import reading_practice
 from starlette.concurrency import run_in_threadpool
 
 # task_id → {"status": pending|running|done|error, "progress": [...], "result": ..., "error": ...}
@@ -160,27 +161,23 @@ async def require_super_admin(user: dict = Depends(require_auth)) -> dict:
     return user
 
 
-# Tính năng "Ôn luyện IELTS" (từ vựng) đang thử nghiệm riêng tư cho 1 tài khoản duy nhất.
-VOCAB_BETA_USER_ID = "1782551719452"
+# Bộ luyện IELTS (Từ vựng · Writing · Reading) đang thử nghiệm riêng tư cho vài tài khoản.
+# Một danh sách chung: từ lưu khi đọc/viết nằm trong kho từ vựng nên ai có Reading/Writing
+# cũng phải vào được trang Từ vựng. Giữ đồng bộ với IELTS_BETA_USER_IDS ở frontend/src/auth/mockUsers.js.
+IELTS_BETA_USER_IDS = {"1782551719452", "1789204085317"}
 
 
-async def require_vocab_beta_user(user: dict = Depends(require_auth)) -> dict:
+async def require_ielts_beta_user(user: dict = Depends(require_auth)) -> dict:
     """Chặn ở tầng API (không chỉ ẩn menu) để không thể bypass bằng gọi thẳng /api
-    hoặc gõ #tools/vocab trên URL."""
-    if str(user.get("id")) != VOCAB_BETA_USER_ID:
+    hoặc gõ #tools/... trên URL."""
+    if str(user.get("id")) not in IELTS_BETA_USER_IDS:
         raise HTTPException(403, "Tính năng đang trong giai đoạn thử nghiệm riêng tư.")
     return user
 
 
-# Trang "Luyện Writing IELTS" — thử nghiệm riêng tư, danh sách tài khoản riêng
-# (KHÔNG kéo theo quyền vào trang từ vựng).
-WRITING_BETA_USER_IDS = {"1782551719452", "1789204085317"}
-
-
-async def require_writing_beta_user(user: dict = Depends(require_auth)) -> dict:
-    if str(user.get("id")) not in WRITING_BETA_USER_IDS:
-        raise HTTPException(403, "Tính năng đang trong giai đoạn thử nghiệm riêng tư.")
-    return user
+# Tên cũ — các route hiện có vẫn dùng
+require_vocab_beta_user = require_ielts_beta_user
+require_writing_beta_user = require_ielts_beta_user
 
 
 @app.get("/api/security/check-ip")
@@ -3567,6 +3564,8 @@ async def set_vocab_queue_endpoint(request: Request, caller: dict = Depends(requ
     body = await request.json()
     word_id = int(body.get("wordId"))
     in_queue = bool(body.get("inQueue"))
+    if word_id < 1 or not db.user_owns_vocab(caller["id"], word_id):
+        raise HTTPException(404, "Không tìm thấy từ")
     return db.upsert_vocab_queue(caller["id"], word_id, in_queue)
 
 
@@ -3575,6 +3574,8 @@ async def record_vocab_result_endpoint(request: Request, caller: dict = Depends(
     body = await request.json()
     word_id = int(body.get("wordId"))
     correct = bool(body.get("correct"))
+    if word_id < 1 or not db.user_owns_vocab(caller["id"], word_id):
+        raise HTTPException(404, "Không tìm thấy từ")
     return db.record_vocab_result(caller["id"], word_id, correct)
 
 
@@ -3646,10 +3647,112 @@ async def vocab_check_sentence(request: Request, caller: dict = Depends(require_
         word_id = int(body.get("wordId"))
     except (TypeError, ValueError):
         word_id = None
-    if word_id and 1 <= word_id <= 5000:
+    if word_id and word_id >= 1 and db.user_owns_vocab(caller["id"], word_id):
         passed = result["usedCorrectly"] and result["score"] >= 7
         result["progress"] = db.record_vocab_result(caller["id"], word_id, passed)
     return result
+
+
+# ─── Kho từ riêng: bôi đen từ khi đọc/viết → tra nghĩa → lưu ──────────────────
+
+@app.get("/api/vocab/mine")
+async def vocab_mine_list(caller: dict = Depends(require_ielts_beta_user)):
+    return db.list_user_vocab(caller["id"])
+
+
+@app.post("/api/vocab/lookup")
+async def vocab_lookup(request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    """Tra nghĩa theo ngữ cảnh (chưa lưu). Từ đã có trong kho thì trả luôn bản đã lưu."""
+    body = await request.json()
+    text = " ".join(str(body.get("text") or "").split())[:80]
+    if not text or len(text.split()) > 6:
+        raise HTTPException(400, "Chỉ bôi đen 1 từ hoặc cụm ngắn (tối đa 6 từ).")
+    context = " ".join(str(body.get("context") or "").split())[:500]
+    try:
+        entry = await run_in_threadpool(vocab_ai.lookup_word, _writing_llm(), text, context)
+    except Exception as e:
+        raise HTTPException(502, f"Không tra được nghĩa: {e}")
+    saved = db.find_user_vocab(caller["id"], entry["word"])
+    return {"entry": entry, "saved": saved}
+
+
+@app.post("/api/vocab/mine")
+async def vocab_mine_add(request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    body = await request.json()
+    e = body.get("entry") if isinstance(body.get("entry"), dict) else {}
+    word = " ".join(str(e.get("word") or "").split())[:60]
+    if not word or not e.get("vietnamese"):
+        raise HTTPException(400, "Thiếu từ hoặc nghĩa.")
+    keep = ("pos", "vietnamese", "ipa", "example", "collocations", "family", "level", "note")
+    data = {k: e[k] for k in keep if k in e}
+    data["category"] = "mine"
+    source = str(body.get("source") or "")[:20]
+    return db.add_user_vocab(caller["id"], word, data, source)
+
+
+@app.delete("/api/vocab/mine/{word_id}")
+async def vocab_mine_delete(word_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    if not db.delete_user_vocab(caller["id"], word_id):
+        raise HTTPException(404, "Không tìm thấy từ.")
+    return {"ok": True}
+
+
+# ─── Luyện Reading IELTS ────────────────────────────────────────────────────
+
+def _reading_or_404(caller: dict, pid: int) -> dict:
+    p = db.get_reading_passage(caller["id"], pid)
+    if not p:
+        raise HTTPException(404, "Không tìm thấy bài đọc.")
+    return p
+
+
+def _reading_view(p: dict) -> dict:
+    """Chưa nộp lần nào → giấu đáp án/trích dẫn/giải thích."""
+    return p if p["attempts"] else {**p, "data": reading_practice.public_view(p["data"])}
+
+
+@app.get("/api/reading/passages")
+async def reading_list(caller: dict = Depends(require_ielts_beta_user)):
+    return db.list_reading_passages(caller["id"])
+
+
+@app.post("/api/reading/passages")
+async def reading_create(request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    body = await request.json()
+    types = [t for t in (body.get("types") or []) if t in reading_practice.QUESTION_TYPES]
+    try:
+        data = await run_in_threadpool(
+            reading_practice.generate, _writing_llm(), str(body.get("topicHint") or "")[:120], types or None)
+    except Exception as e:
+        raise HTTPException(502, f"Không tạo được bài đọc: {e}")
+    return _reading_view(db.create_reading_passage(caller["id"], data))
+
+
+@app.get("/api/reading/passages/{pid}")
+async def reading_get(pid: int, caller: dict = Depends(require_ielts_beta_user)):
+    return _reading_view(_reading_or_404(caller, pid))
+
+
+@app.delete("/api/reading/passages/{pid}")
+async def reading_delete(pid: int, caller: dict = Depends(require_ielts_beta_user)):
+    if not db.delete_reading_passage(caller["id"], pid):
+        raise HTTPException(404, "Không tìm thấy bài đọc.")
+    return {"ok": True}
+
+
+@app.post("/api/reading/passages/{pid}/submit")
+async def reading_submit(pid: int, request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    body = await request.json()
+    answers = body.get("answers") if isinstance(body.get("answers"), dict) else {}
+    answers = {str(k)[:4]: str(v)[:60] for k, v in answers.items()}
+    try:
+        seconds = max(0, min(6 * 3600, int(body.get("seconds") or 0)))
+    except (TypeError, ValueError):
+        seconds = None
+    p = _reading_or_404(caller, pid)
+    result = reading_practice.grade(p["data"], answers)
+    db.add_reading_attempt(caller["id"], pid, answers, result, seconds)
+    return _reading_or_404(caller, pid)       # đã có lần nộp → trả bản đầy đủ đáp án
 
 
 # ─── Luyện Writing IELTS — thử nghiệm riêng tư (cùng tài khoản "Ôn luyện IELTS") ──

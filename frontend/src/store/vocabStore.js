@@ -55,3 +55,18 @@ export async function checkSentence(word, sentence) {
   if (!res.ok) throw new Error(data?.detail || data?.error || 'Không chấm được câu')
   return data
 }
+
+// ─── Kho từ riêng (bôi đen khi đọc/viết) ───
+async function jsonCall(url, opts = {}) {
+  const res = await fetch(url, { ...opts, headers: authHeaders(opts.body ? { 'Content-Type': 'application/json' } : {}) })
+  let data = null
+  try { data = await res.json() } catch { /* body rỗng */ }
+  if (!res.ok) throw new Error(data?.detail || data?.error || `Lỗi ${res.status}`)
+  return data
+}
+export const listMine = () => jsonCall('/api/vocab/mine')
+export const lookupWord = (text, context) =>
+  jsonCall('/api/vocab/lookup', { method: 'POST', body: JSON.stringify({ text, context }) })
+export const saveMine = (entry, source) =>
+  jsonCall('/api/vocab/mine', { method: 'POST', body: JSON.stringify({ entry, source }) })
+export const deleteMine = (id) => jsonCall(`/api/vocab/mine/${id}`, { method: 'DELETE' })

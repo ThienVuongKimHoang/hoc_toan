@@ -19,6 +19,7 @@ const PAGE_SIZE = 48
 const SENTENCE_BATCH = 10
 
 const GROUPS = [
+  { id: 'mine', label: 'Từ đã lưu', desc: 'Từ và cụm bạn bôi đen để lưu khi luyện Reading / Writing.' },
   { id: 'awl', label: 'Học thuật AWL', desc: 'Academic Word List – 570 họ từ học thuật cốt lõi của IELTS Academic, học theo sublist 1 → 10 (sublist 1 phổ biến nhất).' },
   { id: 'topic', label: 'Chủ đề IELTS 7+', desc: 'Từ và cụm từ C1–C2 theo các chủ đề hay ra trong Writing Task 2 và Speaking Part 3.' },
   { id: 'nawl', label: 'NAWL', desc: 'New Academic Word List – bổ sung các từ học thuật thường gặp mà AWL chưa có.' },
@@ -46,6 +47,7 @@ export default function VocabPage({ onBack }) {
   const [practice, setPractice] = useState(null)       // { kind: 'quiz'|'fill'|'sentence', words }
   const [showQueuePanel, setShowQueuePanel] = useState(false)
   const [toast, setToast] = useState(null)
+  const [mine, setMine] = useState([])          // kho từ riêng (bôi đen khi đọc/viết)
 
   useEffect(() => {
     let alive = true
@@ -55,15 +57,21 @@ export default function VocabPage({ onBack }) {
       for (const r of rows) map[r.wordId] = r
       setProgress(map)
     })
+    vocabStore.listMine().then(rows => { if (alive) setMine(rows) }).catch(() => {})
     return () => { alive = false }
   }, [])
+
+  // Bộ từ tĩnh + từ tự lưu (id ≥ 100000, category 'mine')
+  const allWords = useMemo(() => [...vocabulary, ...mine.map(w => ({ ...w, category: 'mine' }))], [mine])
+  const allCategories = useMemo(
+    () => [...categories, { id: 'mine', label: 'Từ đã lưu', group: 'mine', count: mine.length }], [mine])
 
   function showToast(msg, type = 'info') {
     setToast({ msg, type })
     setTimeout(() => setToast(null), 2500)
   }
 
-  const byId = useMemo(() => new Map(vocabulary.map(w => [w.id, w])), [])
+  const byId = useMemo(() => new Map(allWords.map(w => [w.id, w])), [allWords])
   const queueWords = useMemo(
     () => Object.values(progress).filter(p => p.inQueue).map(p => byId.get(p.wordId)).filter(Boolean),
     [progress, byId]
@@ -81,17 +89,17 @@ export default function VocabPage({ onBack }) {
   // Tiến độ từng chủ đề cho lưới thẻ
   const catStats = useMemo(() => {
     const m = {}
-    for (const w of vocabulary) {
+    for (const w of allWords) {
       const s = (m[w.category] ||= { total: 0, learned: 0 })
       s.total++
       if (isLearned(progress[w.id])) s.learned++
     }
     return m
-  }, [progress])
+  }, [progress, allWords])
 
-  const groupCats = categories.filter(c => c.group === group)
+  const groupCats = allCategories.filter(c => c.group === group)
   const activeGroup = GROUPS.find(g => g.id === group)
-  const activeCat = categories.find(c => c.id === category)
+  const activeCat = allCategories.find(c => c.id === category)
 
   const matchStatus = useCallback(w => {
     const p = progress[w.id]
@@ -104,14 +112,14 @@ export default function VocabPage({ onBack }) {
   const q = search.toLowerCase().trim()
   const filtered = useMemo(() => {
     if (!q && !category) return []
-    return vocabulary.filter(w => {
+    return allWords.filter(w => {
       if (q) {
         const hit = w.word.toLowerCase().includes(q) || w.vietnamese.toLowerCase().includes(q)
         if (!hit) return false
       } else if (w.category !== category) return false
       return matchStatus(w)
     })
-  }, [q, category, matchStatus])
+  }, [q, category, matchStatus, allWords])
 
   useEffect(() => { setPage(1) }, [q, category, status])
   const paginated = filtered.slice(0, page * PAGE_SIZE)
@@ -146,6 +154,19 @@ export default function VocabPage({ onBack }) {
     })
     add.forEach(w => vocabStore.setQueueMembership(w.id, true))
     showToast(`Đã thêm ${add.length} từ vào hàng ôn.`)
+  }
+
+  async function deleteMineWord(w) {
+    if (!window.confirm(`Xoá "${w.word}" khỏi kho từ đã lưu?`)) return
+    try {
+      await vocabStore.deleteMine(w.id)
+      setMine(list => list.filter(x => x.id !== w.id))
+      setProgress(prev => { const n = { ...prev }; delete n[w.id]; return n })
+      setSelectedWord(null)
+      showToast(`Đã xoá "${w.word}".`)
+    } catch (e) {
+      showToast(e.message, 'error')
+    }
   }
 
   function removeFromQueue(wordId) {
@@ -249,12 +270,12 @@ export default function VocabPage({ onBack }) {
 
             {!q && (
               <div className="vp-groups" role="tablist">
-                {GROUPS.map(g => (
+                {GROUPS.filter(g => g.id !== 'mine' || mine.length > 0).map(g => (
                   <button key={g.id} role="tab" aria-selected={group === g.id}
                     className={`vp-group${group === g.id ? ' active' : ''}`}
-                    onClick={() => { setGroup(g.id); setCategory(null) }}>
+                    onClick={() => { setGroup(g.id); setCategory(g.id === 'mine' ? 'mine' : null); setStatus('all') }}>
                     {g.label}
-                    <span>{categories.filter(c => c.group === g.id).reduce((a, c) => a + (c.count || 0), 0)}</span>
+                    <span>{allCategories.filter(c => c.group === g.id).reduce((a, c) => a + (c.count || 0), 0)}</span>
                   </button>
                 ))}
               </div>
@@ -281,7 +302,7 @@ export default function VocabPage({ onBack }) {
             ) : (
               <>
                 <div className="vp-list-head">
-                  {!q && activeCat && (
+                  {!q && activeCat && activeCat.id !== 'mine' && (
                     <button className="vp-crumb" onClick={() => setCategory(null)}>
                       <IconArrowLeft size={14} sw={2.2} /> {activeGroup.label}
                     </button>
@@ -338,12 +359,13 @@ export default function VocabPage({ onBack }) {
           progress={progress[selectedWord.id]}
           onToggleQueue={toggleQueue}
           onPractice={w => { setSelectedWord(null); setPractice({ kind: 'sentence', words: [w] }) }}
+          onDelete={selectedWord.source === 'mine' ? deleteMineWord : undefined}
           onClose={() => setSelectedWord(null)}
         />
       )}
 
       {practice?.kind === 'quiz' && (
-        <QuizMode queueWords={practice.words} allWords={vocabulary} onClose={() => setPractice(null)} onRecordResult={recordResult} />
+        <QuizMode queueWords={practice.words} allWords={allWords} onClose={() => setPractice(null)} onRecordResult={recordResult} />
       )}
       {practice?.kind === 'fill' && (
         <FillBlankPractice words={practice.words} onClose={() => setPractice(null)} onRecordResult={recordResult} />

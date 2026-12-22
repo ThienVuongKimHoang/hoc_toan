@@ -339,7 +339,8 @@ CREATE TABLE IF NOT EXISTS custom_topics (
 CREATE TABLE IF NOT EXISTS vocab_progress (
     id                SERIAL      PRIMARY KEY,
     user_id           BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    word_id           INT         NOT NULL CHECK (word_id BETWEEN 1 AND 5000),
+    -- 1..99999: từ trong frontend/src/data/vocabulary.js; 100000 + user_vocab.id: từ người dùng tự lưu
+    word_id           INT         NOT NULL CHECK (word_id >= 1),
     in_queue          BOOLEAN     NOT NULL DEFAULT FALSE,
     queued_at         TIMESTAMPTZ,
     correct_count     INT         NOT NULL DEFAULT 0,
@@ -349,6 +350,37 @@ CREATE TABLE IF NOT EXISTS vocab_progress (
     UNIQUE(user_id, word_id)
 );
 CREATE INDEX IF NOT EXISTS idx_vocab_progress_user ON vocab_progress(user_id);
+
+-- Kho từ riêng: từ/cụm người dùng bôi đen và lưu khi đọc (Reading) hoặc viết (Writing),
+-- không có trong bộ từ tĩnh. Tiến độ ôn nằm ở vocab_progress với word_id = 100000 + id.
+CREATE TABLE IF NOT EXISTS user_vocab (
+    id            SERIAL      PRIMARY KEY,
+    user_id       BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word          TEXT        NOT NULL,
+    data          JSONB       NOT NULL,
+    source        TEXT,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_user_vocab_word ON user_vocab(user_id, lower(word));
+
+-- Luyện Reading IELTS: mỗi bài đọc AI sinh ra (data = bài + câu hỏi + đáp án) và các lần nộp.
+CREATE TABLE IF NOT EXISTS reading_passages (
+    id          SERIAL      PRIMARY KEY,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    data        JSONB       NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_reading_passages_user ON reading_passages(user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS reading_attempts (
+    id          SERIAL      PRIMARY KEY,
+    passage_id  INT         NOT NULL REFERENCES reading_passages(id) ON DELETE CASCADE,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    answers     JSONB       NOT NULL,
+    result      JSONB       NOT NULL,
+    seconds     INT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_reading_attempts_passage ON reading_attempts(passage_id, created_at);
 
 -- Luyện Writing IELTS (thử nghiệm riêng tư cùng tài khoản với "Ôn luyện IELTS"):
 -- mỗi đề AI sinh ra là 1 dòng writing_prompts (data = đề + biểu đồ + các bước luyện),
@@ -423,7 +455,17 @@ def init_db():
     _migrate_password_hashes()
     _migrate_exam_class_id()
     _migrate_seed_topics()
+    _migrate_vocab_word_id_range()
     _ensure_super_admin()
+
+
+def _migrate_vocab_word_id_range() -> None:
+    """DB cũ có CHECK (word_id BETWEEN 1 AND 5000) — nới ra để chứa id từ tự lưu (100000+)."""
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("ALTER TABLE vocab_progress DROP CONSTRAINT IF EXISTS vocab_progress_word_id_check")
+            cur.execute("ALTER TABLE vocab_progress ADD CONSTRAINT vocab_progress_word_id_check CHECK (word_id >= 1)")
+        conn.commit()
 
 
 def _migrate_password_hashes() -> None:
@@ -2614,6 +2656,145 @@ def delete_writing_prompt(user_id, prompt_id: int) -> bool:
     with _C() as conn:
         with conn.cursor() as cur:
             cur.execute("DELETE FROM writing_prompts WHERE id=%s AND user_id=%s", (prompt_id, user_id))
+            n = cur.rowcount
+        conn.commit()
+    return n > 0
+
+
+# ── Kho từ riêng (từ bôi đen khi đọc/viết) ───────────────────────────────────────
+
+USER_VOCAB_ID_OFFSET = 100000   # word_id trong vocab_progress = 100000 + user_vocab.id
+
+
+def _user_vocab_from_row(r: dict) -> dict:
+    d = dict(r["data"] or {})
+    d.update({"id": USER_VOCAB_ID_OFFSET + r["id"], "word": r["word"], "source": "mine",
+              "savedFrom": r.get("source"), "createdAt": _iso(r.get("created_at"))})
+    return d
+
+
+def list_user_vocab(user_id) -> list:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM user_vocab WHERE user_id=%s ORDER BY created_at DESC", (user_id,))
+            rows = cur.fetchall()
+    return [_user_vocab_from_row(dict(r)) for r in rows]
+
+
+def find_user_vocab(user_id, word: str) -> Optional[dict]:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM user_vocab WHERE user_id=%s AND lower(word)=lower(%s)", (user_id, word))
+            row = cur.fetchone()
+    return _user_vocab_from_row(dict(row)) if row else None
+
+
+def user_owns_vocab(user_id, word_id: int) -> bool:
+    """word_id < 100000 là từ của bộ tĩnh (ai cũng dùng được); từ 100000 trở lên phải là của user."""
+    if word_id < USER_VOCAB_ID_OFFSET:
+        return True
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM user_vocab WHERE id=%s AND user_id=%s",
+                        (word_id - USER_VOCAB_ID_OFFSET, user_id))
+            return cur.fetchone() is not None
+
+
+def add_user_vocab(user_id, word: str, data: dict, source: str) -> dict:
+    """Lưu từ + đưa luôn vào hàng ôn. Đã có (không phân biệt hoa/thường) thì trả lại bản cũ."""
+    existing = find_user_vocab(user_id, word)
+    if existing:
+        return existing
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(
+                "INSERT INTO user_vocab(user_id, word, data, source) VALUES(%s, %s, %s, %s) RETURNING *",
+                (user_id, word, json.dumps(data, ensure_ascii=False), source))
+            row = dict(cur.fetchone())
+            cur.execute("""
+                INSERT INTO vocab_progress(user_id, word_id, in_queue, queued_at, updated_at)
+                VALUES(%s, %s, TRUE, NOW(), NOW())
+                ON CONFLICT (user_id, word_id) DO UPDATE SET in_queue=TRUE, queued_at=NOW(), updated_at=NOW()
+            """, (user_id, USER_VOCAB_ID_OFFSET + row["id"]))
+        conn.commit()
+    return _user_vocab_from_row(row)
+
+
+def delete_user_vocab(user_id, word_id: int) -> bool:
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM user_vocab WHERE id=%s AND user_id=%s",
+                        (word_id - USER_VOCAB_ID_OFFSET, user_id))
+            n = cur.rowcount
+            cur.execute("DELETE FROM vocab_progress WHERE user_id=%s AND word_id=%s", (user_id, word_id))
+        conn.commit()
+    return n > 0
+
+
+# ── Luyện Reading IELTS ─────────────────────────────────────────────────────────
+
+def create_reading_passage(user_id, data: dict) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("INSERT INTO reading_passages(user_id, data) VALUES(%s, %s) RETURNING *",
+                        (user_id, json.dumps(data, ensure_ascii=False)))
+            row = dict(cur.fetchone())
+        conn.commit()
+    return {"id": row["id"], "data": row["data"], "createdAt": _iso(row["created_at"]), "attempts": []}
+
+
+def list_reading_passages(user_id, limit: int = 100) -> list:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                SELECT p.id, p.created_at, p.data->>'title' AS title, p.data->>'topic' AS topic,
+                       jsonb_array_length(COALESCE(p.data->'questions', '[]'::jsonb)) AS total,
+                       (SELECT a.result FROM reading_attempts a WHERE a.passage_id = p.id
+                         ORDER BY a.created_at DESC LIMIT 1) AS last_result
+                  FROM reading_passages p WHERE p.user_id = %s
+                 ORDER BY p.created_at DESC LIMIT %s
+            """, (user_id, limit))
+            rows = cur.fetchall()
+    return [{"id": r["id"], "createdAt": _iso(r["created_at"]), "title": r["title"] or "",
+             "topic": r["topic"] or "", "total": r["total"],
+             "lastScore": (r["last_result"] or {}).get("score"),
+             "lastBand": (r["last_result"] or {}).get("band")} for r in rows]
+
+
+def get_reading_passage(user_id, passage_id: int) -> Optional[dict]:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM reading_passages WHERE id=%s AND user_id=%s", (passage_id, user_id))
+            row = cur.fetchone()
+            if not row:
+                return None
+            cur.execute("SELECT * FROM reading_attempts WHERE passage_id=%s AND user_id=%s ORDER BY created_at",
+                        (passage_id, user_id))
+            attempts = cur.fetchall()
+    row = dict(row)
+    return {"id": row["id"], "data": row["data"], "createdAt": _iso(row["created_at"]),
+            "attempts": [{"id": a["id"], "answers": a["answers"], "result": a["result"],
+                          "seconds": a["seconds"], "createdAt": _iso(a["created_at"])} for a in attempts]}
+
+
+def add_reading_attempt(user_id, passage_id: int, answers: dict, result: dict, seconds) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                INSERT INTO reading_attempts(passage_id, user_id, answers, result, seconds)
+                VALUES(%s, %s, %s, %s, %s) RETURNING *
+            """, (passage_id, user_id, json.dumps(answers, ensure_ascii=False),
+                  json.dumps(result, ensure_ascii=False), seconds))
+            a = dict(cur.fetchone())
+        conn.commit()
+    return {"id": a["id"], "answers": a["answers"], "result": a["result"],
+            "seconds": a["seconds"], "createdAt": _iso(a["created_at"])}
+
+
+def delete_reading_passage(user_id, passage_id: int) -> bool:
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM reading_passages WHERE id=%s AND user_id=%s", (passage_id, user_id))
             n = cur.rowcount
         conn.commit()
     return n > 0

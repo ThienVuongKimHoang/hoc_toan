@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { ROLES, hasAdminAccess, hasTeacherAccess, hasVocabAccess, hasWritingAccess, authHeaders, getToken } from './auth/mockUsers.js'
+import { ROLES, hasAdminAccess, hasTeacherAccess, hasVocabAccess, hasWritingAccess, hasReadingAccess, authHeaders, getToken } from './auth/mockUsers.js'
 import Header from './components/Header.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -26,6 +26,7 @@ import WhiteboardPage from './pages/WhiteboardPage.jsx'
 // Tải riêng khi mở trang: bộ từ vựng IELTS (~2.400 từ) nặng, không nhét vào bundle chính
 const VocabPage = lazy(() => import('./pages/VocabPage.jsx'))
 import WritingPracticePage from './pages/WritingPracticePage.jsx'
+const ReadingPracticePage = lazy(() => import('./pages/ReadingPracticePage.jsx'))
 import ImageConvertPage from './pages/ImageConvertPage.jsx'
 import { startEventStream, stopEventStream } from './realtime/eventStream.js'
 import { startVersionWatch } from './realtime/appVersion.js'
@@ -88,6 +89,7 @@ function parseHash() {
   }
   if (hash === 'tools/vocab') return { view: 'vocab-page', examId: null, classId: null }
   if (hash === 'tools/writing') return { view: 'writing-page', examId: null, classId: null }
+  if (hash === 'tools/reading') return { view: 'reading-page', examId: null, classId: null }
   if (hash === 'tools/image-convert') return { view: 'image-convert-page', examId: null, classId: null }
   if (hash === 'tools/whiteboard') return { view: 'whiteboard-page', examId: null, classId: null }
   if (hash.startsWith('tools/whiteboard/')) {
@@ -396,6 +398,7 @@ export default function App() {
   const goTools = () => user ? setShowTeacherTools(true) : goLogin()
   const goVocabPage = () => { setHash('tools/vocab'); setView('vocab-page') }
   const goWritingPage = () => { setHash('tools/writing'); setView('writing-page') }
+  const goReadingPage = () => { setHash('tools/reading'); setView('reading-page') }
   const goImageConvertPage = () => { setHash('tools/image-convert'); setView('image-convert-page') }
 
   // Sảnh chờ thi — không yêu cầu đăng nhập (auth xử lý trong ExamTakePage)
@@ -498,6 +501,7 @@ export default function App() {
       onGoSettings={goSettings}
       onGoVocab={goVocabPage}
       onGoWriting={goWritingPage}
+      onGoReading={goReadingPage}
       onGoImageConvert={goImageConvertPage}
     />
   )
@@ -741,6 +745,23 @@ export default function App() {
         {header}
         <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#475569' }}>Đang tải bộ từ vựng…</div>}>
           <VocabPage user={user} onBack={() => { setHash(''); setView('home') }} />
+        </Suspense>
+      </>
+    )
+  }
+
+  if (view === 'reading-page') {
+    if (!user) return (
+      <>{header}<AccessDenied message="Bạn cần đăng nhập để truy cập trang này." onGoHome={goHome} onGoLogin={goLogin} isLoggedIn={false} /></>
+    )
+    if (!hasReadingAccess(user)) return (
+      <>{header}<AccessDenied message="Tính năng đang trong giai đoạn thử nghiệm riêng tư." onGoHome={goHome} onGoLogin={goLogin} isLoggedIn={true} /></>
+    )
+    return (
+      <>
+        {header}
+        <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#475569' }}>Đang tải…</div>}>
+          <ReadingPracticePage onBack={() => { setHash(''); setView('home') }} />
         </Suspense>
       </>
     )

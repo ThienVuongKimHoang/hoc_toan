@@ -86,3 +86,42 @@ def check_sentence(llm, word: str, pos: str, meaning: str, sentence: str) -> dic
         "collocationTip": str(data.get("collocationTip") or ""),
         "model": llm.last_model,
     }
+
+
+# ─── Tra nghĩa từ/cụm người dùng bôi đen khi đọc/viết (để lưu vào kho từ) ────────
+
+LOOKUP_PROMPT = """A Vietnamese IELTS learner highlighted this text while reading: "{text}"
+Context sentence: {context}
+
+Give a learner's dictionary entry for the highlighted item AS USED IN THIS CONTEXT.
+- "word": the dictionary form (lemma). Inflected word → base form ("exacerbated" → "exacerbate", "studies" → "study"). Keep multi-word expressions/collocations as a phrase in base form. Fix capitalisation (lowercase unless a proper noun).
+- "pos": part of speech abbreviation (n., v., adj., adv., phr., …)
+- "vietnamese": concise Vietnamese meaning that fits this context (max ~12 words)
+- "ipa": IPA transcription of "word" (American), without slashes
+- "example": the context sentence if it is a good example, otherwise a short natural academic sentence using the word
+- "collocations": 2-4 common collocations
+- "family": 0-4 other word-family members
+- "level": CEFR level: A2, B1, B2, C1 or C2
+- "note": 1 short VIETNAMESE note on usage in this context (or "")
+
+Return ONLY JSON: {{"word": "...", "pos": "...", "vietnamese": "...", "ipa": "...", "example": "...", "collocations": ["..."], "family": ["..."], "level": "B2", "note": "..."}}"""
+
+
+def lookup_word(llm, text: str, context: str) -> dict:
+    data = llm.json([
+        {"role": "system", "content": "You are an English-Vietnamese learner's dictionary. Return ONLY valid JSON."},
+        {"role": "user", "content": LOOKUP_PROMPT.format(text=text, context=context or "(none)")},
+    ], temperature=0.0, max_tokens=600)
+    word = re.sub(r"\s+", " ", str(data.get("word") or text)).strip()[:60]
+    return {
+        "word": word,
+        "pos": str(data.get("pos") or "").strip()[:20],
+        "vietnamese": re.sub(r"\s+", " ", str(data.get("vietnamese") or "")).strip()[:200],
+        "ipa": str(data.get("ipa") or "").strip().strip("/")[:80],
+        "example": re.sub(r"\s+", " ", str(data.get("example") or context or "")).strip()[:400],
+        "collocations": [str(c).strip() for c in (data.get("collocations") or []) if str(c).strip()][:4],
+        "family": [str(c).strip() for c in (data.get("family") or []) if str(c).strip()][:4],
+        "level": data.get("level") if data.get("level") in ("A2", "B1", "B2", "C1", "C2") else "B2",
+        "note": str(data.get("note") or "").strip()[:300],
+        "model": llm.last_model,
+    }

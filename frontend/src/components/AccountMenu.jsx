@@ -44,6 +44,11 @@ const IC = {
       <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17Z"/><path d="M4 19a2.5 2.5 0 0 1 2.5-2.5H20"/>
     </svg>
   ),
+  read: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>
+    </svg>
+  ),
   pen: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
@@ -73,6 +78,7 @@ function buildMenu(user, actions) {
   }
   if (hasWritingAccess(user)) {
     items.push({ icon: IC.pen, label: 'Luyện Writing IELTS', action: actions.onGoWriting })
+    items.push({ icon: IC.read, label: 'Luyện Reading IELTS', action: actions.onGoReading })
   }
 
   if (role === ROLES.STUDENT) {
@@ -104,7 +110,7 @@ function buildMenu(user, actions) {
   return items
 }
 
-export default function AccountMenu({ user, onLogout, onGoProfile, onGoAdmin, onGoClasses, onGoMyClasses, onGoTools, onGoHistory, onGoSettings, onGoVocab, onGoWriting, onGoImageConvert }) {
+export default function AccountMenu({ user, onLogout, onGoProfile, onGoAdmin, onGoClasses, onGoMyClasses, onGoTools, onGoHistory, onGoSettings, onGoVocab, onGoWriting, onGoReading, onGoImageConvert }) {
   const [open, setOpen] = useState(false)
   const ref  = useRef(null)
   const meta = ROLE_META[user.role]
@@ -116,7 +122,7 @@ export default function AccountMenu({ user, onLogout, onGoProfile, onGoAdmin, on
   }, [])
 
   const close = () => setOpen(false)
-  const menuItems = buildMenu(user, { onGoProfile, onGoAdmin, onGoClasses, onGoMyClasses, onGoTools, onGoHistory, onGoSettings, onGoVocab, onGoWriting, onGoImageConvert })
+  const menuItems = buildMenu(user, { onGoProfile, onGoAdmin, onGoClasses, onGoMyClasses, onGoTools, onGoHistory, onGoSettings, onGoVocab, onGoWriting, onGoReading, onGoImageConvert })
 
   return (
     <div className="acct-wrap" ref={ref}>

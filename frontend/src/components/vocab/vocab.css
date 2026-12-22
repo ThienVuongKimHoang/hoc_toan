@@ -311,3 +311,7 @@
 .vp-sp-done { text-align: center; padding: 20px 10px; color: #059669; }
 .vp-sp-done h3 { color: var(--vp-ink); margin: 10px 0 6px; }
 .vp-sp-done p { color: var(--vp-sub); margin: 0 0 16px; }
+
+/* Từ tự lưu (bôi đen khi đọc/viết) */
+.vp-mine-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #F5F8FF; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.8rem; color: var(--vp-sub); }
+.vp-mine-note { font-size: 0.84rem; color: var(--vp-sub); background: #FFFBEB; border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; line-height: 1.5; }
