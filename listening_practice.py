@@ -697,6 +697,57 @@ def _marks(g: dict) -> int:
 
 # ─── 3. Giọng đọc ────────────────────────────────────────────────────────────
 
+# ─── Chuẩn hoá chữ cho giọng đọc ─────────────────────────────────────────────
+# Kịch bản giữ kiểu viết của đề (J-A-M-I-E-S-O-N, 07714 593826, 9.30, LE3 5BX) vì đáp án
+# và lời thoại hiển thị dùng đúng dạng đó; riêng chữ đưa vào TTS phải đổi sang dạng "nói",
+# nếu không máy đọc "dash", đọc 593826 thành "năm trăm chín mươi ba nghìn…" và nhịp số lệch nhau.
+_DIGIT_WORD = dict(zip("0123456789", "oh one two three four five six seven eight nine".split()))
+_UNIT_AFTER = re.compile(r"\s*(?:%|per\s?cent|km|kilo|met|mile|kg|gram|litre|liter|cm|mm|million|"
+                         r"billion|thousand|degree|hour|minute|second|year|times)", re.I)
+
+
+def _spell(chars: str, sep: str = " ") -> str:
+    """Đọc từng ký tự: số thành chữ (0 → oh), chữ cái tách bằng dấu phẩy cho đều nhịp."""
+    out = []
+    for c in chars:
+        if c.isdigit():
+            out.append(_DIGIT_WORD[c])
+        elif c.isalpha():
+            out.append(c.upper() + ",")
+    return sep.join(out).rstrip(",")
+
+
+def _spell_group(m: re.Match) -> str:
+    return ", ".join(_spell(g) for g in re.split(r"[\s-]+", m.group(0)) if g)
+
+
+def _time(m: re.Match) -> str:
+    h, mm = m.group(1), m.group(2)
+    if _UNIT_AFTER.match(m.string, m.end()):        # 3.75 metres, 1.25 million → số thập phân
+        return m.group(0)
+    if mm == "00":
+        return h if re.match(r"\s*[ap]\.?m\b", m.string[m.end():], re.I) else f"{h} o'clock"
+    return f"{h} oh {_DIGIT_WORD[mm[1]]}" if mm[0] == "0" else f"{h} {mm}"
+
+
+def _say(text: str) -> str:
+    t = text.replace("…", ", ").replace("...", ", ")
+    t = re.sub(r"\s+[—–]\s+|\s+-\s+|[—–]", ", ", t)                       # gạch ngang câu → ngắt nhịp
+    # đánh vần bằng gạch nối: D-A-N-I-E-L, 0-7-7-1-4, N-G
+    t = re.sub(r"\b[A-Za-z0-9](?:-[A-Za-z0-9])+\b",
+               lambda m: _spell(m.group(0).replace("-", ""), ", " if re.search("[A-Za-z]", m.group(0)) else " "), t)
+    # số điện thoại / dãy số dài: 07714 593826, 0116 248 7730 → đọc từng chữ số, nghỉ giữa các nhóm
+    t = re.sub(r"(?<![\d£$€.,])\b(?:0\d{2,}(?:[ -]\d{2,})*|\d{3,}(?:[ -]\d{3,})+)\b(?![.,]\d)", _spell_group, t)
+    # mã bưu điện Anh: LE3 5BX → "L, E, three, five B, X" (nghỉ giữa hai nửa)
+    t = re.sub(r"\b[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}\b", lambda m: ", ".join(_spell(h) for h in m.group(0).split()), t)
+    # mã có cả chữ in hoa lẫn số: LE3 5BX, NG24, AB1234 → đánh vần
+    t = re.sub(r"\b(?=[A-Z\d]*\d)(?=[A-Z\d]*[A-Z])[A-Z\d]{2,}\b", lambda m: _spell(m.group(0), " "), t)
+    # giờ: 8.00 → 8 o'clock, 9.30 → 9 30, 7.05 → 7 oh five (không đụng giá £4.50)
+    t = re.sub(r"(?<![£$€\d.])\b(1\d|2[0-3]|[1-9])[.:]([0-5]\d)\b(?!\.?\d)", _time, t)
+    t = re.sub(r"\b(\d+)-(\d+)\b", r"\1 to \2", t)                        # 15-20 → 15 to 20
+    return re.sub(r"\s*,(\s*,)+", ",", re.sub(r"\s{2,}", " ", t)).strip(" ,")
+
+
 def _decode(data: bytes) -> array.array:
     import miniaudio
     d = miniaudio.decode(data, output_format=miniaudio.SampleFormat.SIGNED16, nchannels=1,
@@ -811,8 +862,8 @@ async def _render_part(part: dict, groups: list, sem: asyncio.Semaphore) -> None
     label = PARTS[part["part"]]["label"]
     intro = (f"{label}. {part['intro']} "
              f"Now listen carefully and answer questions {_first_q(groups)} to {_last_q(groups)}.")
-    tasks = [_speak(intro, ANNOUNCER, "male", "+0%", sem)]
-    tasks += [_speak(ln["text"], *voice[ln["speaker"]], rate, sem) for ln in part["lines"]]
+    tasks = [_speak(_say(intro), ANNOUNCER, "male", "+0%", sem)]
+    tasks += [_speak(_say(ln["text"]), *voice[ln["speaker"]], rate, sem) for ln in part["lines"]]
     tasks.append(_speak(f"That is the end of {label}.", ANNOUNCER, "male", "+0%", sem))
     clips = await asyncio.gather(*tasks)
 
