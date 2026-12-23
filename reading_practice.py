@@ -124,6 +124,38 @@ Return JSON: {{"title": "...", "topic": "short topic, 2-4 words", "paragraphs": 
     }
 
 
+def _proofread(llm: LLM, p: dict) -> dict:
+    """AI viết bài dài hay lỡ một từ làm câu ngược nghĩa (vd. "rendered intact" thay cho
+    "rendered untenable"). Cho AI soát lại như biên tập viên, chỉ sửa đúng cụm sai —
+    làm TRƯỚC khi ra câu hỏi để "evidence" trích từ bản đã sửa."""
+    try:
+        data = llm.json([
+            {"role": "system", "content": "You are a meticulous copy editor for an academic magazine. Return ONLY valid JSON."},
+            {"role": "user", "content": f"""Proofread this passage. Find ONLY real errors: a word that makes the sentence say the opposite of what the context means, a sentence that contradicts the rest of the paragraph, nonsense or an ungrammatical phrase, a wrong word choice, or a factual claim that is clearly wrong. Do NOT rewrite for style, and do not simplify vocabulary that is used correctly.
+
+{_passage_for_prompt(p)}
+
+For each error give the SHORTEST exact span (copied character-by-character, 2-15 words) and its corrected replacement.
+Return JSON: {{"fixes": [{{"paragraph": "D", "original": "exact span", "fixed": "corrected span", "reason": "..."}}]}}  (empty list if none)"""},
+        ], temperature=0.0, max_tokens=1500)
+    except Exception:
+        return p
+    paras = {x["label"]: x for x in p["paragraphs"]}
+    for fx in (data.get("fixes") or [])[:8]:
+        if not isinstance(fx, dict):
+            continue
+        para = paras.get(str(fx.get("paragraph") or "").strip().upper()[:1])
+        orig, fixed = str(fx.get("original") or "").strip(), str(fx.get("fixed") or "").strip()
+        if not para or not orig or not fixed or orig == fixed:
+            continue
+        # chỉ nhận sửa cục bộ: cụm gốc xuất hiện đúng 1 lần, độ dài không đổi quá nhiều
+        if para["text"].count(orig) != 1 or not (2 <= len(orig.split()) <= 15) \
+                or abs(len(fixed.split()) - len(orig.split())) > 5:
+            continue
+        para["text"] = para["text"].replace(orig, fixed)
+    return p
+
+
 # ─── 2. Câu hỏi ──────────────────────────────────────────────────────────────
 
 def _passage_for_prompt(p: dict) -> str:
@@ -136,7 +168,7 @@ _SPEC = {
     "mcq": """{"type": "mcq", "questions": [{"question": "...", "options": ["...", "...", "...", "..."], "answer": "A|B|C|D", "evidence": "exact quote", "explain": "..."}]}
   3 questions, 4 options each, exactly one correct; distractors must be plausible and mention things from the passage.""",
     "headings": """{"type": "headings", "headings": ["heading 1", "heading 2", ...], "questions": [{"paragraph": "B", "answer": 3, "evidence": "exact quote", "explain": "..."}]}
-  Ask about 4 of the paragraphs. Provide (number of questions + 3) headings that summarise MAIN ideas, including 3 distractors. "answer" is the 1-based index of the correct heading in "headings". Each heading used at most once.""",
+  Ask about 4 of the paragraphs. Provide exactly (number of questions + 3) headings: one correct heading per question, plus 3 DISTRACTORS. A distractor reuses key words or a minor detail from the passage but is NOT the main idea of ANY paragraph — including the paragraphs you do not ask about (never just list headings for the remaining paragraphs). "answer" is the 1-based index of the correct heading in "headings". Each heading used at most once.""",
     "completion": """{"type": "completion", "questions": [{"sentence": "a sentence with ____ for the missing words", "answer": "word(s)", "evidence": "exact quote", "explain": "..."}]}
   5 sentences. Instruction: NO MORE THAN TWO WORDS from the passage. The answer must be 1-2 words copied EXACTLY from the passage and must appear inside "evidence". Paraphrase the rest of the sentence. With the answer inserted, the sentence must be grammatical and true to the passage, and the answer must be the ONLY words from the passage that fit.""",
 }
@@ -285,6 +317,14 @@ def _verify(llm: LLM, p: dict, groups: list) -> list:
                 lines.append(f"{k} [NO MORE THAN TWO WORDS from the passage] {q['sentence']}")
             else:
                 lines.append(f"{k} [heading number i-{ROMAN[len(g['headings']) - 1]}] Paragraph {q['paragraph']}")
+        if g["type"] == "headings":
+            # Tiêu đề không dùng làm đáp án phải là bẫy thật, không được là ý chính của đoạn nào
+            used = {q["answer"] for q in g["questions"]}
+            for i, h in enumerate(g["headings"]):
+                if ROMAN[i] not in used:
+                    lines.append(f"{gi}-h{i} [paragraph letter, or NONE] Which paragraph's MAIN idea does heading "
+                                 f"'{h}' accurately summarise? Answer NONE if it only matches a minor detail or "
+                                 f"distorts the passage.")
     if not key:
         return groups
     data = llm.json([
@@ -296,7 +336,7 @@ Answer each question strictly from the passage. For completion, copy the missing
 {chr(10).join(lines)}
 
 Return JSON: {{"answers": {{"<id>": "<answer>", ...}}}}"""},
-    ], temperature=0.0, max_tokens=1000)
+    ], temperature=0.0, max_tokens=1500)
     got = data.get("answers") if isinstance(data.get("answers"), dict) else {}
     out = []
     for gi, g in enumerate(groups):
@@ -310,9 +350,34 @@ Return JSON: {{"answers": {{"<id>": "<answer>", ...}}}}"""},
             a = a.lower() if g["type"] == "headings" else a.upper()
             if a.replace("NOTGIVEN", "NOT GIVEN") == q["answer"]:
                 keep.append(q)
+        if g["type"] == "headings":
+            g = _rebuild_headings(g, keep, gi, got)
+            if not g:
+                continue
+            keep = g["questions"]
         if len(keep) >= (3 if g["type"] == "headings" else 2):
             out.append({**g, "questions": keep})
     return out
+
+
+def _rebuild_headings(g: dict, keep: list, gi: int, got: dict) -> Optional[dict]:
+    """Bỏ tiêu đề bẫy mà thí sinh giỏi thấy khớp ý chính của một đoạn (thường là tiêu đề
+    đúng của đoạn không được hỏi), đánh số lại. Cần còn ≥ 2 bẫy thật, không thì bỏ nhóm."""
+    used = {q["answer"] for q in keep}
+    headings, remap, decoys = [], {}, 0
+    for i, h in enumerate(g["headings"]):
+        r = ROMAN[i]
+        if r not in used:
+            verdict = str(got.get(f"{gi}-h{i}") or "").strip().upper()
+            if verdict != "NONE":
+                continue
+            decoys += 1
+        remap[r] = ROMAN[len(headings)]
+        headings.append(h)
+    if decoys < 2:
+        return None
+    qs = [{**q, "answer": remap[q["answer"]]} for q in keep]
+    return {**g, "headings": headings, "questions": qs}
 
 
 INSTRUCTIONS = {
@@ -327,7 +392,7 @@ def generate(llm: LLM, topic_hint: str = "", types: Optional[list] = None, level
     types = [t for t in (types or DEFAULT_TYPES) if t in QUESTION_TYPES] or DEFAULT_TYPES
     level = level if level in LEVELS else DEFAULT_LEVEL
     topic = (topic_hint or "").strip()[:120] or random.choice(TOPIC_POOL)
-    p = _gen_passage(llm, topic, level)
+    p = _proofread(llm, _gen_passage(llm, topic, level))
     groups = []
     for _ in range(2):  # thử lại một lần nếu quá ít câu hỏi qua được kiểm tra
         got = _validate(_gen_groups(llm, p, types, level), p, types, level)

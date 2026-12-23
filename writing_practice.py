@@ -213,6 +213,90 @@ def _clean_chart(chart: dict) -> dict:
     }
 
 
+def _fmt_change(a: float, b: float) -> str:
+    d = b - a
+    ratio = f", x{b / a:.2f}" if a > 0 and b > 0 else ""
+    return f"{a:g} -> {b:g} ({'+' if d >= 0 else ''}{d:g}{ratio})"
+
+
+def chart_facts(chart: dict) -> str:
+    """Các phép tính cơ bản trên số liệu biểu đồ (cao/thấp nhất, thay đổi, gấp mấy lần).
+    Model hay tính nhẩm sai ("tăng nhanh nhất", "gấp đôi"), nên tính sẵn bằng code để nó
+    đối chiếu thay vì tự cộng trừ."""
+    labels, series = chart["labels"], chart["series"]
+    lines = []
+    over_time = chart["type"] == "line" or all(re.search(r"\d{4}", str(l)) for l in labels)
+    for s in series:
+        v = s["values"]
+        hi, lo = max(range(len(v)), key=v.__getitem__), min(range(len(v)), key=v.__getitem__)
+        ranked = sorted(range(len(v)), key=lambda i: -v[i])
+        lines.append(f"[{s['name']}] highest {labels[hi]}={v[hi]:g}, lowest {labels[lo]}={v[lo]:g}; "
+                     f"order high->low: {', '.join(labels[i] for i in ranked)}")
+        if over_time and len(labels) >= 2:
+            lines.append(f"[{s['name']}] first->last label ({labels[0]} -> {labels[-1]}): {_fmt_change(v[0], v[-1])}")
+    if len(series) >= 2:
+        series_time = all(re.search(r"\d{4}", s["name"]) for s in series)
+        for i, lab in enumerate(labels):
+            col = [(s["name"], s["values"][i]) for s in series]
+            hi, lo = max(col, key=lambda x: x[1]), min(col, key=lambda x: x[1])
+            ranked = sorted(col, key=lambda x: -x[1])
+            line = f"[{lab}] highest {hi[0]}={hi[1]:g}, lowest {lo[0]}={lo[1]:g}"
+            if series_time:
+                line += (f"; {series[0]['name']} -> {series[-1]['name']}: "
+                         f"{_fmt_change(series[0]['values'][i], series[-1]['values'][i])}")
+            else:
+                line += "; order high->low: " + ", ".join(n for n, _ in ranked)
+            lines.append(line)
+    if len(series) >= 2 and series_time:
+        diffs = [(lab, series[-1]["values"][i] - series[0]["values"][i]) for i, lab in enumerate(labels)]
+        diffs.sort(key=lambda x: -x[1])
+        lines.append(f"Change {series[0]['name']} -> {series[-1]['name']}, largest rise to largest fall: "
+                     + ", ".join(f"{l} ({'+' if d >= 0 else ''}{d:g})" for l, d in diffs))
+    if chart["type"] == "pie":
+        lines.append("Totals: " + ", ".join(f"{s['name']}={sum(s['values']):g}" for s in series))
+    return "\n".join(lines)
+
+
+def _check_task1(llm: LLM, out: dict) -> dict:
+    """Đối chiếu keyFeatures + gợi ý từng bước với số liệu thật; câu sai thì sửa hoặc bỏ.
+    Gợi ý sai (vd. "bệnh tim đứng đầu ở cả 4 nước" trong khi Nigeria đứng đầu là bệnh
+    hô hấp) nguy hiểm vì người học viết theo."""
+    chart = out["chart"]
+    hints = {s["key"]: s["hint"] for s in out["steps"] if s.get("hint")}
+    try:
+        data = llm.json([
+            {"role": "system", "content": "You are a meticulous IELTS examiner checking a Task 1 answer key. Return ONLY valid JSON."},
+            {"role": "user", "content": f"""=== DATA ===
+{chart_to_text(chart)}
+
+=== COMPUTED FACTS (calculated by code, always correct — trust these over your own arithmetic) ===
+{chart_facts(chart)}
+
+=== STATEMENTS TO CHECK (Vietnamese) ===
+keyFeatures: {json.dumps(out["keyFeatures"], ensure_ascii=False)}
+hints: {json.dumps(hints, ensure_ascii=False)}
+
+Check every statement against the data and computed facts. Typical mistakes: claiming something is the highest/fastest/only when another item ties or beats it, "doubled" when it is x2.4, "in all countries" when one country differs, wrong direction of change, wrong numbers.
+- If a statement is accurate, return it unchanged.
+- If it is wrong, rewrite it in Vietnamese so it is accurate (keep the same purpose and length). A hint must still tell the student WHAT to write, not give the full sentence.
+- keyFeatures must stay the 2-4 most important features of the data.
+
+Return JSON: {{"keyFeatures": ["..."], "hints": {{"<key>": "..."}}, "errors": ["short note of each error you fixed"]}}"""},
+        ], temperature=0.0, max_tokens=1500)
+    except Exception:
+        return out
+    kf = [str(x).strip() for x in (data.get("keyFeatures") or []) if str(x).strip()]
+    if 2 <= len(kf) <= 5:
+        out["keyFeatures"] = kf
+    new_hints = data.get("hints") if isinstance(data.get("hints"), dict) else {}
+    for s in out["steps"]:
+        h = str(new_hints.get(s["key"]) or "").strip()
+        if s.get("hint") and h:
+            s["hint"] = h
+    out["checkedFacts"] = [str(e) for e in (data.get("errors") or [])][:8]
+    return out
+
+
 def generate_prompt(llm: LLM, task: str, topic_hint: str = "") -> dict:
     topic = (topic_hint or "").strip()[:120] or random.choice(TOPIC_POOL)
     steps = steps_for(task)
@@ -282,6 +366,7 @@ Return ONLY JSON:
     if task == "task1":
         out["chart"] = _clean_chart(data.get("chart") or {})
         out["keyFeatures"] = [str(x) for x in (data.get("keyFeatures") or [])][:5]
+        out = _check_task1(llm, out)
     else:
         out["essayType"] = data.get("essayType") if data.get("essayType") in ESSAY_TYPES else etype
         out["ideas"] = [str(x) for x in (data.get("ideas") or [])][:8]
