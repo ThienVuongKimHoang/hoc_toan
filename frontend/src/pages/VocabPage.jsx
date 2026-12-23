@@ -15,20 +15,20 @@ import { BANDS, bandOf, bandRank } from '../utils/vocabBand.js'
 import '../components/vocab/vocab.css'
 
 // Ôn luyện IELTS (từ vựng) — thử nghiệm riêng tư 1 tài khoản.
-// Bộ từ: AWL (10 sublist) · NAWL · từ chủ đề IELTS band 7+ · "Nền tảng" (bộ 635 từ cũ).
+// Bộ từ (chỉ C1–C2, band 7–8+): AWL · NAWL · từ chủ đề · cụm Writing/Speaking · "Đời sống" (phần C1+ của bộ 635 từ cũ).
 
 const PAGE_SIZE = 60
 const SENTENCE_BATCH = 10
 const QUEUE_ADD_MAX = 100   // mỗi từ một request — giới hạn để không bắn hàng nghìn request
 
 const GROUPS = [
-  { id: 'all', label: 'Tất cả', desc: 'Toàn bộ kho từ. Lọc theo band, bộ từ hoặc tìm trực tiếp để ra đúng từ cần học.' },
-  { id: 'phrase', label: 'Cụm từ Writing & Speaking', desc: 'Cụm diễn đạt theo chức năng: mô tả biểu đồ (Task 1), lập luận (Task 2) và nói tự nhiên (Speaking). Mỗi cụm có ghi chú khi nào nên dùng.' },
+  { id: 'all', label: 'Tất cả', desc: 'Toàn bộ kho từ band 7–8 trở lên (C1–C2). Lọc theo band, bộ từ hoặc tìm trực tiếp để ra đúng từ cần học.' },
+  { id: 'phrase', label: 'Cụm từ Writing & Speaking', desc: 'Cụm diễn đạt band 7–8 theo chức năng: mô tả biểu đồ (Task 1), lập luận (Task 2) và nói tự nhiên (Speaking). Mỗi cụm có ghi chú khi nào nên dùng.' },
   { id: 'mine', label: 'Từ đã lưu', desc: 'Từ và cụm bạn bôi đen để lưu khi luyện Reading / Writing.' },
-  { id: 'awl', label: 'Học thuật AWL', desc: 'Academic Word List – 570 họ từ học thuật cốt lõi của IELTS Academic, học theo sublist 1 → 10 (sublist 1 phổ biến nhất).' },
-  { id: 'topic', label: 'Chủ đề IELTS 7+', desc: 'Từ và cụm từ C1–C2 theo các chủ đề hay ra trong Writing Task 2 và Speaking Part 3.' },
-  { id: 'nawl', label: 'NAWL', desc: 'New Academic Word List – bổ sung các từ học thuật thường gặp mà AWL chưa có.' },
-  { id: 'basic', label: 'Nền tảng', desc: 'Bộ từ vựng cơ bản theo chủ đề quen thuộc.' },
+  { id: 'awl', label: 'Học thuật AWL', desc: 'Các từ C1–C2 trong Academic Word List – bộ từ học thuật cốt lõi của IELTS Academic, học theo sublist 1 → 10 (sublist 1 phổ biến nhất).' },
+  { id: 'topic', label: 'Chủ đề IELTS 7+', desc: 'Từ và collocation C1–C2 theo các chủ đề hay ra trong Writing Task 2 và Speaking Part 3.' },
+  { id: 'nawl', label: 'NAWL', desc: 'Các từ C1–C2 trong New Academic Word List – bổ sung từ học thuật mà AWL chưa có.' },
+  { id: 'basic', label: 'Đời sống', desc: 'Từ C1–C2 theo các chủ đề đời sống quen thuộc (gia đình, sức khoẻ, văn hoá…).' },
 ]
 // Nhóm cụm từ chia chip chủ đề theo kỹ năng
 const PHRASE_SECTIONS = [
@@ -132,12 +132,13 @@ export default function VocabPage({ onBack }) {
   const queueIds = useMemo(() => new Set(queueWords.map(w => w.id)), [queueWords])
 
   const stats = useMemo(() => {
-    const vals = Object.values(progress)
+    // Bỏ tiến độ của từ đã bị xoá khỏi kho (vd. các từ band thấp)
+    const vals = Object.values(progress).filter(p => byId.has(p.wordId))
     return {
       learned: vals.filter(isLearned).length,
       today: vals.filter(p => isToday(p.lastPracticedAt)).length,
     }
-  }, [progress])
+  }, [progress, byId])
 
   // Tiến độ từng chủ đề cho lưới thẻ
   const catStats = useMemo(() => {
@@ -150,6 +151,11 @@ export default function VocabPage({ onBack }) {
     return m
   }, [progress, allWords])
 
+  // Chỉ hiện nút band còn từ (kho chỉ giữ C1–C2; band thấp chỉ còn ở từ tự lưu)
+  const presentBands = useMemo(() => {
+    const ids = new Set(allWords.map(w => bandOf(w)?.id).filter(Boolean))
+    return BANDS.filter(b => ids.has(b.id))
+  }, [allWords])
   const groupCats = allCategories.filter(c => c.group === group)
   const activeGroup = GROUPS.find(g => g.id === group) || GROUPS[0]
 
@@ -306,7 +312,7 @@ export default function VocabPage({ onBack }) {
               <div>
                 <span className="vp-eyebrow">IELTS Academic Vocabulary</span>
                 <h1>Từ vựng IELTS</h1>
-                <p>Học theo Academic Word List, NAWL và từ chủ đề band 7+. Đặt câu với từ mới để AI chấm và sửa.</p>
+                <p>Chỉ gồm từ và cụm band 7–8 trở lên: AWL, NAWL, từ chủ đề và cụm Writing/Speaking. Đặt câu với từ mới để AI chấm và sửa.</p>
               </div>
               <div className="vp-hero-stats">
                 <div><b>{vocabulary.length.toLocaleString('vi-VN')}</b><span>Từ trong bộ</span></div>
@@ -372,7 +378,7 @@ export default function VocabPage({ onBack }) {
               <span className="vp-filter-label">Band IELTS</span>
               <div className="vp-band-chips">
                 <button className={`vp-bchip${bands.length === 0 ? ' active' : ''}`} onClick={() => setBands([])}>Mọi band</button>
-                {BANDS.map(b => (
+                {presentBands.map(b => (
                   <button key={b.id} className={`vp-bchip vp-bchip--${b.id}${bands.includes(b.id) ? ' active' : ''}`}
                     title={`Từ cấp ${b.cefr}`} onClick={() => toggleBand(b.id)} aria-pressed={bands.includes(b.id)}>
                     {b.label}<span>{bandCounts[b.id] || 0}</span>

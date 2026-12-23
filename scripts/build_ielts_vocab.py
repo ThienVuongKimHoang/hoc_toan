@@ -68,6 +68,47 @@ TOPICS = [  # id, tiếng Việt, mô tả cho AI
     ("culture-ielts", "Văn hoá & Toàn cầu", "culture, tradition, language and globalisation"),
 ]
 TOPIC_SIZE = 40
+# Kho chỉ giữ từ band 7–8 trở lên (C1–C2); từ A2–B2 bị bỏ. Chủ đề và cụm từ được sinh
+# thêm cho tới khi mỗi mục đủ số từ C1–C2 dưới đây.
+KEEP_LEVELS = {"C1", "C2"}
+TOPIC_TARGET = 70
+TOP_UP_ROUNDS = 3
+
+
+def review_natural(cache: dict, items: list) -> None:
+    """AI đóng vai giám khảo bản xứ duyệt độ tự nhiên. items: [(key, text, purpose)].
+    Lý do: bị ép 'khó hơn', AI hay bịa cụm gượng ('a moving goalpost, really',
+    'the recalibration of travel paradigms') — dùng trong bài thi còn bị trừ điểm."""
+    rv = cache.setdefault("review", {})
+    todo = [it for it in items if it[0] not in rv]
+
+    def do(batch):
+        data = llm_json(
+            "You are a strict native-speaker IELTS examiner. Rate each item 1-5 for how NATURAL and USEFUL it is:\n"
+            "5 = very natural, widely used by educated native speakers, fits the purpose perfectly;\n"
+            "4 = natural and fits, slightly less common;\n"
+            "3 = understandable but a bit odd, forced, wordy or not quite the right job;\n"
+            "2 = unnatural collocation, pretentious, word-salad or made-up idiom;\n"
+            "1 = wrong or meaningless.\n"
+            "Be harsh with rare words stacked together, odd adverbs (e.g. 'oscillated irregularly'), filler tags "
+            "('..., honestly', '..., really') and phrases that do not do the stated job.\n"
+            'Return JSON: {"results": [{"id": 0, "score": 4}]}\n\n'
+            + json.dumps([{"id": i, "item": t, "purpose": pu} for i, (_k, t, pu) in enumerate(batch)], ensure_ascii=False),
+            max_tokens=1500, temperature=0)
+        res = {}
+        for x in data.get("results") or []:
+            try:
+                res[int(x.get("id"))] = int(x.get("score")) >= 4
+            except (TypeError, ValueError):
+                pass
+        with _lock:
+            for i, (k, _t, _pu) in enumerate(batch):
+                if i in res:
+                    rv[k] = res[i]
+        save_cache(cache)
+
+    if todo:
+        run_batches(todo, 25, do, "duyệt tự nhiên")
 
 PHRASE_SETS = [  # id, tiếng Việt, kỹ năng, mô tả cho AI
     ("ph-t1-intro", "Task 1 · Mở bài & Overview", "writing",
@@ -271,8 +312,31 @@ def topic_words(cache: dict, existing: set) -> dict:
             if k not in seen:
                 seen.add(k)
                 lst.append(x)
-        out[tid] = lst[:TOPIC_SIZE]
+        out[tid] = lst
     return out
+
+
+def top_up(label, sets, lists_key, cache, existing, good_count, ask, enrich_fn, target):
+    """Sinh thêm mục cho các nhóm còn thiếu từ C1–C2. sets: [(id, desc)];
+    good_count(id) → số mục C1–C2 đang có; ask(id, desc, have) → list mục mới."""
+    lists = cache[lists_key]
+    for rnd in range(TOP_UP_ROUNDS):
+        short = [(i, d) for i, d in sets if good_count(i) < target]
+        if not short:
+            return
+        print(f"  {label} vòng {rnd + 1}: {len(short)} mục còn thiếu", flush=True)
+
+        def do(batch):
+            for i, d in batch:
+                have = lists.get(i, [])
+                new = ask(i, d, have)
+                with _lock:
+                    seen = {x.lower() for x in lists.get(i, [])} | existing
+                    lists[i] = lists.get(i, []) + [x for x in new if x.lower() not in seen]
+            save_cache(cache)
+
+        run_batches(short, 1, do, f"thêm {label}")
+        enrich_fn()
 
 
 # ─── 3. Sinh nội dung cho từ mới ─────────────────────────────────────────────
@@ -364,10 +428,12 @@ def phrase_list(cache: dict, existing: set) -> dict:
     for pid, *_ in PHRASE_SETS:
         lst = []
         for x in map(_lower_first, lists.get(pid, [])):
+            if TAIL_TAG.search(x):
+                continue
             if x.lower() not in seen:
                 seen.add(x.lower())
                 lst.append(x)
-        out[pid] = lst[:PHRASE_SIZE]
+        out[pid] = lst
     return out
 
 
@@ -378,6 +444,10 @@ def _apos(s: str) -> str:
 def phrase_example_ok(entry: dict, phrase: str) -> bool:
     """Câu ví dụ phải chứa NGUYÊN cụm (bài Điền từ đục lỗ đúng cụm này)."""
     return _apos(phrase) in _apos(entry.get("example"))
+
+
+# Đuôi gượng AI hay gắn vào cụm nói ("..., honestly", "... if ever") — bỏ cả cụm
+TAIL_TAG = re.compile(r"(,\s*(honestly|really|retrospectively|all things considered|if I'm honest|to be honest)|\bif ever)\s*$", re.I)
 
 
 def _lower_first(x: str) -> str:
@@ -476,8 +546,11 @@ def main():
         if FOREIGN_SCRIPT.search(json.dumps(e, ensure_ascii=False)):
             del cache["entries"][k]
     src_text = DEST.read_text("utf-8")
-    old = [w for w in extract_array(src_text, "vocabulary") if w["id"] <= 635]
-    assert len(old) == 635, len(old)
+    prev_all = extract_array(src_text, "vocabulary")
+    # id lớn nhất từng cấp: từ đã xoá không bao giờ trả id lại (tiến độ cũ không gắn nhầm từ mới)
+    m = re.search(r"export const maxIssuedId = (\d+);", src_text)
+    max_issued = max([int(m.group(1)) if m else 0, *[w["id"] for w in prev_all]])
+    old = [w for w in prev_all if w["id"] <= 635]
 
     print("1) Sửa dính chữ cho 635 từ cũ…", flush=True)
     fix_spacing(old, cache)
@@ -497,7 +570,7 @@ def main():
     print("1b) Xếp cấp độ CEFR cho bộ Nền tảng…", flush=True)
     basic_levels(old, cache)
     for w in old:
-        w["level"] = cache["basic_level"].get(str(w["id"]), "B1")
+        w["level"] = w.get("level") or cache["basic_level"].get(str(w["id"]), "B1")
 
     existing = {w["word"].lower() for w in old}
 
@@ -524,26 +597,87 @@ def main():
     print(f"3) Sinh nội dung cho {len(all_new)} từ mới…", flush=True)
     enrich(all_new, cache)
     store = cache["entries"]
+    lvl = lambda w: (store.get(w.lower()) or {}).get("level")
+    tdesc = {t: d for t, _v, d in TOPICS}
+    tok = lambda tid, x: lvl(x) in KEEP_LEVELS and cache.get("review", {}).get(f"{tid}|{x.lower()}") is True
+
+    def review_topics():
+        review_natural(cache, [(f"{t}|{x.lower()}", x, f"advanced vocabulary for IELTS Writing Task 2 / Speaking Part 3 on: {tdesc[t]}")
+                               for t in topics for x in topics[t] if lvl(x) in KEEP_LEVELS])
+
+    def ask_topic(tid, desc, have):
+        data = llm_json(
+            f"List 45 MORE advanced English words and short collocations (C1-C2 only, what band 8-9 candidates use) "
+            f"for IELTS Writing Task 2 / Speaking Part 3 on the topic: {desc}.\n"
+            "Only genuinely advanced, less common items (e.g. 'exacerbate', 'stringent regulations', 'erode public trust'); "
+            "NO B1-B2 words such as 'pollution', 'improve', 'important'. Do not repeat any of these: "
+            + json.dumps(have[-160:], ensure_ascii=False) + '\nReturn JSON: {"words": ["..."]}',
+            max_tokens=1500, temperature=0.6)
+        out = [re.sub(r"\s+", " ", str(x)).strip() for x in data.get("words") or []]
+        return [x for x in out if 2 <= len(x) <= 40 and x.lower() not in TOPIC_DROP]
+
+    def enrich_topics():
+        nonlocal topics
+        topics = topic_words(cache, existing)
+        enrich([{"word": x} for t in topics for x in topics[t]], cache)
+        review_topics()
+
+    review_topics()
+
+    top_up("từ chủ đề", [(t, d) for t, _v, d in TOPICS], "topics", cache, existing,
+           lambda tid: sum(tok(tid, x) for x in topics.get(tid, [])),
+           ask_topic, enrich_topics, TOPIC_TARGET)
 
     print("4) Cụm từ Writing & Speaking…", flush=True)
     taken = existing | {x.lower() for tid in topics for x in topics[tid]}
     phrases = phrase_list(cache, taken)
     enrich_phrases(phrases, cache)
     pstore = cache["phrase_entries"]
+    plvl = lambda pid, x: (pstore.get(f"{pid}|{x.lower()}") or {}).get("level")
+    pmeta = {pid: (skill, desc) for pid, _v, skill, desc in PHRASE_SETS}
+    pok = lambda pid, x: plvl(pid, x) in KEEP_LEVELS and cache.get("review", {}).get(f"{pid}|{x.lower()}") is True
 
-    vocab = list(old)
+    def review_phrases():
+        review_natural(cache, [(f"{pid}|{x.lower()}", x, f"{'written' if pmeta[pid][0] == 'writing' else 'spoken'} phrase for {pmeta[pid][1]}")
+                               for pid in phrases for x in phrases[pid] if plvl(pid, x) in KEEP_LEVELS])
+
+    def ask_phrase(pid, desc, have):
+        skill = pmeta[pid][0]
+        style = "formal written academic English" if skill == "writing" else "natural, fluent spoken English"
+        data = llm_json(
+            f"List 30 MORE sophisticated English phrases (3-7 words) for: {desc}.\n"
+            f"Register: {style}. Level: C1-C2 only — what band 7.5-9 candidates use, precise and less common, "
+            "but still natural (no outdated or forced idioms). NO basic B1-B2 phrases such as 'in my opinion', "
+            "'I think that', 'increased a lot'. No placeholders (sb/sth/X/...). Do not repeat any of these: "
+            + json.dumps(have[-120:], ensure_ascii=False) + '\nReturn JSON: {"phrases": ["..."]}',
+            max_tokens=1500, temperature=0.6)
+        out = [re.sub(r"\s+", " ", str(x)).strip(" .,;") for x in data.get("phrases") or []]
+        return [x for x in out if 2 <= len(x.split()) <= 8 and not re.search(r"\b(sb|sth|X)\b|\.\.\.|…|/", x)]
+
+    def enrich_phr():
+        nonlocal phrases
+        phrases = phrase_list(cache, taken)
+        enrich_phrases(phrases, cache)
+        review_phrases()
+
+    review_phrases()
+    top_up("cụm từ", [(pid, d) for pid, _v, _s, d in PHRASE_SETS], "phrases", cache, taken,
+           lambda pid: sum(pok(pid, x) for x in phrases.get(pid, [])),
+           ask_phrase, enrich_phr, PHRASE_SIZE)
+
+    vocab = [w for w in old if w["level"] in KEEP_LEVELS]
     # Giữ nguyên id đã phát hành (vocab_progress trỏ theo id): từ cũ lấy lại id cũ,
     # từ mới nhận id sau id lớn nhất — không bao giờ đánh số lại.
     prev_ids = {(w["source"], w["category"], w["word"].lower()): w["id"]
                 for w in extract_array(src_text, "vocabulary") if w["id"] > 635}
-    next_id = max([635, *prev_ids.values()]) + 1
+    next_id = max_issued + 1
     categories = [{"id": "all", "label": "Tất cả", "group": "all", "count": None}]
     counts: dict = {}
 
     def add(word, category, topic_en, source, entry=None, **extra):
         nonlocal next_id
         e = entry or store.get(word.lower())
-        if not e:
+        if not e or e.get("level") not in KEEP_LEVELS:
             return
         key = (source, category, word.lower())
         if key in prev_ids:
@@ -565,11 +699,11 @@ def main():
         part = i // per + 1
         add(n["word"], f"nawl-{part}", f"NAWL Part {part}", "nawl", sublist=part)
     for tid, _vi, desc in TOPICS:
-        for x in topics[tid]:
+        for x in [x for x in topics[tid] if tok(tid, x)][:TOPIC_TARGET]:
             add(x, tid, desc, "topic")
 
     for pid, _vi, skill, desc in PHRASE_SETS:
-        for x in phrases[pid]:
+        for x in [x for x in phrases[pid] if pok(pid, x)][:PHRASE_SIZE]:
             e = pstore.get(f"{pid}|{x.lower()}")
             if e:
                 add(x, pid, desc, "phrase", entry=e, skill=skill, note=e["note"])
@@ -584,7 +718,7 @@ def main():
         categories.append({"id": pid, "label": vi, "group": "phrase", "skill": skill, "count": counts.get(pid, 0)})
     for cid, vi in OLD_CATEGORY_LABELS.items():
         categories.append({"id": cid, "label": vi, "group": "basic",
-                           "count": sum(1 for w in old if w["category"] == cid)})
+                           "count": sum(1 for w in vocab if w["category"] == cid)})
 
     vocab.sort(key=lambda w: w["id"])
     header = (
@@ -596,11 +730,14 @@ def main():
     DEST.write_text(
         header
         + "export const categories = " + json.dumps(categories, ensure_ascii=False, indent=2) + ";\n\n"
-        + "export const vocabulary = " + json.dumps(vocab, ensure_ascii=False, indent=2) + ";\n",
+        + "export const vocabulary = " + json.dumps(vocab, ensure_ascii=False, indent=2) + ";\n\n"
+        + f"export const maxIssuedId = {max(max_issued, *[w['id'] for w in vocab])};\n",
         "utf-8")
 
-    missing = len(all_new) + sum(len(v) for v in phrases.values()) - (len(vocab) - 635)
-    print(f"Xong: {len(vocab)} từ (mới {len(vocab) - 635}, thiếu {missing}). Ghi {DEST.relative_to(ROOT)}")
+    by_src: dict = {}
+    for w in vocab:
+        by_src[w["source"]] = by_src.get(w["source"], 0) + 1
+    print(f"Xong: {len(vocab)} mục C1–C2 {by_src}. Ghi {DEST.relative_to(ROOT)}")
     if unfixed:
         print("Các trường chưa sửa được dính chữ:")
         for i, f, v in unfixed[:60]:
