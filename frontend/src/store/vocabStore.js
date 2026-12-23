@@ -48,7 +48,7 @@ export async function checkSentence(word, sentence) {
   const res = await fetch('/api/vocab/check-sentence', {
     method: 'POST',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ wordId: word.id, word: word.word, pos: word.pos, vietnamese: word.vietnamese, sentence }),
+    body: JSON.stringify({ wordId: word.id, word: word.word, pos: word.pos, vietnamese: word.vietnamese, skill: word.skill, sentence }),
   })
   let data = null
   try { data = await res.json() } catch { /* body rỗng */ }

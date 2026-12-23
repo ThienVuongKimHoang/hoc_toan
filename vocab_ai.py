@@ -40,16 +40,16 @@ CHECK_SENTENCE_PROMPT = """A Vietnamese IELTS learner is practising the target w
 
 Target: "{word}" ({pos}) — Vietnamese meaning: {meaning}
 Student sentence: {sentence}
-
+{context}
 Evaluate. Rules:
 - "usedTarget": true if the sentence contains the target (any correct inflection/word-family form counts).
 - "usedCorrectly": true if the target is used with the right meaning, grammar and collocation.
-- "score": 0-10 for the whole sentence (target usage weighs most; 9-10 = natural, accurate, academic).
+- "score": 0-10 for the whole sentence (target usage weighs most; 9-10 = natural, accurate and in the right register).
 - "errors": ONLY real mistakes (grammar, wrong word/collocation, spelling, wrong meaning of the target). Empty if none. Do NOT invent errors for correct wording.
   - "error": exact substring copied character-by-character from the student sentence (1-8 words)
   - "fix": the correction, "type": "grammar" | "vocab" | "coherence" | "task", "explain": VIETNAMESE explanation of why.
 - "corrected": the student sentence with only the errors fixed.
-- "better": a natural IELTS-style (band 7.5+) sentence with the same idea that uses the target well.
+- "better": a natural IELTS-style (band 7.5+) sentence with the same idea that uses the target well (spoken style for a Speaking phrase).
 - "feedback": 1-2 sentences in VIETNAMESE about how the target was used.
 - "collocationTip": 1 sentence in VIETNAMESE with useful collocations/patterns for the target.
 
@@ -57,14 +57,23 @@ Return ONLY JSON:
 {{"usedTarget": true, "usedCorrectly": true, "score": 7, "errors": [{{"error": "...", "fix": "...", "type": "grammar", "explain": "..."}}], "corrected": "...", "better": "...", "feedback": "...", "collocationTip": "..."}}"""
 
 
-def check_sentence(llm, word: str, pos: str, meaning: str, sentence: str) -> dict:
+SKILL_CONTEXT = {
+    "speaking": "Context: this is a phrase for IELTS SPEAKING. Judge the sentence as natural spoken English: "
+                "informal but appropriate wording is correct, do NOT mark it as an error for being conversational.\n",
+    "writing": "Context: this is a phrase for IELTS WRITING (academic). Informal or spoken wording in the rest "
+               "of the sentence is a register problem to mention in the feedback.\n",
+}
+
+
+def check_sentence(llm, word: str, pos: str, meaning: str, sentence: str, skill: str = "") -> dict:
     """llm: writing_practice.LLM (GPU, lỗi thì Groq). Trả về kết quả đã chuẩn hoá."""
     import ielts_grading as ielts  # import muộn: module này vốn chỉ chứa prompt/parse thuần
 
     data = llm.json([
         {"role": "system", "content": "You are an IELTS vocabulary tutor. Return ONLY valid JSON."},
         {"role": "user", "content": CHECK_SENTENCE_PROMPT.format(
-            word=word, pos=pos or "?", meaning=meaning or "?", sentence=sentence)},
+            word=word, pos=pos or "?", meaning=meaning or "?", sentence=sentence,
+            context=SKILL_CONTEXT.get(skill, ""))},
     ], temperature=0.2, max_tokens=1200)
     try:
         score = max(0, min(10, round(float(data.get("score")))))

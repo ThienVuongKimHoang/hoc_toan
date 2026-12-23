@@ -380,3 +380,17 @@
   .vp-row-cat { display: none; }
   .vp-toolbar .vp-results-info { margin-left: 0; }
 }
+
+/* Cụm từ Writing & Speaking */
+.vp-cat-chips--sections { flex-direction: column; align-items: flex-start; gap: 8px; }
+.vp-cat-section { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.vp-cat-chips:not(.vp-cat-chips--sections) .vp-cat-section { display: contents; }
+.vp-cat-section-title { font-size: 0.72rem; font-weight: 800; color: var(--vp-sub); text-transform: uppercase; letter-spacing: .04em; min-width: 112px; }
+.vp-skill { display: inline-block; margin-left: 6px; font-style: normal; font-size: 0.6rem; font-weight: 800; padding: 1px 7px; border-radius: 6px; vertical-align: 1px; }
+.vp-row-meta .vp-skill { margin-left: 0; }
+.vp-skill--writing { background: #EEF2FF; color: #3730A3; }
+.vp-skill--speaking { background: #DCFCE7; color: #166534; }
+.vp-usage { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid var(--vp-accent); background: #FFFBEB; border-radius: 0 12px 12px 0; }
+.vp-usage b { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--vp-accentDark); margin-bottom: 4px; }
+.vp-usage p { margin: 0; font-size: 0.86rem; color: var(--vp-ink); line-height: 1.5; }
+@media (max-width: 640px) { .vp-cat-section-title { min-width: 0; width: 100%; } }

@@ -97,7 +97,7 @@ export default function WordModal({ word, inQueue, progress, onToggleQueue, onPr
 
         {word.collocations?.length > 0 && (
           <div className="vp-modal-block">
-            <span className="vp-modal-label">Collocations</span>
+            <span className="vp-modal-label">{word.source === 'phrase' ? 'Cụm tương tự' : 'Collocations'}</span>
             <div className="vp-colls">{word.collocations.map((c, i) => <span key={i} className="vp-coll">{c}</span>)}</div>
           </div>
         )}
@@ -114,7 +114,9 @@ export default function WordModal({ word, inQueue, progress, onToggleQueue, onPr
             {onDelete && <button className="vp-btn vp-btn--sm vp-btn--ghost" onClick={() => onDelete(word)}><IconTrash size={13} /> Xoá khỏi kho</button>}
           </div>
         )}
-        {word.note && <p className="vp-mine-note">{word.note}</p>}
+        {word.note && (word.source === 'phrase'
+          ? <div className="vp-usage"><b>Cách dùng</b><p>{word.note}</p></div>
+          : <p className="vp-mine-note">{word.note}</p>)}
 
         {onPractice && (
           <button className="vp-btn vp-btn--primary vp-modal-practice" onClick={() => onPractice(word)}>

@@ -1,7 +1,7 @@
 // Sinh bởi scripts/build_ielts_vocab.py — sửa ở script rồi chạy lại, không chỉnh tay.
 // Danh sách từ: Academic Word List (Coxhead, 2000); New Academic Word List 1.2
 // (Browne, Culligan & Phillips, CC BY-SA 4.0, newgeneralservicelist.com); từ chủ đề IELTS.
-// Nghĩa, câu ví dụ, collocation do AI sinh. source: basic | awl | nawl | topic.
+// Nghĩa, câu ví dụ, collocation, cụm từ Writing/Speaking do AI sinh. source: basic | awl | nawl | topic | phrase.
 export const categories = [
   {
     "id": "all",
@@ -182,6 +182,97 @@ export const categories = [
     "label": "Văn hoá & Toàn cầu",
     "group": "topic",
     "count": 33
+  },
+  {
+    "id": "ph-t1-intro",
+    "label": "Task 1 · Mở bài & Overview",
+    "group": "phrase",
+    "skill": "writing",
+    "count": 30
+  },
+  {
+    "id": "ph-t1-trend",
+    "label": "Task 1 · Mô tả xu hướng",
+    "group": "phrase",
+    "skill": "writing",
+    "count": 30
+  },
+  {
+    "id": "ph-t1-compare",
+    "label": "Task 1 · So sánh & tỉ lệ",
+    "group": "phrase",
+    "skill": "writing",
+    "count": 30
+  },
+  {
+    "id": "ph-t1-process",
+    "label": "Task 1 · Quy trình & bản đồ",
+    "group": "phrase",
+    "skill": "writing",
+    "count": 26
+  },
+  {
+    "id": "ph-t2-opinion",
+    "label": "Task 2 · Nêu quan điểm",
+    "group": "phrase",
+    "skill": "writing",
+    "count": 29
+  },
+  {
+    "id": "ph-t2-argue",
+    "label": "Task 2 · Lập luận, nhượng bộ & nói giảm",
+    "group": "phrase",
+    "skill": "writing",
+    "count": 30
+  },
+  {
+    "id": "ph-t2-cause",
+    "label": "Task 2 · Nguyên nhân, hệ quả & giải pháp",
+    "group": "phrase",
+    "skill": "writing",
+    "count": 30
+  },
+  {
+    "id": "ph-t2-link",
+    "label": "Task 2 · Liên kết, ví dụ & kết luận",
+    "group": "phrase",
+    "skill": "writing",
+    "count": 30
+  },
+  {
+    "id": "ph-sp-time",
+    "label": "Speaking · Mua thời gian & câu đệm",
+    "group": "phrase",
+    "skill": "speaking",
+    "count": 30
+  },
+  {
+    "id": "ph-sp-opinion",
+    "label": "Speaking · Nêu ý kiến tự nhiên",
+    "group": "phrase",
+    "skill": "speaking",
+    "count": 30
+  },
+  {
+    "id": "ph-sp-idiom",
+    "label": "Speaking · Thành ngữ thông dụng",
+    "group": "phrase",
+    "skill": "speaking",
+    "count": 24
+  },
+  {
+    "id": "ph-sp-part2",
+    "label": "Speaking · Kể chuyện Part 2",
+    "group": "phrase",
+    "skill": "speaking",
+    "count": 23
+  },
+  {
+    "id": "ph-sp-part3",
+    "label": "Speaking · Suy đoán & khái quát Part 3",
+    "group": "phrase",
+    "skill": "speaking",
+    "count": 30
   },
   {
     "id": "accidents",
@@ -16530,28 +16621,6 @@ export const vocabulary = [
     "sublist": 6
   },
   {
-    "id": 2452,
-    "word": "scope",
-    "pos": "n.",
-    "vietnamese": "phạm vi, phạm vi hoạt động hoặc ảnh hưởng",
-    "example": "The scope of this research is limited to urban secondary school students in developed countries.",
-    "topic": "AWL Sublist 6",
-    "category": "awl-6",
-    "ipa": "skoʊp",
-    "source": "awl",
-    "level": "C1",
-    "collocations": [
-      "within the scope of",
-      "beyond the scope",
-      "scope of the study",
-      "limited scope"
-    ],
-    "family": [
-      "scopic"
-    ],
-    "sublist": 6
-  },
-  {
     "id": 988,
     "word": "subsidy",
     "pos": "n.",
@@ -23957,31 +24026,6 @@ export const vocabulary = [
     "family": [
       "horizontally",
       "horizontality"
-    ],
-    "sublist": 1
-  },
-  {
-    "id": 2453,
-    "word": "synthesis",
-    "pos": "n.",
-    "vietnamese": "sự tổng hợp; sự phối hợp các phần thành một thể thống nhất",
-    "example": "The synthesis of qualitative and quantitative data provided a more comprehensive understanding of the issue.",
-    "topic": "NAWL Part 1",
-    "category": "nawl-1",
-    "ipa": "ˈsɪnθəsəs",
-    "source": "nawl",
-    "level": "C1",
-    "collocations": [
-      "dialectical synthesis",
-      "data synthesis",
-      "chemical synthesis",
-      "synthesis of ideas"
-    ],
-    "family": [
-      "synthesize",
-      "synthetic",
-      "synthesizer",
-      "synthetically"
     ],
     "sublist": 1
   },
@@ -46061,28 +46105,6 @@ export const vocabulary = [
     ]
   },
   {
-    "id": 2454,
-    "word": "indoctrinate",
-    "pos": "v.",
-    "vietnamese": "nhồi sọ, sáo nhiễm tư tưởng (thường mang nghĩa tiêu cực)",
-    "example": "Critics argue that state-funded schools risk indoctrinating students with a single political ideology.",
-    "topic": "media, news, advertising and social media",
-    "category": "media",
-    "ipa": "",
-    "source": "topic",
-    "level": "C1",
-    "collocations": [
-      "indoctrinate students",
-      "indoctrinate young people",
-      "politically indoctrinated",
-      "indoctrinate the masses"
-    ],
-    "family": [
-      "indoctrination",
-      "indoctrinator"
-    ]
-  },
-  {
     "id": 2272,
     "word": "objectivity",
     "pos": "n.",
@@ -50025,5 +50047,7337 @@ export const vocabulary = [
       "paradoxical",
       "paradoxically"
     ]
+  },
+  {
+    "id": 2452,
+    "word": "scope",
+    "pos": "n.",
+    "vietnamese": "phạm vi, phạm vi hoạt động hoặc ảnh hưởng",
+    "example": "The scope of this research is limited to urban secondary school students in developed countries.",
+    "topic": "AWL Sublist 6",
+    "category": "awl-6",
+    "ipa": "skoʊp",
+    "source": "awl",
+    "level": "C1",
+    "collocations": [
+      "within the scope of",
+      "beyond the scope",
+      "scope of the study",
+      "limited scope"
+    ],
+    "family": [
+      "scopic"
+    ],
+    "sublist": 6
+  },
+  {
+    "id": 2453,
+    "word": "synthesis",
+    "pos": "n.",
+    "vietnamese": "sự tổng hợp; sự phối hợp các phần thành một thể thống nhất",
+    "example": "The synthesis of qualitative and quantitative data provided a more comprehensive understanding of the issue.",
+    "topic": "NAWL Part 1",
+    "category": "nawl-1",
+    "ipa": "ˈsɪnθəsəs",
+    "source": "nawl",
+    "level": "C1",
+    "collocations": [
+      "dialectical synthesis",
+      "data synthesis",
+      "chemical synthesis",
+      "synthesis of ideas"
+    ],
+    "family": [
+      "synthesize",
+      "synthetic",
+      "synthesizer",
+      "synthetically"
+    ],
+    "sublist": 1
+  },
+  {
+    "id": 2454,
+    "word": "indoctrinate",
+    "pos": "v.",
+    "vietnamese": "nhồi sọ, sáo nhiễm tư tưởng (thường mang nghĩa tiêu cực)",
+    "example": "Critics argue that state-funded schools risk indoctrinating students with a single political ideology.",
+    "topic": "media, news, advertising and social media",
+    "category": "media",
+    "ipa": "",
+    "source": "topic",
+    "level": "C1",
+    "collocations": [
+      "indoctrinate students",
+      "indoctrinate young people",
+      "politically indoctrinated",
+      "indoctrinate the masses"
+    ],
+    "family": [
+      "indoctrination",
+      "indoctrinator"
+    ]
+  },
+  {
+    "id": 2455,
+    "word": "the given chart illustrates",
+    "pos": "phr.",
+    "vietnamese": "biểu đồ được cung cấp minh họa (cho)",
+    "example": "The given chart illustrates the proportion of energy sources used in three European countries from 2000 to 2020.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ðə ˈgɪvɪn ʧɑrt ˈɪləˌstreɪts",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the provided diagram depicts",
+      "the given line graph compares"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong câu mở bài để giới thiệu biểu đồ được yêu cầu. Đây là cách diễn đạt trang trọng, phù hợp với IELTS Writing Task 1. Tránh dùng 'the chart shows' lặp lại quá nhiều; hãy đa dạng bằng cách thay đổi cấu trúc."
+  },
+  {
+    "id": 2456,
+    "word": "it is clearly evident that",
+    "pos": "phr.",
+    "vietnamese": "rõ ràng là",
+    "example": "It is clearly evident that solar energy consumption doubled over the twenty-year period examined.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ɪt ɪz ˈklɪrli ˈɛvədənt ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it is apparent that",
+      "it is obvious that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh một xu hướng hoặc đặc điểm nổi bật trong bài viết. Mang tính học thuật, trang trọng. Không nên dùng quá một lần trong bài để tránh lặp từ."
+  },
+  {
+    "id": 2457,
+    "word": "overall, it can be seen that",
+    "pos": "phr.",
+    "vietnamese": "nhìn chung, có thể thấy rằng",
+    "example": "Overall, it can be seen that while car usage declined, public transport remained the most popular option.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ˈoʊvərˌɔl, ɪt kən bi sin ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "overall, the data suggests that",
+      "in general, it is noticeable that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để bắt đầu câu overview (tổng quan) trong Writing Task 1. Trang trọng và phù hợp học thuật. Lưu ý không dùng cho cả hai câu overview liên tiếp."
+  },
+  {
+    "id": 2458,
+    "word": "the data reveals that",
+    "pos": "phr.",
+    "vietnamese": "dữ liệu cho thấy rằng",
+    "example": "The data reveals that the number of international students peaked at approximately 50,000 in 2015.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ðə ˈdætə rɪˈvilz ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the figures indicate that",
+      "the statistics demonstrate that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để dẫn ra thông tin từ số liệu trong biểu đồ. 'Reveals' mang sắc thái học thuật hơn 'shows'. Phù hợp cả trong phần thân bài và overview."
+  },
+  {
+    "id": 2459,
+    "word": "as shown in the graph",
+    "pos": "phr.",
+    "vietnamese": "như được thể hiện trong đồ thị",
+    "example": "As shown in the graph, renewable energy accounted for a steadily growing share of total production.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ɛz ʃoʊn ɪn ðə græf",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "as illustrated in the chart",
+      "as depicted in the diagram"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhắc lại biểu đồ khi cung cấp thông tin chi tiết. Có thể đặt ở đầu hoặc giữa câu. Trang trọng, phù hợp Writing Task 1. Tránh dùng quá hai lần trong bài."
+  },
+  {
+    "id": 2460,
+    "word": "the figure represents",
+    "pos": "phr.",
+    "vietnamese": "con số thể hiện / đại diện cho",
+    "example": "The figure represents the percentage of households with internet access across six Asian nations.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ðə ˈfɪgjər ˌrɛprɪˈzɛnts",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the numbers represent",
+      "the statistics represent"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu cụ thể là chủ ngữ của câu. 'Figure' ở đây nghĩa là 'con số/số liệu', không phải 'hình vẽ'. Trang trọng, phù hợp mở bài hoặc thân bài."
+  },
+  {
+    "id": 2461,
+    "word": "a brief overview of",
+    "pos": "phr.",
+    "vietnamese": "một tổng quan ngắn gọn về",
+    "example": "The pie charts provide a brief overview of waste management strategies in four major cities.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ə brif ˈoʊvərvˌju əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "a general summary of",
+      "an overview of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong câu mở bài để mô tả nội dung tổng quát của biểu đồ. Trang trọng. Lưu ý: 'brief overview' nhấn mạnh tính chất khái quát, không đi sâu chi tiết."
+  },
+  {
+    "id": 2462,
+    "word": "it is noteworthy that",
+    "pos": "phr.",
+    "vietnamese": "đáng chú ý là",
+    "example": "It is noteworthy that the youngest age group showed the highest rate of online shopping activity.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ɪt ɪz ˈnoʊtˌwərði ðət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it is worth noting that",
+      "significantly,"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh một đặc điểm đặc biệt hoặc bất thường trong dữ liệu. Trang trọng, học thuật. Chỉ nên dùng cho đặc điểm thực sự nổi bật, không dùng tràn lan."
+  },
+  {
+    "id": 2463,
+    "word": "the majority of respondents",
+    "pos": "phr.",
+    "vietnamese": "phần lớn người được khảo sát",
+    "example": "The majority of respondents preferred working from home at least two days per week, according to the survey.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ðə məˈʤɔrəti əv rɪˈspɑndənts",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "most participants",
+      "the bulk of those surveyed"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi biểu đồ liên quan đến khảo sát, bảng hỏi hoặc dữ liệu về ý kiến. 'Respondents' là người trả lời khảo sát. Trang trọng, phù hợp với dạng survey/chart trong Task 1."
+  },
+  {
+    "id": 2464,
+    "word": "showed a significant increase",
+    "pos": "phr.",
+    "vietnamese": "cho thấy sự tăng đáng kể",
+    "example": "Sales of electric vehicles showed a significant increase between 2010 and 2020 in all three markets.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ʃoʊd ə sɪgˈnɪfɪkənt ˌɪnˈkris",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "experienced a substantial rise",
+      "witnessed a marked growth"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong phần thân bài hoặc overview để mô tả xu hướng tăng mạnh. 'Significant'implies sự tăng lớn và có ý nghĩa. Lưu ý: nếu đề bài không cho biết ý nghĩa thống kê, có thể thay bằng 'considerable' hoặc 'substantial' để chính xác hơn."
+  },
+  {
+    "id": 2465,
+    "word": "remained relatively stable",
+    "pos": "phr.",
+    "vietnamese": "duy trì tương đối ổn định",
+    "example": "The percentage of urban residents remained relatively stable throughout the decade, hovering around 62 percent.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "rɪˈmeɪnd ˈrɛlətɪvli ˈsteɪbəl",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "stayed fairly constant",
+      "showed little change"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả dữ liệu không thay đổi nhiều trong biểu đồ. Register trang trọng, phù hợp với Writing Task 1. Lưu ý: chỉ dùng khi thực sự ổn định; nếu có biến động nhẹ, dùng 'fluctuated slightly' thay vì cụm này."
+  },
+  {
+    "id": 2466,
+    "word": "followed an upward trend",
+    "pos": "phr.",
+    "vietnamese": "diễn biến theo xu hướng tăng",
+    "example": "Sales of electric vehicles followed an upward trend from 2010 onwards, doubling by 2020.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ˈfɑloʊd ən ˈəpwərd trɛnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "showed an upward trend",
+      "rose steadily over the period"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Mô tả xu hướng tăng dần đều trong biểu đồ đường. Register trang trọng. Tránh dùng khi dữ liệu tăng giảm thất thường — khi đó nên dùng 'fluctuated' hoặc 'showed an upward fluctuation'."
+  },
+  {
+    "id": 2467,
+    "word": "peaked at approximately",
+    "pos": "phr.",
+    "vietnamese": "đạt đỉnh ở mức khoảng",
+    "example": "The number of international tourists peaked at approximately 12 million in the year 2015.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "pikt æt əˈprɑksəmətli",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "reached a peak of around",
+      "hit a maximum of roughly"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi dữ liệu đạt mức cao nhất rồi giảm xuống. 'Approximately' giúp làm tròn số liệu tự nhiên. Không dùng khi giá trị cao nhất nằm ở cuối giai đoạn — khi đó dùng 'reached its highest point'."
+  },
+  {
+    "id": 2468,
+    "word": "underwent a gradual decline",
+    "pos": "phr.",
+    "vietnamese": "trải qua sự suy giảm dần dần",
+    "example": "The birth rate underwent a gradual decline over the 30-year period, falling from 3.2 to 1.8 percent.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ˌəndərˈwɛnt ə ˈgræʤuəl dɪˈklaɪn",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "experienced a steady decrease",
+      "showed a gradual downward trend"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Register trang trọng, phù hợp Writing Task 1. 'Underwent' thay cho 'had' tạo sắc thái học thuật hơn. Lưu ý: 'gradual'implies sự giảm chậm, không dùng cho mức giảm đột ngột."
+  },
+  {
+    "id": 2469,
+    "word": "experienced a sharp rise",
+    "pos": "phr.",
+    "vietnamese": "trải qua sự tăng mạnh",
+    "example": "Online shopping experienced a sharp rise in 2020, increasing by over 150 percent within one year.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ɪkˈspɪriənst ə ʃɑrp raɪz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "witnessed a dramatic increase",
+      "saw a significant surge"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi dữ liệu tăng đột ngột và đáng kể. 'Experienced' trang trọng hơn 'had'. Phân biệt với 'saw a sharp rise' — cả hai đều đúng, nhưng không nên lặp lại cùng một cấu trúc trong bài."
+  },
+  {
+    "id": 2470,
+    "word": "the proportions of",
+    "pos": "phr.",
+    "vietnamese": "tỷ lệ của (hai hay nhiều nhóm)",
+    "example": "The proportions of males and females studying engineering changed significantly between 2000 and 2020.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ðə prəˈpɔrʃənz əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the percentages of",
+      "the figures for"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi so sánh tỷ lệ phần trăm của hai hoặc nhiều nhóm. 'Proportions' trang trọng hơn 'percentages' trong ngữ cảnh học thuật. Lưu ý: dùng số nhiều khi nói về hai nhóm trở lên."
+  },
+  {
+    "id": 2471,
+    "word": "compared to the previous period",
+    "pos": "phr.",
+    "vietnamese": "so với giai đoạn trước",
+    "example": "Energy consumption in 2019 rose by 8 percent compared to the previous period.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "kəmˈpɛrd tɪ ðə ˈpriviəs ˈpɪriəd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "compared with the preceding period",
+      "in comparison with the earlier period"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để chỉ sự thay đổi giữa các giai đoạn trong biểu đồ. Register trang trọng. Tránh dùng khi không có mốc thời gian rõ ràng để so sánh — cần xác định 'previous period' cụ thể."
+  },
+  {
+    "id": 2472,
+    "word": "in contrast to",
+    "pos": "phr.",
+    "vietnamese": "trái ngược với",
+    "example": "In contrast to the steady growth of renewable energy, fossil fuel usage declined sharply after 2010.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ɪn ˈkɑntræst tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "unlike",
+      "as opposed to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh sự khác biệt giữa hai xu hướng trong biểu đồ. Đặt ở đầu câu hoặc giữa câu đều được. Không nhầm với 'on the contrary' — cụm này dùng để phản bác ý kiến, không phù hợp với Task 1."
+  },
+  {
+    "id": 2473,
+    "word": "with regard to the",
+    "pos": "phr.",
+    "vietnamese": "liên quan đến việc / về (chủ đề)",
+    "example": "With regard to the number of visitors, domestic tourism consistently exceeded international arrivals throughout the period.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "wɪθ rɪˈgɑrd tɪ ðə",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "with respect to the",
+      "as far as the ... is concerned"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu chủ đề đang xét, thay cho 'about' hoặc 'regarding'. Register trang trọng. Không nên lạm dụng — dùng 1-2 lần trong bài là đủ, tránh lặp lại gây thừa."
+  },
+  {
+    "id": 2474,
+    "word": "it is apparent from the",
+    "pos": "phr.",
+    "vietnamese": "có thể thấy rõ từ (biểu đồ)",
+    "example": "It is apparent from the graph that car ownership increased dramatically in developing countries after 2005.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ɪt ɪz əˈpɛrənt frəm ðə",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it is clear from the graph that",
+      "the chart clearly illustrates that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cấu trúc mở đầu câu overview rất hữu ích, thay cho 'it is clear that'. Register trang trọng. Thường đi với 'graph', 'chart', 'table', 'diagram'. Không dùng 'it is apparent that' mà thiếu nguồn dữ liệu."
+  },
+  {
+    "id": 2475,
+    "word": "the line graph depicts",
+    "pos": "phr.",
+    "vietnamese": "biểu đồ đường mô tả (về cái gì)",
+    "example": "The line graph depicts the changes in consumer spending on technology between 2010 and 2020.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ðə laɪn græf dɪˈpɪkts",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the line chart illustrates",
+      "the line graph shows"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong câu mở bài để paraphrase đề bài. 'Depicts' trang trọng hơn 'shows' và rất phù hợp với Academic Writing. Tránh dùng 'the line graph talks about' vì quá thân mật."
+  },
+  {
+    "id": 2476,
+    "word": "a considerable proportion of",
+    "pos": "phr.",
+    "vietnamese": "một tỷ lệ đáng kể của",
+    "example": "A considerable proportion of respondents preferred online shopping to visiting traditional stores.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ə kənˈsɪdərəbəl prəˈpɔrʃən əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "a significant percentage of",
+      "a substantial share of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để chỉ một phần lớn nhưng không phải toàn bộ. Thích hợp khi mô tả dữ liệu dạng biểu đồ tròn hoặc bảng số liệu. Không dùng cho số liệu tuyệt đối (ví dụ: 5 triệu người)."
+  },
+  {
+    "id": 2477,
+    "word": "the number of cases",
+    "pos": "phr.",
+    "vietnamese": "số lượng trường hợp",
+    "example": "The number of cases reported in urban areas rose sharply between 2015 and 2019.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ðə ˈnəmbər əv ˈkeɪsɪz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the figure for cases",
+      "the number of incidents"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi đề bài liên quan đến số ca bệnh, sự cố, hoặc hiện tượng cụ thể. Phù hợp với các chủ đề y tế, môi trường, xã hội học. Lưu ý phân biệt với 'the amount of' (dùng cho danh từ không đếm được)."
+  },
+  {
+    "id": 2478,
+    "word": "followed a similar pattern",
+    "pos": "phr.",
+    "vietnamese": "có xu hướng tương tự",
+    "example": "Sales of electronic devices followed a similar pattern, peaking in the summer months.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ˈfɑloʊd ə ˈsɪmələr ˈpætərn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "showed a comparable trend",
+      "experienced similar fluctuations"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong phần Overview hoặc Body để so sánh xu hướng của hai đối tượng trở lên. Rất hữu ích khi đề bài có nhiều đường biểu đồ. Tránh lặp lại liên tục; hãy đa dạng bằng 'showed comparable trends'."
+  },
+  {
+    "id": 2479,
+    "word": "respectively, in the",
+    "pos": "phr.",
+    "vietnamese": "lần lượt, trong (năm/khoảng thời gian đó)",
+    "example": "Unemployment fell to 4% and 7%, respectively, in the developed and developing nations.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "rɪˈspɛktɪvli, ɪn ðə",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "respectively, during the",
+      "respectively, over the period"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để ghép hai số liệu tương ứng với hai đối tượng đã nêu. 'Respectively' phải đặt ngay sau các số liệu. Lỗi phổ biến: quên đặt 'respectively' khi ghép nhiều hơn hai giá trị, hoặc đặt sai vị trí."
+  },
+  {
+    "id": 2480,
+    "word": "by comparison, the figure",
+    "pos": "phr.",
+    "vietnamese": "để so sánh, con số về",
+    "example": "By comparison, the figure for rural areas remained relatively stable throughout the decade.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "baɪ kəmˈpɛrəsən, ðə ˈfɪgjər",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "in contrast, the number",
+      "conversely, the data shows"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để bắt đầu câu so sánh giữa hai đối tượng. Tạo sự liên kết mạch lạc giữa các đoạn. Lưu ý: 'the figure' phải chỉ rõ nó đề cập đến gì (cái gì, ở đâu) để tránh mơ hồ."
+  },
+  {
+    "id": 2481,
+    "word": "it is worth noting that",
+    "pos": "phr.",
+    "vietnamese": "cần lưu ý rằng",
+    "example": "It is worth noting that the youngest age group consumed significantly less sugar than older participants.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ɪt ɪz wərθ ˈnoʊtɪŋ ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "notably,",
+      "interestingly,",
+      "significantly,"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh một đặc điểm nổi bật trong phần Overview hoặc Body. Register trang trọng, phù hợp Academic Writing. Không nên dùng quá một lần trong bài; tránh dùng cho thông tin không thực sự quan trọng."
+  },
+  {
+    "id": 2482,
+    "word": "the data indicates that",
+    "pos": "phr.",
+    "vietnamese": "dữ liệu chỉ ra rằng",
+    "example": "The data indicates that renewable energy consumption doubled over the twenty-year period studied.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ðə ˈdætə ˈɪndɪˌkeɪts ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the statistics reveal that",
+      "the figures suggest that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu kết luận rút ra từ số liệu. Trang trọng và học thuật. Phân biệt: 'indicates' (chỉ ra, mang tính suy luận) vs 'shows' (thể hiện, trực tiếp). Dùng 'indicates' khi bạn đang diễn giải xu hướng."
+  },
+  {
+    "id": 2483,
+    "word": "overall, the main trends",
+    "pos": "phr.",
+    "vietnamese": "nhìn chung, các xu hướng chính",
+    "example": "Overall, the main trends indicate a steady decline in fossil fuel usage across all three regions.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ˈoʊvərˌɔl, ðə meɪn trɛnz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "in general, the key trends",
+      "to summarise, the predominant patterns"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để bắt đầu câu Overview tổng kết. 'Overall' signal word cho thấy cái nhìn bao quát. Tránh đưa chi tiết số liệu cụ thể vào câu này; chỉ nêu xu hướng tổng thể."
+  },
+  {
+    "id": 2484,
+    "word": "an overall increase was",
+    "pos": "phr.",
+    "vietnamese": "nhìn chung có sự gia tăng",
+    "example": "An overall increase was observed in literacy rates, particularly among women in developing countries.",
+    "topic": "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)",
+    "category": "ph-t1-intro",
+    "ipa": "ən ˈoʊvərˌɔl ˌɪnˈkris wɑz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "a general upward trend was",
+      "there was a net increase in"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong Overview để mô tả xu hướng tổng thể tăng. Cấu trúc bị động phù hợp với Academic Writing. Lưu ý: nếu xu hướng không phải tăng đơn thuần (ví dụ: tăng rồi giảm), hãy dùng 'an overall upward/downward trend was'."
+  },
+  {
+    "id": 2485,
+    "word": "rose steadily to reach",
+    "pos": "phr.",
+    "vietnamese": "tăng đều đặn để đạt tới",
+    "example": "The number of international students rose steadily to reach 15,000 by the end of the decade.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "roʊz ˈstɛdəli tɪ riʧ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "climbed consistently to attain",
+      "increased gradually to arrive at"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi mô tả xu hướng tăng đều và nhấn mạnh điểm cuối cùng đạt được. Register trang trọng, phù hợp Writing Task 1. Lưu ý không dùng với biểu đồ biến động thất thường — chỉ dùng cho xu hướng tăng ổn định."
+  },
+  {
+    "id": 2486,
+    "word": "experienced a sharp decline",
+    "pos": "phr.",
+    "vietnamese": "trải qua sự sụt giảm mạnh",
+    "example": "Sales of printed newspapers experienced a sharp decline between 2010 and 2015.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ɪkˈspɪriənst ə ʃɑrp dɪˈklaɪn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "suffered a dramatic drop",
+      "saw a steep fall"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn diễn đạt sự giảm mạnh một cách trang trọng. 'Experienced' thay cho 'had' giúp câu đa dạng hơn. Tránh dùng với mức giảm nhẹ — khi đó nên chọn 'a slight decrease'."
+  },
+  {
+    "id": 2487,
+    "word": "fluctuated wildly over the period",
+    "pos": "phr.",
+    "vietnamese": "biến động dữ dội trong suốt giai đoạn",
+    "example": "Oil prices fluctuated wildly over the period, making long-term forecasting extremely difficult.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ˈfləkʧəˌweɪtɪd ˈwaɪldli ˈoʊvər ðə ˈpɪriəd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "fluctuated dramatically throughout the period",
+      "showed erratic movement over the timeframe"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi dữ liệu dao động mạnh, lên xuống thất thường. 'Wildly' nhấn mạnh mức độ bất ổn cao. Nếu dao động nhẹ, dùng 'fluctuated slightly' thay vì 'wildly' để tránh cường điệu."
+  },
+  {
+    "id": 2488,
+    "word": "reached a peak of",
+    "pos": "phr.",
+    "vietnamese": "đạt đỉnh điểm ở mức",
+    "example": "Unemployment reached a peak of 12.5% in March before gradually falling again.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "riʧt ə pik əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "peaked at",
+      "hit a high of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để chỉ điểm cao nhất trong dữ liệu, bắt buộc kèm số liệu cụ thể sau 'of'. Register trang trọng. Không dùng 'reached a peak' mà thiếu con số khi biểu đồ có dữ liệu rõ ràng."
+  },
+  {
+    "id": 2489,
+    "word": "remained remarkably stable",
+    "pos": "phr.",
+    "vietnamese": "giữ ổn định một cách đáng chú ý",
+    "example": "The literacy rate remained remarkably stable throughout the twenty-year survey period.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "rɪˈmeɪnd rɪˈmɑrkəbli ˈsteɪbəl",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "stayed consistently level",
+      "showed little variation"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi dữ liệu gần như không thay đổi. 'Remarkably' nhấn mạnh sự ổn định nổi bật. Tránh dùng khi dữ liệu chỉ ổn định thông thường — khi đó 'remained stable' là đủ."
+  },
+  {
+    "id": 2490,
+    "word": "showed a gradual upward trend",
+    "pos": "phr.",
+    "vietnamese": "thể hiện xu hướng tăng dần",
+    "example": "Average life expectancy showed a gradual upward trend from 1980 to 2020.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ʃoʊd ə ˈgræʤuəl ˈəpwərd trɛnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "displayed a steady rise",
+      "exhibited a slow upward movement"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi xu hướng tăng từ từ, không quá nhanh. Phù hợp với biểu đồ đường có độ dốc nhẹ. 'Gradual' phân biệt với sự tăng nhanh — tránh dùng lẫn với 'sharp' hoặc 'dramatic'."
+  },
+  {
+    "id": 2491,
+    "word": "underwent a significant transformation",
+    "pos": "phr.",
+    "vietnamese": "trải qua sự thay đổi đáng kể",
+    "example": "The city's transport system underwent a significant transformation after the new metro opened.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ˌəndərˈwɛnt ə sɪgˈnɪfɪkənt ˌtrænsfərˈmeɪʃən",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "was dramatically transformed",
+      "changed considerably"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi mô tả sự thay đổi lớn về cấu trúc hoặc bản chất, không chỉ là con số tăng/giảm. Phù hợp cho biểu đồ mô tả sự phát triển tổng thể. Không dùng cho biến đổi nhỏ hoặc dao động ngắn hạn."
+  },
+  {
+    "id": 2492,
+    "word": "declined sharply before recovering",
+    "pos": "phr.",
+    "vietnamese": "giảm mạnh trước khi phục hồi",
+    "example": "House prices declined sharply before recovering to their previous level by 2018.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "dɪˈklaɪnd ˈʃɑrpli ˌbiˈfɔr rɪˈkəvərɪŋ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "fell steeply before bouncing back",
+      "dropped dramatically before staging a recovery"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng cho xu hướng hai giai đoạn: giảm rồi tăng lại. Rất hữu ích khi mô tả dữ liệu hình chữ V. Lưu ý nêu rõ thời điểm phục hồi để bài viết có tính chi tiết cao."
+  },
+  {
+    "id": 2493,
+    "word": "experienced a dramatic surge",
+    "pos": "phr.",
+    "vietnamese": "trải qua sự tăng vọt",
+    "example": "Online shopping experienced a dramatic surge in 2020 due to pandemic-related restrictions.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ɪkˈspɪriənst ə drəˈmætɪk sərʤ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "saw a dramatic spike",
+      "witnessed a sudden surge"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi mức tăng rất lớn và nhanh chóng. 'Dramatic surge' mạnh hơn 'significant increase'. Tránh dùng cho mức tăng nhỏ hoặc tăng đều — khi đó chọn 'rose gradually' sẽ chính xác hơn."
+  },
+  {
+    "id": 2494,
+    "word": "witnessed a steady increase",
+    "pos": "phr.",
+    "vietnamese": "đã chứng kiến sự gia tăng ổn định",
+    "example": "The number of international students in Australia witnessed a steady increase between 2010 and 2020.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ˈwɪtnəst ə ˈstɛdi ˌɪnˈkris",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "saw a gradual rise",
+      "experienced a consistent growth"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi chủ ngữ là địa điểm, thời gian hoặc sự kiện (không dùng cho người). 'Witnessed' mang sắc thái trang trọng, phù hợp với IELTS Writing Task 1. Tránh dùng cho chủ ngữ là người hoặc vật vô tri cụ thể."
+  },
+  {
+    "id": 2495,
+    "word": "fell considerably short of",
+    "pos": "phr.",
+    "vietnamese": "thấp hơn đáng kể so với (một mức dự kiến/mục tiêu)",
+    "example": "By 2010, the figure fell considerably short of the target set by the government five years earlier.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "fɛl kənˈsɪdərəbli ʃɔrt əv",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "was significantly below",
+      "failed to meet",
+      "remained well under"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu thực tế thấp hơn nhiều so với mức kỳ vọng, mục tiêu hoặc dự đoán. Register trang trọng, phù hợp với Writing Task 1. Lưu ý: không dùng khi chỉ so sánh hai số liệu song song — cụm này hàm ý có một 'chuẩn' hoặc 'mục tiêu' được đề cập trước đó."
+  },
+  {
+    "id": 2496,
+    "word": "demonstrated a downward trend",
+    "pos": "phr.",
+    "vietnamese": "thể hiện xu hướng giảm dần",
+    "example": "Over the twenty-year period, car sales in Japan demonstrated a downward trend, dropping by nearly 40 percent.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ˈdɛmənˌstreɪtɪd ə ˈdaʊnwərd trɛnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "showed a declining trend",
+      "exhibited a downward trajectory",
+      "witnessed a steady decline"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả xu hướng tổng thể giảm trong một khoảng thời gian. Register trang trọng. Tránh lặp lại — thay đổi động từ (showed, exhibited, displayed) để tăng lexical resource."
+  },
+  {
+    "id": 2497,
+    "word": "reached its lowest point at",
+    "pos": "phr.",
+    "vietnamese": "đạt mức thấp nhất tại (con số cụ thể)",
+    "example": "Unemployment in Spain reached its lowest point at 8 percent in the year 2000 before rising again.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "riʧt ɪts loʊəst pɔɪnt æt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "hit rock bottom at",
+      "bottomed out at",
+      "peaked at its lowest level of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn chỉ ra điểm đáy cụ thể của một biểu đồ. Lưu ý: 'lowest point' đi với giới từ 'at' + số liệu. Không dùng cho xu hướng chung — chỉ dùng khi xác định được thời điểm và con số chính xác."
+  },
+  {
+    "id": 2498,
+    "word": "showed signs of recovery",
+    "pos": "phr.",
+    "vietnamese": "có dấu hiệu phục hồi",
+    "example": "After a sharp decline, the tourism industry showed signs of recovery in the final two years of the period.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ʃoʊd saɪnz əv rɪˈkəvəri",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "began to recover",
+      "started to rebound",
+      "showed indications of improvement"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu bắt đầu tăng trở lại sau giai đoạn giảm. Register trang trọng, rất phù hợp cho Writing Task 1. Lưu ý: 'signs of recovery' hàm ý phục hồi chưa hoàn toàn — không dùng khi số liệu đã tăng mạnh và ổn định."
+  },
+  {
+    "id": 2499,
+    "word": "underwent a period of growth",
+    "pos": "phr.",
+    "vietnamese": "trải qua giai đoạn tăng trưởng",
+    "example": "The city underwent a period of growth between 1990 and 2005, with its population doubling during that time.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ˌəndərˈwɛnt ə ˈpɪriəd əv groʊθ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "experienced a period of expansion",
+      "went through a phase of growth",
+      "saw sustained growth"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả một giai đoạn tăng trưởng kéo dài. Register trang trọng. Lưu ý: 'underwent' thường đi với giai đoạn thời gian cụ thể — không dùng khi chỉ nói về một thời điểm tăng ngắn."
+  },
+  {
+    "id": 2500,
+    "word": "plateaued at around",
+    "pos": "phr.",
+    "vietnamese": "đạt mức ổn định, không đổi ở khoảng",
+    "example": "After a decade of rapid increase, internet usage plateaued at around 85 percent of the population.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "plæˈtoʊd æt əraʊnd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "levelled off at approximately",
+      "stabilised at roughly",
+      "reached a plateau at about"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu ngừng thay đổi và giữ ở một mức ổn định sau giai đoạn biến động. Register trang trọng. Lưu ý: 'plateaued' là động từ nội động từ — không dùng bị động. 'At around' đi với số liệu."
+  },
+  {
+    "id": 2501,
+    "word": "experienced moderate fluctuations",
+    "pos": "phr.",
+    "vietnamese": "trải qua những biến động vừa phải",
+    "example": "Oil prices experienced moderate fluctuations throughout the 1990s before stabilising towards the end of the decade.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ɪkˈspɪriənst ˈmɑdərˌeɪt ˌfləkʧuˈeɪʃənz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "fluctuated moderately",
+      "showed moderate variation",
+      "went through slight ups and downs"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu tăng giảm không đều nhưng biên độ không quá lớn. Register trang trọng. Lưu ý: 'moderate' phân biệt với biến động mạnh — nếu biên độ lớn, dùng 'significant' hoặc 'sharp' thay thế."
+  },
+  {
+    "id": 2502,
+    "word": "declined gradually over the decade",
+    "pos": "phr.",
+    "vietnamese": "giảm dần trong suốt thập kỷ",
+    "example": "The birth rate declined gradually over the decade, falling from 12 to approximately 7 per 1,000 people.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "dɪˈklaɪnd ˈgræʤuəli ˈoʊvər ðə ˈdɛkeɪd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "decreased steadily over the period",
+      "dropped incrementally throughout the decade",
+      "showed a gradual decline over ten years"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu giảm từ từ, đều đặn trong một khoảng thời gian dài. Register trang trọng. Lưu ý: 'gradually' nhấn mạnh tốc độ chậm — không dùng khi số liệu giảm nhanh hoặc đột ngột."
+  },
+  {
+    "id": 2503,
+    "word": "surged dramatically in the following",
+    "pos": "phr.",
+    "vietnamese": "tăng vọt một cách ấn tượng trong (khoảng thời gian tiếp theo)",
+    "example": "After a brief dip, demand surged dramatically in the following three years, reaching an all-time high.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "sərʤd drəˈmætɪkəli ɪn ðə ˈfɑloʊɪŋ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "rose sharply over the subsequent",
+      "soared significantly in the next",
+      "increased rapidly during the following"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu tăng rất nhanh và mạnh trong một giai đoạn cụ thể. Register trang trọng. Lưu ý: 'surged dramatically' mang sắc thái mạnh — không dùng cho mức tăng vừa phải hoặc nhẹ."
+  },
+  {
+    "id": 2504,
+    "word": "maintained a consistent level",
+    "pos": "phr.",
+    "vietnamese": "duy trì ở mức ổn định",
+    "example": "Renewable energy production maintained a consistent level of approximately 30 percent throughout the entire period studied.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "meɪnˈteɪnd ə kənˈsɪstənt ˈlɛvəl",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "remained stable at",
+      "stayed constant at",
+      "held steady at"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu không thay đổi đáng kể trong suốt thời gian. Register trang trọng. Lưu ý: 'consistent level' đi với 'of' + số liệu khi nêu mức cụ thể. Không dùng khi số liệu biến động nhẹ — khi đó dùng 'remained relatively stable'."
+  },
+  {
+    "id": 2505,
+    "word": "dropped significantly to reach",
+    "pos": "phr.",
+    "vietnamese": "giảm đáng kể để đạt tới (mức nào đó)",
+    "example": "The number of international students dropped significantly to reach approximately 2,500 by the end of the period.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "drɑpt sɪgˈnɪfɪkəntli tɪ riʧ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "fell sharply to reach",
+      "decreased dramatically to reach"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả mức giảm lớn rồi chỉ ra điểm cuối cùng. Tránh dùng 'dropped significantly' cho mức giảm nhỏ — khi đó nên dùng 'experienced a slight decrease'. Lưu ý 'to reach' nhấn mạnh kết quả cuối, không phải quá trình giảm."
+  },
+  {
+    "id": 2506,
+    "word": "showed an upward trajectory",
+    "pos": "phr.",
+    "vietnamese": "cho thấy xu hướng đi lên rõ rệt",
+    "example": "Over the twenty-year period, the number of graduates showed an upward trajectory, rising from 2,000 to over 8,000.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ʃoʊd ən ˈəpwərd trəˈʤɛktəri",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "showed a steady upward trend",
+      "experienced sustained growth"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả xu hướng tăng dài hạn trong biểu đồ đồ thị. Mang sắc thái trang trọng, phù hợp với IELTS Writing Task 1. Lưu ý không dùng cho biến động ngắn hạn hay dao động thất thường."
+  },
+  {
+    "id": 2507,
+    "word": "reached an all-time high of",
+    "pos": "phr.",
+    "vietnamese": "đạt mức cao nhất mọi thời đại là",
+    "example": "By 2020, the unemployment rate reached an all-time high of 12.5 percent, raising serious concerns among policymakers.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "riʧt ən ˌɔlˈtaɪm haɪ əv",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "peaked at",
+      "hit a record high of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi giá trị đạt đỉnh cao nhất trong toàn bộ dữ liệu được cung cấp. Tránh dùng nếu biểu đồ chỉ cho dữ liệu trong một khoảng thời gian giới hạn, vì không thể khẳng định 'all-time'."
+  },
+  {
+    "id": 2508,
+    "word": "experienced a slight decrease",
+    "pos": "phr.",
+    "vietnamese": "trải qua một sự giảm nhẹ",
+    "example": "The proportion of residents using public transport experienced a slight decrease from 45 percent to 40 percent between 2010 and 2015.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ɪkˈspɪriənst ə slaɪt ˈdiˌkris",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "witnessed a marginal decline",
+      "saw a modest drop"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả mức giảm nhỏ, nhẹ nhàng. 'Slight' thay thế được bằng 'marginal', 'modest'. Không dùng khi mức giảm đáng kể — khi đó nên dùng 'sharp' hoặc 'significant'."
+  },
+  {
+    "id": 2509,
+    "word": "fluctuated between two extremes",
+    "pos": "phr.",
+    "vietnamese": "dao động giữa hai mức cực đại",
+    "example": "Oil prices fluctuated between two extremes, dipping to 30 dollars per barrel in April and surging to 90 dollars in October.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ˈfləkʧəˌweɪtɪd bɪtˈwin tu ɪkˈstrimz",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "oscillated between two extremes",
+      "varied considerably between highs and lows"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi dữ liệu biến động mạnh giữa giá trị cao nhất và thấp nhất. Cần nêu rõ hai mức cụ thể trong bài viết. Không dùng cho dao động nhỏ hoặc không đều."
+  },
+  {
+    "id": 2510,
+    "word": "underwent a marked improvement",
+    "pos": "phr.",
+    "vietnamese": "trải qua sự cải thiện rõ rệt",
+    "example": "The city's public health system underwent a marked improvement after the new policy was introduced in 2015.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ˌəndərˈwɛnt ə mɑrkt ˌɪmˈpruvmənt",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "showed significant improvement",
+      "improved considerably"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả sự cải thiện rõ ràng, thường áp dụng cho chất lượng, điều kiện, hiệu suất. 'Marked' mang nghĩa 'đáng chú ý'. Không dùng cho số liệu đơn thuần tăng — khi đó nên dùng 'rose significantly'."
+  },
+  {
+    "id": 2511,
+    "word": "showed considerable variation",
+    "pos": "phr.",
+    "vietnamese": "cho thấy sự biến đổi đáng kể",
+    "example": "Monthly rainfall levels showed considerable variation throughout the year, ranging from 10 mm in June to 200 mm in December.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "ʃoʊd kənˈsɪdərəbəl ˌvɛriˈeɪʃən",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "exhibited significant variation",
+      "varied considerably"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi dữ liệu thay đổi nhiều, không ổn định trong khoảng thời gian quan sát. 'Considerable' nhấn mạnh mức độ biến đổi lớn. Phân biệt với 'fluctuated' — cụm này nhấn mạnh kết quả biến đổi, không nhất thiết theo chu kỳ."
+  },
+  {
+    "id": 2512,
+    "word": "declined at a faster rate",
+    "pos": "phr.",
+    "vietnamese": "suy giảm với tốc độ nhanh hơn",
+    "example": "After 2005, the birth rate declined at a faster rate, falling from 8 to 4 per thousand within a decade.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "dɪˈklaɪnd æt ə ˈfæstər reɪt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "decreased more rapidly",
+      "fell at an accelerated pace"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để so sánh tốc độ giảm giữa các giai đoạn hoặc các đối tượng. Cần có ngữ cảnh so sánh rõ ràng trong bài. Không dùng khi chỉ mô tả một xu hướng giảm đơn lẻ."
+  },
+  {
+    "id": 2513,
+    "word": "grew at an exponential rate",
+    "pos": "phr.",
+    "vietnamese": "tăng trưởng với tốc độ tăng theo hàm số mũ",
+    "example": "Internet users in developing countries grew at an exponential rate, surging from 50 million in 2005 to over 2 billion by 2020.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "gru æt ən ˌɛkspoʊˈnɛnʃəl reɪt",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "grew exponentially",
+      "increased at an accelerating rate"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Chỉ dùng khi dữ liệu tăng ngày càng nhanh theo cấp số nhân, không phải tăng đều. Dùng sai khi tốc độ tăng là tuyến tính hoặc ổn định. Cần dữ liệu thực sự hỗ trợ nhận định này."
+  },
+  {
+    "id": 2514,
+    "word": "reached a plateau towards the end",
+    "pos": "phr.",
+    "vietnamese": "đạt đến giai đoạn ổn định vào cuối kỳ",
+    "example": "After a period of rapid growth, sales reached a plateau towards the end of the decade, stabilising at approximately 5 million units.",
+    "topic": "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change",
+    "category": "ph-t1-trend",
+    "ipa": "riʧt ə plæˈtoʊ təˈwɔrdz ðə ɛnd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "levelled off towards the end",
+      "stabilised in the final period"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi dữ liệu tăng rồi đi ngang, không thay đổi nhiều ở giai đoạn cuối. 'Plateau' như danh từ, thường đi với 'reach'. Không dùng khi dữ liệu vẫn đang tăng hay giảm ở cuối giai đoạn."
+  },
+  {
+    "id": 2515,
+    "word": "accounted for a significant proportion",
+    "pos": "phr.",
+    "vietnamese": "chiếm một tỷ lệ đáng kể",
+    "example": "In 2020, renewable energy accounted for a significant proportion of total electricity generation in the country.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "əˈkaʊntɪd fər ə sɪgˈnɪfɪkənt prəˈpɔrʃən",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "made up a considerable share",
+      "constituted a substantial proportion"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nói một phần nào đó chiếm tỷ lệ quan trọng trong tổng thể. Văn phong học thuật, phù hợp cho Writing Task 1. Lưu ý: 'significant' hàm ý số liệu có ý nghĩa thống kê hoặc nổi bật, không nên dùng cho tỷ lệ nhỏ."
+  },
+  {
+    "id": 2516,
+    "word": "constituted the largest share",
+    "pos": "phr.",
+    "vietnamese": "chiếm tỷ lệ lớn nhất",
+    "example": "Transportation constituted the largest share of household expenditure, at nearly 35 percent overall.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ˈkɑnstəˌtutəd ðə ˈlɑrʤəst ʃɛr",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "represented the biggest proportion",
+      "comprised the largest segment"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn nhấn mạnh một đối tượng chiếm phần lớn nhất trong tổng thể. 'Constitute' trang trọng hơn 'make up', phù hợp với Writing Task 1. Tránh dùng khi so sánh giữa hai đối tượng — dùng 'accounted for' hoặc 'made up' thay thế."
+  },
+  {
+    "id": 2517,
+    "word": "made up approximately one third",
+    "pos": "phr.",
+    "vietnamese": "chiếm khoảng một phần ba",
+    "example": "Female students made up approximately one third of the total enrolment in 2015.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "meɪd əp əˈprɑksəmətli wən θərd",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "accounted for roughly a third",
+      "comprised about 33 percent"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để diễn đạt tỷ lệ xấp xỉ một phân số cụ thể. 'Approximately' giúp làm tròn số liệu một cách tự nhiên trong báo cáo. Không nên dùng khi số liệu chính xác tuyệt đối — khi đó hãy bỏ 'approximately'."
+  },
+  {
+    "id": 2518,
+    "word": "represented the smallest percentage",
+    "pos": "phr.",
+    "vietnamese": "chiếm tỷ lệ phần trăm nhỏ nhất",
+    "example": "Nuclear power represented the smallest percentage of energy production, at merely 2 percent.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ˌrɛprɪˈzɛnɪd ðə sˈmɔləst pərˈsɛnɪʤ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "accounted for the lowest proportion",
+      "constituted the smallest share"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để chỉ ra đối tượng có tỷ lệ thấp nhất trong biểu đồ. 'Represented' trang trọng và phù hợp với academic writing. Phân biệt với 'constituted the largest share' — một cái nói lớn nhất, một cái nói nhỏ nhất."
+  },
+  {
+    "id": 2519,
+    "word": "dwarfed all other categories",
+    "pos": "phr.",
+    "vietnamese": "lấn át tất cả các loại khác",
+    "example": "The figure for urban populations dwarfed all other categories, exceeding 80 percent nationally.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "dwɔrft ɔl ˈəðər ˈkætəˌgɔriz",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "far exceeded all other categories",
+      "outstripped every other group significantly"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Diễn đạt mạnh mẽ khi một số liệu vượt trội hoàn toàn so với phần còn lại. Văn phong học thuật nhưng mang tính hình tượng cao — chỉ dùng khi khoảng cách thực sự rất lớn, không dùng cho chênh lệch nhỏ."
+  },
+  {
+    "id": 2520,
+    "word": "a marginal difference was observed",
+    "pos": "phr.",
+    "vietnamese": "một khác biệt nhỏ được ghi nhận",
+    "example": "Between 2010 and 2015, a marginal difference was observed between male and female participation rates.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ə ˈmɑrʤənəl ˈdɪfərəns wɑz əbˈzərvd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "a negligible difference was noted",
+      "the gap between them was minimal"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi khoảng cách giữa các số liệu là rất nhỏ, không đáng kể. Cấu trúc bị động phù hợp với báo cáo học thuật. Lưu ý: 'marginal' khác với 'significant' — tránh dùng lẫn lộn khi mô tả mức độ chênh lệch."
+  },
+  {
+    "id": 2521,
+    "word": "showed a steady upward trend",
+    "pos": "phr.",
+    "vietnamese": "thể hiện xu hướng tăng đều đặn",
+    "example": "Sales of electric vehicles showed a steady upward trend from 2012 to 2022.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ʃoʊd ə ˈstɛdi ˈəpwərd trɛnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "exhibited a consistent upward trend",
+      "rose steadily over the period"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả xu hướng tăng dần đều trong một khoảng thời gian. 'Steady' nhấn mạnh sự ổn định, không biến động mạnh. Phù hợp cho cả Task 1 (biểu đồ đường) và Task 2 khi cần mô tả xu hướng."
+  },
+  {
+    "id": 2522,
+    "word": "declined sharply over the period",
+    "pos": "phr.",
+    "vietnamese": "giảm mạnh trong suốt giai đoạn",
+    "example": "The birth rate declined sharply over the period, falling from 12 to 6 per thousand.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "dɪˈklaɪnd ˈʃɑrpli ˈoʊvər ðə ˈpɪriəd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "dropped dramatically during the timeframe",
+      "fell steeply over the given period"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu giảm nhanh và rõ rệt. 'Sharply' nhấn mạnh mức độ giảm lớn — tránh dùng cho giảm nhẹ (dùng 'slightly' hoặc 'gradually' thay thế). 'Over the period' thay thế cho khoảng thời gian cụ thể khi đã nêu ở câu trước."
+  },
+  {
+    "id": 2523,
+    "word": "remained relatively stable throughout",
+    "pos": "phr.",
+    "vietnamese": "giữ tương đối ổn định trong suốt",
+    "example": "Unemployment in Japan remained relatively stable throughout the decade, hovering around 3 percent.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "rɪˈmeɪnd ˈrɛlətɪvli ˈsteɪbəl θruaʊt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "stayed largely unchanged throughout",
+      "remained fairly consistent over the period"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu không thay đổi nhiều trong suốt thời gian được khảo sát. 'Relatively' quan trọng vì nó thừa nhận có biến động nhỏ nhưng không đáng kể. Không dùng khi số liệu hoàn toàn không đổi — khi đó dùng 'remained constant'."
+  },
+  {
+    "id": 2524,
+    "word": "experienced a gradual increase",
+    "pos": "phr.",
+    "vietnamese": "trải qua mức tăng dần dần",
+    "example": "Internet usage in rural areas experienced a gradual increase following the introduction of affordable data plans.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ɪkˈspɪriənst ə ˈgræʤuəl ˌɪnˈkris",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "witnessed a gradual rise",
+      "underwent a slow but steady growth"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi số liệu tăng từ từ, không đột ngột. 'Experienced' trang trọng hơn 'had' hoặc 'got', phù hợp với academic writing. Phân biệt với 'showed a steady upward trend' — 'gradual' nhấn mạnh tốc độ chậm, 'steady' nhấn mạnh sự đều đặn."
+  },
+  {
+    "id": 2525,
+    "word": "peaked at roughly forty percent",
+    "pos": "phr.",
+    "vietnamese": "đạt đỉnh khoảng bốn mươi phần trăm",
+    "example": "The percentage of renewable energy usage peaked at roughly forty percent in 2015 before declining steadily.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "pikt æt ˈrəfli ˈfɔrti pərˈsɛnt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "reached a peak of approximately",
+      "hit its highest point at around"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để chỉ điểm cao nhất trong biểu đồ. 'Roughly' giúp làm tròn số liệu tự nhiên hơn. Lưu ý không dùng 'peaked at' cho xu hướng tăng liên tục — chỉ dùng khi dữ liệu thực sự đạt đỉnh rồi giảm."
+  },
+  {
+    "id": 2526,
+    "word": "fell to its lowest point",
+    "pos": "phr.",
+    "vietnamese": "giảm xuống mức thấp nhất",
+    "example": "After a period of fluctuation, the unemployment rate fell to its lowest point of five percent in 2019.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "fɛl tɪ ɪts loʊəst pɔɪnt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "reached its lowest level",
+      "dropped to a record low"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Diễn tả mức thấp nhất trong một khoảng thời gian. Trang trọng, phù hợp Writing Task 1. Không nhầm với 'fell to the lowest' (thiếu 'point' sẽ không tự nhiên trong ngữ cảnh này)."
+  },
+  {
+    "id": 2527,
+    "word": "the figures remained broadly similar",
+    "pos": "phr.",
+    "vietnamese": "các số liệu nhìn chung vẫn tương đương nhau",
+    "example": "Between 2010 and 2015, the figures remained broadly similar, with both countries hovering around thirty percent.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ðə ˈfɪgjərz rɪˈmeɪnd ˈbrɔdli ˈsɪmələr",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the numbers showed little variation",
+      "the figures were largely comparable"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi so sánh hai hoặc nhiều đối tượng có số liệu gần bằng nhau. 'Broadly' mang sắc thái học thuật, tránh dùng 'almost the same' vì thân mật hơn. Không dùng khi số liệu thực sự chênh lệch đáng kể."
+  },
+  {
+    "id": 2528,
+    "word": "displayed an inverse relationship",
+    "pos": "phr.",
+    "vietnamese": "thể hiện mối quan hệ nghịch đảo",
+    "example": "As car ownership increased, public transport usage displayed an inverse relationship over the same decade.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "dɪˈspleɪd ən ˌɪnˈvərs riˈleɪʃənˌʃɪp",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "showed an opposite trend",
+      "exhibited a negative correlation"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi hai đối tượng di chuyển ngược chiều nhau (một tăng thì một giảm). Register trang trọng, phù hợp Band 7+. Lưu ý: phải có ít nhất hai đối tượng để dùng cụm này."
+  },
+  {
+    "id": 2529,
+    "word": "in stark contrast to",
+    "pos": "phr.",
+    "vietnamese": "trái ngược hoàn toàn với",
+    "example": "France relied heavily on nuclear power, in stark contrast to Germany's gradual shift away from it.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ɪn stɑrk ˈkɑntræst tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "in sharp contrast to",
+      "as opposed to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh sự khác biệt rõ rệt giữa hai đối tượng. 'Stark' tạo sắc thái mạnh hơn 'sharp' hoặc 'clear'. Không dùng khi khác biệt nhỏ — khi đó nên dùng 'while' hoặc 'whereas'."
+  },
+  {
+    "id": 2530,
+    "word": "compared with the previous year",
+    "pos": "phr.",
+    "vietnamese": "so với năm trước đó",
+    "example": "Sales increased by fifteen percent compared with the previous year, reflecting stronger consumer demand.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "kəmˈpɛrd wɪθ ðə ˈpriviəs jɪr",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "in comparison with the preceding year",
+      "relative to the year before"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đặt số liệu hiện tại cạnh số liệu năm trước. Có thể thay 'year' bằng 'period', 'quarter', 'month' tùy ngữ cảnh. Lưu ý: 'compared to' cũng đúng nhưng 'compared with' phổ biến hơn trong Academic Writing."
+  },
+  {
+    "id": 2531,
+    "word": "the proportion of urban residents",
+    "pos": "phr.",
+    "vietnamese": "tỷ lệ cư dân thành thị",
+    "example": "The proportion of urban residents rose steadily from forty-five percent to sixty percent over twenty years.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ðə prəˈpɔrʃən əv ˈərbən ˈrɛzɪdənts",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the percentage of city dwellers",
+      "the share of urban population"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi nói về tỷ lệ một nhóm dân cư cụ thể. 'Proportion' trang trọng hơn 'percentage' trong ngữ cảnh học thuật. Không dùng 'proportion' khi nói về số tuyệt đối — khi đó dùng 'number of'."
+  },
+  {
+    "id": 2532,
+    "word": "a slight decline was noted",
+    "pos": "phr.",
+    "vietnamese": "một sự giảm nhẹ đã được ghi nhận",
+    "example": "Over the final quarter, a slight decline was noted in the proportion of first-time buyers.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ə slaɪt dɪˈklaɪn wɑz ˈnoʊtɪd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "a marginal decrease was observed",
+      "a modest drop was recorded"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dạng bị động, phù hợp với văn phong báo cáo khách quan. 'Slight' diễn tả mức giảm nhỏ — đừng dùng cho mức giảm lớn (khi đó dùng 'significant' hoặc 'sharp'). Tránh lặp lại cấu trúc này quá nhiều trong bài."
+  },
+  {
+    "id": 2533,
+    "word": "witnessed a dramatic rise",
+    "pos": "phr.",
+    "vietnamese": "chứng kiến sự tăng trưởng mạnh mẽ",
+    "example": "The city's population witnessed a dramatic rise between 2000 and 2020, reaching approximately 8 million residents.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ˈwɪtnəst ə drəˈmætɪk raɪz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "experienced a significant increase",
+      "saw a sharp upward trend",
+      "underwent a substantial growth"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cụm từ mang sắc thái trang trọng (formal), thường dùng trong IELTS Writing Task 1 khi mô tả xu hướng tăng đột biến. 'Witnessed' ở đây mang nghĩa ẩn dụ — chủ ngữ là địa điểm, thời gian hoặc lĩnh vực. Lưu ý không dùng 'witnessed a dramatic rise' cho chủ ngữ là người, vì sẽ gây hiểu nhầm nghĩa đen."
+  },
+  {
+    "id": 2534,
+    "word": "the gap between the two widened",
+    "pos": "phr.",
+    "vietnamese": "khoảng cách giữa hai bên ngày càng nới rộng",
+    "example": "By 2010, the gap between the two widened significantly, with urban consumption reaching nearly three times that of rural areas.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ðə gæp bɪtˈwin ðə tu ˈwaɪdənd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the disparity between the two increased",
+      "the difference between the two became more pronounced",
+      "the divide between the two grew wider"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả sự chênh lệch gia tăng giữa hai số liệu trong biểu đồ. Lưu ý không nhầm với 'the gap narrowed' (khoảng cách thu hẹp) khi xu hướng thực tế là ngược lại. Tránh dùng 'grew bigger' — không phù hợp văn phong học thuật."
+  },
+  {
+    "id": 2535,
+    "word": "accounted for nearly half",
+    "pos": "phr.",
+    "vietnamese": "chiếm gần một nửa (tổng số)",
+    "example": "In 2010, private vehicles accounted for nearly half of all road users in the city.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "əˈkaʊntɪd fər ˈnɪrli hæf",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "made up nearly half",
+      "constituted almost half of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nêu tỷ lệ chiếm phần lớn trong tổng thể. 'Accounted for' mang sắc thái trang trọng, phù hợp với Writing Task 1. Lưu ý không nhầm với 'account for' nghĩa là 'giải thích' — trong Task 1, nó luôn mang nghĩa 'chiếm (tỷ lệ)'."
+  },
+  {
+    "id": 2536,
+    "word": "the data illustrates that",
+    "pos": "phr.",
+    "vietnamese": "dữ liệu minh họa rằng / cho thấy rằng",
+    "example": "The data illustrates that the proportion of online shoppers rose steadily between 2005 and 2015.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ðə ˈdætə ˈɪləˌstreɪts ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the data reveals that",
+      "the chart demonstrates that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cấu trúc mở đầu câu hữu ích để giới thiệu xu hướng hoặc sự khác biệt trong biểu đồ. 'Illustrates' trang trọng hơn 'shows'. Tránh lặp lại liên tục — hãy đa dạng với 'The chart reveals / demonstrates that'."
+  },
+  {
+    "id": 2537,
+    "word": "it is clear from the chart",
+    "pos": "phr.",
+    "vietnamese": "có thể thấy rõ từ biểu đồ rằng",
+    "example": "It is clear from the chart that renewable energy consumption tripled over the two-decade period.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ɪt ɪz klɪr frəm ðə ʧɑrt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it is evident from the graph",
+      "the chart clearly shows that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh một xu hướng dễ nhận thấy trong biểu đồ. Mang tính trang trọng, phù hợp cho câu chủ đề hoặc câu nhận xét tổng quan (overview). Không dùng khi số liệu không rõ ràng hoặc cần suy luận."
+  },
+  {
+    "id": 2538,
+    "word": "respectively, over the same period",
+    "pos": "phr.",
+    "vietnamese": "lần lượt, trong cùng khoảng thời gian",
+    "example": "France and Japan recorded growth rates of 5% and 3%, respectively, over the same period.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "rɪˈspɛktɪvli, ˈoʊvər ðə seɪm ˈpɪriəd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "respectively, during the same timeframe",
+      "in that order, over the given period"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "'Respectively' dùng khi liệt kê hai hoặc nhiều số liệu tương ứng với các đối tượng đã nêu. Đặt ngay sau các số liệu, trước dấu phẩy. 'Over the same period' bổ sung ngữ cảnh thời gian. Lỗi phổ biến: thiếu 'respectively' khi liệt kê nhiều đối tượng và nhiều số liệu song song."
+  },
+  {
+    "id": 2539,
+    "word": "roughly twice as many as",
+    "pos": "phr.",
+    "vietnamese": "xấp xỉ gấp đôi số lượng của",
+    "example": "In 2010, the number of international students in Australia was roughly twice as many as that of domestic enrolments abroad.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ˈrəfli twaɪs ɛz ˈmɛni ɛz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "approximately double the number of",
+      "nearly twice the figure for",
+      "about twice the amount of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để so sánh số lượng giữa hai đối tượng trong Task 1, mang sắc thái ước lượng (roughly ≈ khoảng). Register trang trọng, phù hợp Academic Writing. Lưu ý: 'many' dùng cho danh từ đếm được; nếu so sánh tỷ lệ phần trăm hoặc danh từ không đếm được, cần thay bằng 'much' hoặc diễn đạt khác."
+  },
+  {
+    "id": 2540,
+    "word": "a quarter of the total",
+    "pos": "phr.",
+    "vietnamese": "một phần tư tổng số",
+    "example": "A quarter of the total budget was allocated to infrastructure development in 2020.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ə kˈwɔrtər əv ðə ˈtoʊtəl",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "one quarter of the overall figure",
+      "25 percent of the total"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi tỷ lệ chính xác hoặc xấp xỉ 25%. 'A quarter' trang trọng hơn 'one fourth'. Có thể thay bằng '25 percent of the total' nếu cần chính xác. Lưu ý dùng 'of the total' hoặc 'of the whole' để ngữ cảnh rõ ràng."
+  },
+  {
+    "id": 2541,
+    "word": "the remaining percentage was attributed to",
+    "pos": "phr.",
+    "vietnamese": "tỷ lệ còn lại được cho là thuộc về",
+    "example": "The remaining percentage was attributed to domestic tourism, which constituted 18% of all visitors.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ðə rɪˈmeɪnɪŋ pərˈsɛnɪʤ wɑz əˈtrɪbjətəd tɪ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "the remainder was made up of",
+      "the rest of the figure belonged to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu phần còn lại sau khi đã nêu các tỷ lệ chính. 'Was attributed to' mang sắc thái trang trọng. Lưu ý: cấu trúc này hơi dài dòng — có thể đơn giản hóa thành 'the rest was made up of' để tự nhiên hơn."
+  },
+  {
+    "id": 2542,
+    "word": "followed by a modest increase",
+    "pos": "phr.",
+    "vietnamese": "tiếp theo là một mức tăng nhẹ",
+    "example": "Sales peaked in March, followed by a modest increase in June before declining sharply.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ˈfɑloʊd baɪ ə ˈmɑdəst ˌɪnˈkris",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "followed by a slight rise",
+      "then followed by a marginal growth"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "'Modest' diễn tả mức tăng nhỏ, vừa phải — trang trọng và chính xác hơn 'small'. Dùng để mô tả xu hướng liên tiếp trong biểu đồ đường. Lưu ý: 'followed by' mô tả thứ tự thời gian, đừng dùng khi hai sự kiện không liên tiếp."
+  },
+  {
+    "id": 2543,
+    "word": "the highest figure was recorded in",
+    "pos": "phr.",
+    "vietnamese": "con số cao nhất được ghi nhận vào",
+    "example": "The highest figure was recorded in 2019, when unemployment dropped to just 3.2%.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ðə haɪəst ˈfɪgjər wɑz rɪˈkɔrdɪd ɪn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the peak figure was reached in",
+      "the highest value was noted in"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cấu trúc bị động trang trọng, dùng để chỉ điểm cao nhất trong dữ liệu. 'Recorded' phù hợp với văn phong học thuật. Tránh dùng 'got' hoặc 'had' thay 'recorded' — quá thân mật cho Writing Task 1."
+  },
+  {
+    "id": 2544,
+    "word": "the lowest proportion was observed",
+    "pos": "phr.",
+    "vietnamese": "tỷ lệ thấp nhất được quan sát thấy",
+    "example": "The lowest proportion was observed among elderly respondents, at merely 7% of the sample.",
+    "topic": "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)",
+    "category": "ph-t1-compare",
+    "ipa": "ðə loʊəst prəˈpɔrʃən wɑz əbˈzərvd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the smallest share was seen in",
+      "the lowest rate was noted among"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để chỉ tỷ lệ thấp nhất trong nhóm hoặc thời điểm cụ thể. 'Observed' trang trọng và học thuật. Lưu ý phân biệt 'proportion' (tỷ lệ phần trăm) với 'figure' (con số tuyệt đối) — dùng đúng ngữ cảnh."
+  },
+  {
+    "id": 2545,
+    "word": "the process begins when",
+    "pos": "phr.",
+    "vietnamese": "quy trình bắt đầu khi",
+    "example": "The process begins when raw materials such as timber and iron ore are collected from nearby suppliers.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ðə ˈprɔˌsɛs bɪˈgɪnz wɪn",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "the process commences when",
+      "the procedure starts when",
+      "the cycle begins when"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mở đầu mô tả quy trình trong IELTS Writing Task 1. Thường đi kèm với thì hiện tại đơn hoặc bị động. Tránh dùng 'the process starts when' lặp lại quá nhiều; hãy đa dạng bằng cách dùng các cấu trúc tương tự."
+  },
+  {
+    "id": 2546,
+    "word": "is subsequently transferred to",
+    "pos": "phr.",
+    "vietnamese": "sau đó được chuyển đến",
+    "example": "Once the mixture has been heated, it is subsequently transferred to a cooling chamber for further processing.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz ˈsəbsəkwəntli ˈtrænsfərd tɪ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "is then moved to",
+      "is later conveyed to",
+      "is next channelled to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Mang sắc thái trang trọng, phù hợp với Writing Task 1. 'Subsequently' thay thế 'then' hoặc 'after that' để tăng điểm từ vựng. Lưu ý không dùng trong văn nói thân mật vì nghe quá học thuật."
+  },
+  {
+    "id": 2547,
+    "word": "at the initial stage",
+    "pos": "phr.",
+    "vietnamese": "ở giai đoạn đầu tiên",
+    "example": "At the initial stage, the raw materials are sorted according to their quality and size before processing.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "æt ðə ˌɪˈnɪʃəl steɪʤ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "at the outset",
+      "in the first phase",
+      "at the beginning of the process"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để xác định vị trí của một bước trong quy trình. Thích hợp khi muốn nhấn mạnh thứ tự. Có thể thay bằng 'at the outset' hoặc 'in the first phase' để tránh lặp từ."
+  },
+  {
+    "id": 2548,
+    "word": "the raw materials are sourced from",
+    "pos": "phr.",
+    "vietnamese": "nguyên liệu thô được thu thập từ",
+    "example": "The raw materials are sourced from local forests and quarries within a 50-kilometre radius of the factory.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the raw materials are obtained from",
+      "the materials are gathered from",
+      "the ingredients are procured from"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cấu trúc bị động phổ biến trong mô tả quy trình sản xuất. 'Sourced from' trang trọng hơn 'obtained from' hoặc 'taken from'. Đảm bảo chủ ngữ 'raw materials' luôn đi với động từ số nhiều."
+  },
+  {
+    "id": 2549,
+    "word": "undergoes a series of treatments",
+    "pos": "phr.",
+    "vietnamese": "trải qua một loạt xử lý",
+    "example": "After extraction, the ore undergoes a series of treatments to remove impurities and increase its purity.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ˈəndərˌgoʊz ə ˈsɪriz əv ˈtritmənts",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "is subjected to various treatments",
+      "goes through several processes",
+      "is processed in multiple stages"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cụm từ hữu ích khi mô tả quy trình phức tạp có nhiều bước liên tiếp. 'Undergoes' là động từ trang trọng, thường dùng ở thì hiện tại đơn. Lưu ý: 'treatments' ở đây nghĩa là xử lý/công nghệ chế biến, không phải điều trị y tế."
+  },
+  {
+    "id": 2550,
+    "word": "the final product is distributed to",
+    "pos": "phr.",
+    "vietnamese": "sản phẩm cuối cùng được phân phối đến",
+    "example": "The final product is distributed to retailers in major cities before reaching consumers.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ðə ˈfaɪnəl ˈprɑdəkt ɪz dɪˈstrɪbjətəd tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the end product is supplied to",
+      "the finished goods are marketed to",
+      "the product is made available to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Thường dùng ở bước cuối của quy trình sản xuất. Cấu trúc bị động phù hợp với Writing Task 1. 'Distributed to' khác với 'distributed among' — dùng 'to' khi chỉ địa điểm/đối tượng nhận, 'among' khi nhấn mạnh nhiều người nhận."
+  },
+  {
+    "id": 2551,
+    "word": "each stage involves",
+    "pos": "phr.",
+    "vietnamese": "mỗi giai đoạn bao gồm",
+    "example": "Each stage involves careful monitoring to ensure that the quality standards are consistently maintained.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "iʧ steɪʤ ˌɪnˈvɑlvz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "each step consists of",
+      "each phase entails",
+      "every stage requires"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giải thích chi tiết nội dung của từng bước. 'Involves' theo sau bởi danh từ hoặc V-ing. Tránh viết 'each stage is included of' — đây là lỗi phổ biến; đúng phải là 'involved in' hoặc 'involves'."
+  },
+  {
+    "id": 2552,
+    "word": "the cycle is then repeated",
+    "pos": "phr.",
+    "vietnamese": "chu trình sau đó được lặp lại",
+    "example": "Once the water has been purified, the cycle is then repeated at a larger industrial scale.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ðə ˈsaɪkəl ɪz ðɛn rɪˈpitɪd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the process is repeated",
+      "the cycle begins again",
+      "the procedure is carried out repeatedly"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi quy trình có tính chu kỳ hoặc lặp đi lặp lại. Phù hợp mô tả quy trình tuần hoàn như tái chế, vòng đời sản phẩm. 'Then' ở đây có thể lược bỏ nếu câu đã có 'once' ở vế đầu."
+  },
+  {
+    "id": 2553,
+    "word": "is stored in a warehouse",
+    "pos": "phr.",
+    "vietnamese": "được lưu trữ trong kho",
+    "example": "The harvested grain is stored in a warehouse until it is ready for transportation to the mill.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz stɔrd ɪn ə ˈwɛˌrhaʊs",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "is kept in a storage facility",
+      "is held in a depot",
+      "is placed in a warehouse"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cấu trúc bị động đơn giản nhưng cần thiết trong mô tả quy trình. 'Stored in' chỉ vị trí lưu trữ. Có thể thay 'warehouse' bằng 'silo', 'depot', hay 'storage facility' tùy ngữ cảnh để tăng từ vựng."
+  },
+  {
+    "id": 2554,
+    "word": "is converted into a usable form",
+    "pos": "phr.",
+    "vietnamese": "được chuyển đổi thành dạng có thể sử dụng",
+    "example": "The crude oil is converted into a usable form through a series of distillation processes before reaching consumers.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz kənˈvərtɪd ˈɪntu ə ˈjuzəbəl fɔrm",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "is transformed into a usable product",
+      "is processed into a usable form",
+      "is refined for practical use"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Phù hợp khi mô tả giai đoạn biến đổi nguyên liệu thô thành sản phẩm hoàn chỉnh. Register trang trọng, phù hợp Writing Task 1. Tránh dùng cho vật thể đơn giản không qua xử lý."
+  },
+  {
+    "id": 2555,
+    "word": "the first phase of the process",
+    "pos": "phr.",
+    "vietnamese": "giai đoạn đầu tiên của quy trình",
+    "example": "The first phase of the process involves the collection of raw materials from various suppliers before any treatment takes place.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ðə fərst feɪz əv ðə ˈprɔˌsɛs",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the initial stage of the process",
+      "the first step of the process",
+      "the opening phase of the procedure"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mở đầu mô tả một giai đoạn trong quy trình. 'Phase' trang trọng hơn 'stage' hoặc 'step'. Có thể thay bằng 'the initial stage' để đa dạng hóa từ vựng. Không dùng 'the first part' vì quá đơn giản."
+  },
+  {
+    "id": 2556,
+    "word": "once the materials have been processed",
+    "pos": "phr.",
+    "vietnamese": "khi nguyên liệu đã được xử lý xong",
+    "example": "Once the materials have been processed, they are transported by truck to the construction site for further use.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "wəns ðə məˈtɪriəlz hæv bɪn ˈprɑsɛst",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "after the materials have been treated",
+      "when the materials have undergone processing",
+      "following the processing of materials"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng 'once' + thì hiện tại hoàn thành bị động để nối các giai đoạn trong quy trình, tạo sự mạch lạc. Register trang trọng. Lưu ý không dùng 'after the materials have been processed' ở cuối câu vì dễ gây lặp; 'once' ngắn gọn và tự nhiên hơn trong ngữ cảnh này."
+  },
+  {
+    "id": 2557,
+    "word": "the waste is disposed of",
+    "pos": "phr.",
+    "vietnamese": "chất thải được xử lý/thải bỏ",
+    "example": "In the final stage, the waste is disposed of in an environmentally responsible manner at a designated landfill site.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ðə weɪst ɪz dɪˈspoʊzd əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the waste is discarded",
+      "the waste is eliminated",
+      "the waste is dealt with"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cụm 'disposed of' bắt buộc phải có 'of' phía sau — thiếu 'of' là lỗi phổ biến. Dùng ở bị động để mô tả bước cuối trong quy trình xử lý. Register trang trọng. Có thể bổ sung trạng thái chỉ cách thức dispose (responsibly, safely, etc.)."
+  },
+  {
+    "id": 2558,
+    "word": "is heated to a high temperature",
+    "pos": "phr.",
+    "vietnamese": "được nung nóng đến nhiệt độ cao",
+    "example": "The raw ore is heated to a high temperature in order to extract the valuable minerals contained within it.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz ˈhitɪd tɪ ə haɪ ˈtɛmpərəʧər",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "is heated to extreme temperatures",
+      "is subjected to high temperatures",
+      "is heated at a high temperature"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng ở bị động để mô tả bước làm nóng trong quy trình sản xuất hoặc chế biến. Có thể thay 'high temperature' bằng nhiệt độ cụ thể (e.g. 500 degrees Celsius) để tăng chi tiết. Register trang trọng. Tránh dùng 'is made hot' vì quá đơn giản."
+  },
+  {
+    "id": 2559,
+    "word": "is cooled down gradually",
+    "pos": "phr.",
+    "vietnamese": "được làm nguội dần dần",
+    "example": "Once heating is complete, the mixture is cooled down gradually over a period of approximately 24 hours.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz kuld daʊn ˈgræʤuəli",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "is cooled gradually",
+      "is allowed to cool slowly",
+      "is cooled down slowly"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng ở bị động để mô tả bước làm nguội trong quy trình. 'Gradually' nhấn mạnh quá trình diễn ra chậm, tạo sự chính xác. Register trang trọng. Lưu ý 'cool down' có thể tách rời (cool it down) nhưng trong bị động thường giữ nguyên."
+  },
+  {
+    "id": 2560,
+    "word": "is fed into the machine",
+    "pos": "phr.",
+    "vietnamese": "được đưa vào máy",
+    "example": "The raw cotton is fed into the machine, where it is spun into threads at an impressive rate.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz fɛd ˈɪntu ðə məˈʃin",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "is inserted into the machine",
+      "is loaded into the machine",
+      "is introduced into the system"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi mô tả bước đưa nguyên liệu vào máy móc trong quy trình sản xuất. 'Fed into' tự nhiên hơn 'put into' trong ngữ cảnh công nghiệp. Lưu ý: 'fed' là quá khứ phân từ của 'feed', không phải 'fee'."
+  },
+  {
+    "id": 2561,
+    "word": "the by-products are collected separately",
+    "pos": "phr.",
+    "vietnamese": "các sản phẩm phụ được thu gom riêng",
+    "example": "During the final stage, the by-products are collected separately and stored for use in other manufacturing processes.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "the by-products are gathered separately",
+      "the by-products are stored separately",
+      "the secondary products are collected apart"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng ở bị động để mô tả bước thu hồi sản phẩm phụ trong quy trình. 'By-products' là danh từ quan trọng trong Writing Task 1 về quy trình. Register trang trọng. Lưu ý phân biệt 'by-products' (sản phẩm phụ) với 'by-products are thrown away' — nếu là chất thải thì dùng 'waste'."
+  },
+  {
+    "id": 2562,
+    "word": "followed by a period of",
+    "pos": "phr.",
+    "vietnamese": "được tiếp theo bởi một giai đoạn",
+    "example": "The raw materials are heated at high temperatures, followed by a period of rapid cooling to solidify the structure.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ˈfɑloʊd baɪ ə ˈpɪriəd əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "followed by a phase of",
+      "succeeded by a period of",
+      "preceded by a period of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cụm từ này dùng để nối hai giai đoạn liên tiếp trong quy trình, tạo sự mạch lạc cho bài mô tả. Register trang trọng, phù hợp với Writing Task 1. Tránh dùng khi hai giai đoạn không thực sự xảy ra liên tiếp."
+  },
+  {
+    "id": 2563,
+    "word": "is subjected to extreme pressure",
+    "pos": "phr.",
+    "vietnamese": "được đặt dưới áp suất cực lớn",
+    "example": "The waste material is subjected to extreme pressure, which transforms it into dense, compact bricks suitable for construction.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz səˈbʤɛktɪd tɪ ɪkˈstrim ˈprɛʃər",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "is exposed to intense pressure",
+      "is placed under extreme pressure",
+      "is compressed under high pressure"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Mang sắc thái trang trọng, thường dùng trong mô tả quy trình công nghiệp hoặc xử lý vật liệu. 'Subjected to' hàm ý bị tác động từ bên ngoài. Không dùng cho nghĩa bóng trong Writing Task 1."
+  },
+  {
+    "id": 2564,
+    "word": "the resulting mixture is then",
+    "pos": "phr.",
+    "vietnamese": "hợp chất thu được sau đó",
+    "example": "The chemicals are combined in a large container, and the resulting mixture is then poured into moulds for shaping.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ðə rɪˈzəltɪŋ ˈmɪksʧər ɪz ðɛn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the resultant mixture is then",
+      "the resulting solution is then",
+      "the mixture obtained is then"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả sản phẩm trung gian sau khi trộn hoặc phản ứng xong, giúp nối các bước trong quy trình. Register trang trọng. Lưu ý 'resulting' nhấn mạnh kết quả tự nhiên, không nên dùng cho bước đầu tiên."
+  },
+  {
+    "id": 2565,
+    "word": "is extracted from the ground",
+    "pos": "phr.",
+    "vietnamese": "được khai thác từ lòng đất",
+    "example": "Natural gas is extracted from the ground through deep drilling operations and transported via underground pipelines.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz ɛkˈstræktɪd frəm ðə graʊnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "is mined from the earth",
+      "is drawn from underground",
+      "is obtained from subterranean deposits"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi mô tả quy trình khai thác tài nguyên, đặc biệt trong đề bài bản đồ hoặc quy trình liên quan đến khoáng sản. Register trang trọng. 'Extracted' chính xác hơn 'mined' khi nói về chất lỏng hoặc khí."
+  },
+  {
+    "id": 2566,
+    "word": "is refined before being",
+    "pos": "phr.",
+    "vietnamese": "được tinh chế trước khi được",
+    "example": "The crude oil is refined before being distributed to petrol stations across the country.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz rɪˈfaɪnd ˌbiˈfɔr biɪŋ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "is processed before being",
+      "is purified before being",
+      "is treated prior to being"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cấu trúc bị động dùng để mô tả bước trung gian trong quy trình, nhấn mạnh sự chuẩn bị trước khi chuyển sang bước tiếp theo. Register trang trọng. Lưu ý động từ sau 'being' phải ở dạng V-ing."
+  },
+  {
+    "id": 2567,
+    "word": "the process concludes with",
+    "pos": "phr.",
+    "vietnamese": "quy trình kết thúc bằng",
+    "example": "The process concludes with the final product being inspected for quality before it reaches the consumer.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ðə ˈprɔˌsɛs kənˈkludz wɪθ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the process culminates in",
+      "the process finishes with",
+      "the cycle ends with"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mở đầu câu mô tả bước cuối cùng trong quy trình, giúp bài viết có kết cấu rõ ràng. Register trang trọng. Tránh dùng 'the process ends with' vì 'concludes' trang trọng hơn trong IELTS Writing."
+  },
+  {
+    "id": 2568,
+    "word": "is divided into several stages",
+    "pos": "phr.",
+    "vietnamese": "được chia thành nhiều giai đoạn",
+    "example": "The recycling process is divided into several stages, each requiring specialised machinery and trained personnel.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz dɪˈvaɪdɪd ˈɪntu ˈsɛvərəl ˈsteɪʤɪz",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "is divided into multiple phases",
+      "is comprised of several steps",
+      "is split into various stages"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu tổng quan về một quy trình có nhiều bước, thường xuất hiện ở câu mở đầu bài mô tả quy trình. Register trang trọng. Lưu ý 'several'implies 3-5 stages; nếu nhiều hơn, dùng 'multiple'."
+  },
+  {
+    "id": 2569,
+    "word": "is compressed into compact blocks",
+    "pos": "phr.",
+    "vietnamese": "được nén thành các khối nhỏ gọn",
+    "example": "Excess waste is compressed into compact blocks, making storage and transportation significantly more efficient.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz kəmˈprɛst ˈɪntu ˈkɑmpækt blɑks",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "is pressed into compact units",
+      "is formed into dense blocks",
+      "is moulded into compact shapes"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Mô tả bước nén vật liệu lại trong quy trình xử lý hoặc sản xuất. 'Compact' nhấn mạnh sự nhỏ gọn, tiện lợi. Tránh nhầm với 'compressed' nghĩa là 'bị ép' theo nghĩa tiêu cực."
+  },
+  {
+    "id": 2570,
+    "word": "is sorted according to type",
+    "pos": "phr.",
+    "vietnamese": "được phân loại theo kiểu loại",
+    "example": "Collected waste is sorted according to type before being sent to the appropriate processing facility.",
+    "topic": "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps",
+    "category": "ph-t1-process",
+    "ipa": "ɪz ˈsɔrtɪd əˈkɔrdɪŋ tɪ taɪp",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "is classified according to category",
+      "is separated by type",
+      "is sorted based on material type"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả bước phân loại trong quy trình xử lý hoặc tái chế. Register trang trọng. 'According to type' có thể thay bằng 'according to category' hoặc 'based on classification' để đa dạng hoá."
+  },
+  {
+    "id": 2571,
+    "word": "it could be argued that",
+    "pos": "phr.",
+    "vietnamese": "có thể lập luận rằng",
+    "example": "It could be argued that remote work reduces productivity, though this claim lacks substantial evidence.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ɪt kʊd bi ˈɑrgjud ðət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "some people may claim that",
+      "one might contend that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đưa ra quan điểm của người khác (thường là quan điểm đối lập) trước khi phản biện. Register trang trọng, phù hợp với Writing Task 2. Tránh dùng lặp lại quá một lần trong bài."
+  },
+  {
+    "id": 2572,
+    "word": "there is no doubt that",
+    "pos": "phr.",
+    "vietnamese": "không còn nghi ngờ gì rằng",
+    "example": "There is no doubt that access to quality education significantly improves an individual's long-term career prospects.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðɛr ɪz noʊ daʊt ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it is indisputable that",
+      "it is clear that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để khẳng định mạnh mẽ một sự thật hiển nhiên. Register trang trọng. Không nên dùng cho các ý chủ quan hoặc gây tranh cãi vì nghe phiến diện."
+  },
+  {
+    "id": 2573,
+    "word": "from my perspective",
+    "pos": "phr.",
+    "vietnamese": "theo quan điểm của tôi",
+    "example": "From my perspective, governments should prioritise renewable energy investment over fossil fuel subsidies.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "frəm maɪ pərˈspɛktɪv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "from my point of view",
+      "in my view"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nêu quan điểm cá nhân trong Writing Task 2. Trang trọng hơn 'in my opinion'. Có thể đặt ở đầu câu hoặc giữa câu. Tránh dùng quá nhiều lần liên tiếp."
+  },
+  {
+    "id": 2574,
+    "word": "I am firmly convinced that",
+    "pos": "phr.",
+    "vietnamese": "tôi tin chắc rằng",
+    "example": "I am firmly convinced that investing in early childhood education yields the greatest societal returns.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "aɪ æm ˈfərmli kənˈvɪnst ðət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "I am strongly of the opinion that",
+      "I firmly believe that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Thể hiện lập trường mạnh mẽ, phù hợp cho thesis statement hoặc conclusion. Register trang trọng. 'Firmly' tăng cường độ tin tưởng; không thay thế được bằng 'really convinced' (thân mật)."
+  },
+  {
+    "id": 2575,
+    "word": "this essay will argue that",
+    "pos": "phr.",
+    "vietnamese": "bài viết này sẽ lập luận rằng",
+    "example": "This essay will argue that nuclear power is an essential component of any credible strategy to combat climate change.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðɪs ˈɛˌseɪ wɪl ˈɑrgju ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "this essay will contend that",
+      "this paper will demonstrate that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong câu mở bài (introduction) để nêu rõ luận điểm chính. Trang trọng và trực tiếp. Một số giám khảo cho rằng câu này hơi máy móc; có thể thay bằng cách diễn đạt tự nhiên hơn."
+  },
+  {
+    "id": 2576,
+    "word": "it is widely believed that",
+    "pos": "phr.",
+    "vietnamese": "nhiều người tin rằng",
+    "example": "It is widely believed that social media has eroded the ability to concentrate for extended periods.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ɪt ɪz ˈwaɪdli bɪˈlivd ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it is commonly held that",
+      "many people assume that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nêu quan điểm phổ biến (thường là quan điểm sẽ bị phản biện). Trang trọng, phù hợp với body paragraph. Không nên dùng khi muốn thể hiện ý kiến cá nhân."
+  },
+  {
+    "id": 2577,
+    "word": "on balance, I believe",
+    "pos": "phr.",
+    "vietnamese": "xét tổng thể, tôi cho rằng",
+    "example": "On balance, I believe the advantages of artificial intelligence in healthcare far outweigh the associated ethical risks.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ɔn ˈbæləns, aɪ bɪˈliv",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "all things considered, I believe",
+      "taking everything into account, I would argue"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong conclusion hoặc khi trình bày quan điểm sau khi đã cân nhắc cả hai phía. Trang trọng và thể hiện tư duy phản biện. Phù hợp cho dạng essay 'advantages vs. disadvantages'."
+  },
+  {
+    "id": 2578,
+    "word": "I strongly agree with the view",
+    "pos": "phr.",
+    "vietnamese": "tôi hoàn toàn đồng ý với quan điểm",
+    "example": "I strongly agree with the view that mandatory voting should be introduced in democratic societies.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "aɪ ˈstrɔŋli əˈgri wɪθ ðə vju",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I wholeheartedly endorse the opinion that",
+      "I am in complete agreement with the notion"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để thể hiện sự đồng tình rõ ràng. Trang trọng. Thường cần bổ sung 'that + mệnh đề' hoặc 'with this assertion' để câu hoàn chỉnh."
+  },
+  {
+    "id": 2579,
+    "word": "I beg to differ",
+    "pos": "phr.",
+    "vietnamese": "tôi không đồng tình",
+    "example": "While the argument is compelling, I beg to differ on the point that technology isolates people.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "aɪ bɛg tɪ ˈdɪfər",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "I respectfully disagree",
+      "I am unable to concur with this assertion"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Register khá trang trọng, hơi mang tính lịch sự/thảo luận. Phù hợp cho Writing Task 2 ở mức độ vừa phải, nhưng tránh dùng quá trang trọng trong academic essay thuần túy. Không phù hợp với văn phong học thuật nghiêm ngặt."
+  },
+  {
+    "id": 2580,
+    "word": "this is not entirely accurate",
+    "pos": "phr.",
+    "vietnamese": "điều này không hoàn toàn chính xác",
+    "example": "This is not entirely accurate, as numerous studies demonstrate that bilingualism enhances cognitive flexibility rather than impairing it.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðɪs ɪz nɑt ɪnˈtaɪərli ˈækjərət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "this assertion is somewhat misleading",
+      "this claim is not entirely supported by evidence"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để phản bác một cách nhẹ nhàng, lịch sự trước khi đưa ra lập luận đối lập. Trang trọng. Helpful để tránh giọng điệu quá cứng rắn trong essay."
+  },
+  {
+    "id": 2581,
+    "word": "there is some merit to this argument",
+    "pos": "phr.",
+    "vietnamese": "luận điểm này có ít nhiều giá trị",
+    "example": "While there is some merit to this argument, it fails to account for the long-term economic consequences of automation.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðɛr ɪz səm ˈmɛrət tɪ ðɪs ˈɑrgjəmənt",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this argument carries some weight",
+      "there is a valid point in this view"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để thừa nhận một phần quan điểm đối phương trước khi phản biện (concession). Register trang trọng, phù hợp với Writing Task 2. Tránh dùng khi bạn muốn hoàn toàn đồng ý — cụm này hàm ý 'chỉ có ít giá trị'."
+  },
+  {
+    "id": 2582,
+    "word": "I am inclined to agree",
+    "pos": "phr.",
+    "vietnamese": "Tôi có xu hướng đồng ý",
+    "example": "I am inclined to agree that governments should prioritise renewable energy over fossil fuels.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "aɪ æm ˌɪnˈklaɪnd tɪ əˈgri",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I tend to believe that",
+      "I am somewhat convinced that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Diễn đạt sự đồng ý một cách tế nhị, không tuyệt đối. Rất hữu ích trong đoạn thân bài khi bạn muốn đồng ý nhưng vẫn thừa nhận mặt trái. Register trang trọng, phù hợp Writing. Không nên dùng lặp lại quá nhiều lần trong bài."
+  },
+  {
+    "id": 2583,
+    "word": "the evidence suggests that",
+    "pos": "phr.",
+    "vietnamese": "bằng chứng cho thấy rằng",
+    "example": "The evidence suggests that countries investing in early childhood education experience significantly lower crime rates.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðə ˈɛvədəns səˈʤɛsts ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "research indicates that",
+      "studies have shown that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đưa ra lập luận mang tính khách quan, tăng độ tin cậy cho luận điểm. Register học thuật, rất phù hợp với Writing Task 2. Lưu ý: chỉ dùng khi bạn thực sự có dữ liệu hoặc dẫn chứng, tránh nói chung chung."
+  },
+  {
+    "id": 2584,
+    "word": "a compelling case can be made",
+    "pos": "phr.",
+    "vietnamese": "có thể đưa ra lập luận thuyết phục",
+    "example": "A compelling case can be made for banning single-use plastics in urban areas to reduce environmental damage.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ə kəmˈpɛlɪŋ keɪs kən bi meɪd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "a strong argument exists for",
+      "it is possible to argue convincingly that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu một lập luận mạnh mẽ. Cấu trúc bị động giúp giọng văn khách quan, trang trọng. Phù hợp mở đầu đoạn thân bài. Tránh nhầm với 'compelling' nghĩa là 'buộc phải' — ở đây nghĩa là 'thuyết phục, hấp dẫn'."
+  },
+  {
+    "id": 2585,
+    "word": "I would argue that",
+    "pos": "phr.",
+    "vietnamese": "Tôi cho rằng / Tôi lập luận rằng",
+    "example": "I would argue that social media platforms bear a significant responsibility for the spread of misinformation.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "aɪ wʊd ˈɑrgju ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I contend that",
+      "it can be argued that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cách diễn đạt ý kiến cá nhân một cách mạnh mẽ và học thuật hơn 'I think'. Register trang trọng, lý tưởng cho thesis statement trong Writing Task 2. Không nên dùng quá 2-3 lần trong bài để tránh lặp lại."
+  },
+  {
+    "id": 2586,
+    "word": "this notion is flawed",
+    "pos": "phr.",
+    "vietnamese": "quan niệm này có sai sót",
+    "example": "This notion is flawed because it assumes that economic growth automatically translates into improved well-being.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðɪs ˈnoʊʃən ɪz flɔd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this idea is fundamentally flawed",
+      "this perspective is misguided"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để bác bỏ một quan điểm một cách trực tiếp và học thuật. Register trang trọng, phù hợp khi viết đoạn phản biện. 'Flawed' mạnh hơn 'wrong' trong văn phong học thuật — tránh dùng 'this idea is wrong' trong Writing."
+  },
+  {
+    "id": 2587,
+    "word": "to a large extent, I agree",
+    "pos": "phr.",
+    "vietnamese": "Tôi đồng ý phần lớn / ở mức độ lớn",
+    "example": "To a large extent, I agree that technology has improved access to education, though disparities still exist.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "tɪ ə lɑrʤ ɪkˈstɛnt, aɪ əˈgri",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "to a considerable degree, I concur",
+      "I largely agree with this view"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Diễn đạt sự đồng ý có giới hạn — rất hữu ích cho dạng essay 'agree or disagree' khi bạn muốn đồng ý một phần. Đặt ở đầu câu để nhấn mạnh mức độ. Register trang trọng. Phân biệt với 'to a large extent' (trang trọng) và 'mostly' (thân mật hơn)."
+  },
+  {
+    "id": 2588,
+    "word": "I partially disagree with this",
+    "pos": "phr.",
+    "vietnamese": "Tôi không đồng ý hoàn toàn về điều này",
+    "example": "I partially disagree with this perspective, as it overlooks the cultural barriers that prevent many from adopting healthier lifestyles.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "aɪ ˈpɑrʃəli dɪsəˈgri wɪθ ðɪs",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I do not entirely concur with this view",
+      "this argument is only partially valid"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để thể hiện sự phản bác một phần một cách lịch sự và học thuật. Phù hợp cho thesis statement hoặc mở đầu đoạn thân bài phản biện. Register trang trọng. Tránh nói 'I partly disagree' trong Writing — 'partially' trang trọng hơn."
+  },
+  {
+    "id": 2589,
+    "word": "it is high time that",
+    "pos": "phr.",
+    "vietnamese": "đã đến lúc phải (khẩn cấp)",
+    "example": "It is high time that governments implemented stricter regulations on carbon emissions to mitigate climate change.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ɪt ɪz haɪ taɪm ðət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "the time has come to",
+      "it is imperative that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng cấu trúc subjunctive: sau 'it is high time that' thì chia động từ ở quá khứ đơn (ví dụ: 'implemented', 'took'). Express sự cấp bách. Register trang trọng. Lỗi phổ biến: quên chia động từ ở thì quá khứ — KHÔNG dùng 'it is high time that governments implement'."
+  },
+  {
+    "id": 2590,
+    "word": "this claim lacks substance",
+    "pos": "phr.",
+    "vietnamese": "tuyên bố này thiếu nội dung/đáng kể",
+    "example": "While the author attempts to persuade readers, this claim lacks substance and is not supported by any empirical evidence.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðɪs kleɪm læks ˈsəbstəns",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this argument is superficial",
+      "this assertion lacks merit"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để phản biện một quan điểm trong Body Paragraph. Register trang trọng, phù hợp với Academic Writing. Tránh dùng khi bạn chưa đưa ra được lập luận phản bác cụ thể ngay sau đó."
+  },
+  {
+    "id": 2591,
+    "word": "I wholeheartedly support the idea",
+    "pos": "phr.",
+    "vietnamese": "Tôi hoàn toàn ủng hộ ý tưởng này",
+    "example": "I wholeheartedly support the idea that governments should invest more funding in renewable energy sources to combat climate change.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "aɪ ˈhoʊlhɑrtɪdli səˈpɔrt ðə aɪˈdiə",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I strongly endorse this view",
+      "I am entirely in favour of this proposal"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong Introduction hoặc Conclusion để nêu quan điểm đồng ý mạnh mẽ. Register trang trọng. Tránh dùng 'wholeheartedly' quá nhiều lần trong bài — chỉ nên dùng một lần để tạo ấn tượng."
+  },
+  {
+    "id": 2592,
+    "word": "contrary to popular belief",
+    "pos": "phr.",
+    "vietnamese": "trái với niềm tin phổ biến",
+    "example": "Contrary to popular belief, social media has not necessarily improved interpersonal communication among teenagers.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ˈkɑntrɛri tɪ ˈpɑpjələr bɪˈlif",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "against common assumptions",
+      "contrary to widespread opinion"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mở đầu một lập luận phản biện, phủ nhận quan điểm phổ biến. Register trang trọng, rất phù hợp cho Writing Task 2. Lưu ý: chỉ dùng khi bạn thực sự có bằng chứng phản bác, không dùng chung chung."
+  },
+  {
+    "id": 2593,
+    "word": "it is often assumed that",
+    "pos": "phr.",
+    "vietnamese": "người ta thường cho rằng",
+    "example": "It is often assumed that economic growth automatically leads to improved standards of living for all citizens.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ɪt ɪz ˈɔfən əˈsumd ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it is widely believed that",
+      "it is frequently argued that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu một quan điểm phổ biến mà bạn sẽ phản biện. Register trang trọng, phù hợp với Academic Writing. Phân biệt với 'it is commonly believed that' — cả hai đều tốt nhưng nên đa dạng hoá."
+  },
+  {
+    "id": 2594,
+    "word": "there is growing concern that",
+    "pos": "phr.",
+    "vietnamese": "ngày càng có lo ngại rằng",
+    "example": "There is growing concern that artificial intelligence may render millions of workers redundant in the next decade.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðɛr ɪz groʊɪŋ kənˈsərn ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "there is increasing anxiety that",
+      "concerns have been raised that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nêu vấn đề xã hội đang được quan tâm. Register trang trọng, phù hợp cho cả Introduction và Body Paragraph. Tránh dùng cho các vấn đề cá nhân nhỏ — cụm từ này gợi ý quy mô rộng."
+  },
+  {
+    "id": 2595,
+    "word": "this argument holds little weight",
+    "pos": "phr.",
+    "vietnamese": "lập luận này không có nhiều sức thuyết phục",
+    "example": "This argument holds little weight because it fails to account for the long-term economic consequences of the policy.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðɪs ˈɑrgjəmənt hoʊldz ˈlɪtəl weɪt",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this claim lacks credibility",
+      "this reasoning is unconvincing",
+      "this assertion carries little persuasive value"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong Writing Task 2 để phản biện hoặc bác bỏ một quan điểm đối lập. Register trang trọng, phù hợp với essay học thuật. Tránh dùng cho quan điểm của chính mình vì nó mang tính phủ định mạnh; thường đặt ở đầu đoạn thân bài khi phản bác."
+  },
+  {
+    "id": 2596,
+    "word": "I am sceptical about the claim",
+    "pos": "phr.",
+    "vietnamese": "Tôi hoài nghi về tuyên bố này",
+    "example": "I am sceptical about the claim that studying abroad guarantees better career prospects for students.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I remain doubtful about this assertion",
+      "I am unconvinced by this claim"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để thể hiện sự nghi ngờ một cách lịch sự trong essay. Register trang trọng. Khác với 'I doubt' — 'sceptical' thể hiện tư duy phản biện hơn là từ chối đơn thuần."
+  },
+  {
+    "id": 2597,
+    "word": "it is imperative that",
+    "pos": "phr.",
+    "vietnamese": "điều cấp thiết là",
+    "example": "It is imperative that governments implement stricter regulations on carbon emissions to mitigate the effects of global warming.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ɪt ɪz ˌɪmˈpɛrətɪv ðət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it is essential that",
+      "it is crucial that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh tầm quan trọng của giải pháp hoặc hành động. Register rất trang trọng. Sau 'that' dùng subjunctive (nguyên mẫu): 'it is imperative that + S + V(nguyên mẫu)', không dùng 'should'."
+  },
+  {
+    "id": 2598,
+    "word": "a common misconception is that",
+    "pos": "phr.",
+    "vietnamese": "một hiểu lầm phổ biến là",
+    "example": "A common misconception is that technology in the classroom inevitably distracts students from their studies.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ə ˈkɑmən mɪskənˈsɛpʃən ɪz ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "a widespread misconception holds that",
+      "a prevalent myth suggests that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để phủ nhận một quan điểm sai lầm phổ biến. Register trang trọng, rất phù hợp cho Writing Task 2. Phân biệt với 'a common mistake' — 'misconception' mang sắc thái học thuật hơn."
+  },
+  {
+    "id": 2599,
+    "word": "this perspective fails to consider",
+    "pos": "phr.",
+    "vietnamese": "quan điểm này không tính đến",
+    "example": "This perspective fails to consider the long-term environmental consequences of rapid industrialisation in developing countries.",
+    "topic": "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis",
+    "category": "ph-t2-opinion",
+    "ipa": "ðɪs pərˈspɛktɪv feɪlz tɪ kənˈsɪdər",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "this view overlooks",
+      "this standpoint neglects to address"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để phản biện một quan điểm bằng cách chỉ ra góc nhìn bị bỏ sót. Register trang trọng, lý tưởng cho Body Paragraph phản biện. Luôn nêu rõ yếu tố bị bỏ sót ngay sau cụm từ này."
+  },
+  {
+    "id": 2600,
+    "word": "there is compelling evidence that",
+    "pos": "phr.",
+    "vietnamese": "có bằng chứng thuyết phục rằng",
+    "example": "There is compelling evidence that early childhood education significantly improves long-term academic outcomes.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðɛr ɪz kəmˈpɛlɪŋ ˈɛvədəns ðət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "there is substantial evidence that",
+      "strong evidence indicates that",
+      "it is well documented that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đưa ra luận điểm mạnh trong Body Paragraph, mang sắc thái trang trọng (academic). Không dùng khi bằng chứng yếu hoặc chỉ là ý kiến cá nhân — tránh nói quá (overclaim)."
+  },
+  {
+    "id": 2601,
+    "word": "this is not to say that",
+    "pos": "phr.",
+    "vietnamese": "không có nghĩa là",
+    "example": "This is not to say that technology has no place in the classroom; rather, it should complement traditional teaching methods.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðɪs ɪz nɑt tɪ seɪ ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "this does not mean that",
+      "this is not to suggest that",
+      "it would be wrong to assume that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để làm rõ rằng mình không phủ nhận hoàn toàn điều vừa nói — hữu ích trong đoạn concession hoặc khi muốn tránh hiểu lầm. Register trang trọng, phù hợp Writing Task 2."
+  },
+  {
+    "id": 2602,
+    "word": "admittedly, the opposite is true",
+    "pos": "phr.",
+    "vietnamese": "thừa nhận rằng điều ngược lại mới đúng",
+    "example": "Admittedly, the opposite is true in some developed nations where birth rates have declined sharply.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ædˈmɪtɪdli, ðə ˈɑpəzɪt ɪz tru",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it must be acknowledged that the reverse is true",
+      "conversely, some evidence points the other way",
+      "granted, the situation may differ"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi bạn muốn thừa nhận một quan điểm đối lập có cơ sở trước khi phản biện lại. 'Admittedly' cho thấy sự khách quan, nhưng cần theo sau bằng lập luận phản bác để không làm yếu bài viết."
+  },
+  {
+    "id": 2603,
+    "word": "while this may be the case",
+    "pos": "phr.",
+    "vietnamese": "dù điều này có thể đúng",
+    "example": "While this may be the case in urban areas, rural communities often lack access to the same resources.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "waɪl ðɪs meɪ bi ðə keɪs",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "although this argument has some merit",
+      "while this point is valid",
+      "admittedly, this perspective holds some weight"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhượng bộ (concession) trước khi đưa ra quan điểm đối lập. Đặt ở đầu câu, theo sau là dấu phẩy rồi mới dẫn ra phản luận. Register trang trọng, rất phù hợp cho Band 7+."
+  },
+  {
+    "id": 2604,
+    "word": "a growing body of evidence suggests",
+    "pos": "phr.",
+    "vietnamese": "ngày càng nhiều bằng chứng cho thấy",
+    "example": "A growing body of evidence suggests that remote working can enhance employee productivity when properly managed.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ə groʊɪŋ ˈbɑdi əv ˈɛvədəns səˈʤɛsts",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "increasing research indicates",
+      "a wealth of evidence points to",
+      "accumulating evidence shows"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để hỗ trợ luận điểm mà không cần trích dẫn cụ thể từng nghiên cứu. 'A growing body of' nhấn mạnh xu hướng ngày càng rõ ràng. Trang trọng, phù hợp academic writing."
+  },
+  {
+    "id": 2605,
+    "word": "from a practical standpoint",
+    "pos": "phr.",
+    "vietnamese": "xét từ góc độ thực tế",
+    "example": "From a practical standpoint, implementing a four-day workweek may prove costly for small businesses.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "frəm ə ˈpræktɪkəl ˈstændˌpɔɪnt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "in practical terms",
+      "from a pragmatic perspective",
+      "in practice"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để chuyển sang phân tích thực tiễn sau khi đã bàn về lý thuyết. Register trang trọng. Không nhầm với 'from a practical point of view' — cả hai đều đúng nhưng 'standpoint' nghe học thuật hơn."
+  },
+  {
+    "id": 2606,
+    "word": "this claim is largely unsubstantiated",
+    "pos": "phr.",
+    "vietnamese": "tuyên bố này phần lớn thiếu bằng chứng",
+    "example": "This claim is largely unsubstantiated, as no peer-reviewed studies have confirmed the alleged health benefits.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðɪs kleɪm ɪz ˈlɑrʤli ˌənsəbˈstænʃiˌeɪtɪd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this assertion lacks sufficient evidence",
+      "this argument is difficult to substantiate",
+      "there is little empirical support for this claim"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để phản bác một quan điểm mà bạn cho là thiếu cơ sở. 'Largely' giúp giảm nhẹ (hedge) để tránh tấn công quá mạnh. Register trang trọng, phù hợp khi cần critical thinking trong essay."
+  },
+  {
+    "id": 2607,
+    "word": "it would be premature to conclude",
+    "pos": "phr.",
+    "vietnamese": "sẽ là vội vàng khi kết luận rằng",
+    "example": "It would be premature to conclude that social media is entirely harmful to teenagers without considering its educational uses.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ɪt wʊd bi ˌpriməˈʧʊr tɪ kənˈklud",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it is too early to assert that",
+      "one cannot yet conclude that",
+      "further research is needed before concluding"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để phản bác sự kết luận vội vàng hoặc bảo lưu quan điểm. Rất hữu ích trong conclusion hoặc khi muốn thể hiện tư duy phản biện. Register trang trọng, học thuật."
+  },
+  {
+    "id": 2608,
+    "word": "the evidence overwhelmingly supports",
+    "pos": "phr.",
+    "vietnamese": "bằng chứng ủng hộ một cách áp đảo",
+    "example": "The evidence overwhelmingly supports the view that investing in renewable energy reduces long-term environmental damage.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðə ˈɛvədəns ˌoʊvərˈwɛlmɪŋli səˈpɔrts",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "the evidence strongly supports",
+      "the weight of evidence favours",
+      "there is conclusive evidence that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi bạn muốn khẳng định mạnh mẽ một luận điểm có nhiều bằng chứng. 'Overwhelmingly' cho thấy sự áp đảo, không cần dùng nếu bằng chứng chỉ ở mức vừa phải — tránh overclaim."
+  },
+  {
+    "id": 2609,
+    "word": "to a certain extent, this holds true",
+    "pos": "phr.",
+    "vietnamese": "ở một mức độ nào đó, điều này đúng",
+    "example": "To a certain extent, this holds true for developed countries, though developing nations face entirely different challenges.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "tɪ ə ˈsərtən ɪkˈstɛnt, ðɪs hoʊldz tru",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "to some degree, this is valid",
+      "this is partly true",
+      "there is some truth to this argument"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đồng ý một phần (partial agreement) trước khi phản biện hoặc bổ sung. 'To a certain extent' là hedge quan trọng giúp bài viết khách quan. Register trang trọng, phù hợp Task 2."
+  },
+  {
+    "id": 2610,
+    "word": "conversely, some researchers contend",
+    "pos": "phr.",
+    "vietnamese": "ngược lại, một số nhà nghiên cứu cho rằng",
+    "example": "Conversely, some researchers contend that increased taxation on sugary drinks fails to reduce consumption among lower-income households.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ˈkɑnvərsli, səm ˈrisərʧərz kənˈtɛnd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "on the other hand, some scholars argue",
+      "in contrast, others maintain",
+      "by contrast, a number of experts claim"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đưa ra quan điểm đối lập trong bài Writing Task 2, đặc biệt khi bạn muốn phản biện hoặc mở rộng lập luận. Cụm 'contend' mang sắc thái trang trọng hơn 'say' hay 'think'. Lưu ý không dùng 'conversely' để nối hai ý cùng hướng — nó chỉ dùng cho ý đối lập."
+  },
+  {
+    "id": 2611,
+    "word": "this argument rests on the assumption",
+    "pos": "phr.",
+    "vietnamese": "lập luận này dựa trên giả định rằng",
+    "example": "This argument rests on the assumption that economic growth automatically translates into improved well-being for all citizens.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðɪs ˈɑrgjəmənt rɛsts ɔn ðə əˈsəmpʃən",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this claim is predicated on the idea",
+      "this reasoning assumes that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để phản biện một quan điểm bằng cách chỉ ra nền tảng giả định chưa được chứng minh. Register trang trọng, phù hợp với Writing Task 2. Tránh dùng khi bạn không thực sự hiểu rõ giả định đang được nói đến."
+  },
+  {
+    "id": 2612,
+    "word": "on balance, the benefits outweigh",
+    "pos": "phr.",
+    "vietnamese": "xét tổng thể, lợi ích vượt trội hơn",
+    "example": "On balance, the benefits outweigh the drawbacks of implementing a four-day working week across major industries.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ɔn ˈbæləns, ðə ˈbɛnəfɪts ˈaʊtˌweɪ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "all things considered, the advantages exceed",
+      "taking everything into account, the benefits surpass"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để kết luận sau khi đã cân nhắc cả ưu và nhược điểm. Register trang trọng, rất phù hợp cho phần kết luận trong Task 2. Lưu ý không dùng khi bạn chưa đề cập đến cả hai mặt của vấn đề."
+  },
+  {
+    "id": 2613,
+    "word": "there is little doubt that",
+    "pos": "phr.",
+    "vietnamese": "hiếm có nghi ngờ gì rằng",
+    "example": "There is little doubt that access to quality education significantly influences an individual's long-term earning potential.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðɛr ɪz ˈlɪtəl daʊt ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it is widely acknowledged that",
+      "there is compelling evidence that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để khẳng định mạnh mẽ một ý tưởng đã được chứng minh. Register trang trọng. Không nên dùng khi bằng chứng còn yếu hoặc mang tính chủ quan, vì sẽ làm giảm độ tin cậy của bài viết."
+  },
+  {
+    "id": 2614,
+    "word": "although this perspective has merit",
+    "pos": "phr.",
+    "vietnamese": "mặc dù quan điểm này có giá trị",
+    "example": "Although this perspective has merit, it fails to account for the long-term environmental consequences of rapid industrialisation.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ˌɔlˈðoʊ ðɪs pərˈspɛktɪv həz ˈmɛrət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "while this view holds some validity",
+      "admittedly, this standpoint has some justification"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhượng bộ (concession) trước khi phản biện. Register trang trọng, rất hữu ích trong Body Paragraph khi muốn thể hiện tư duy phản biện. Tránh dùng liên tục nhiều lần trong bài vì sẽ lặp từ."
+  },
+  {
+    "id": 2615,
+    "word": "it is debatable whether",
+    "pos": "phr.",
+    "vietnamese": "còn gây tranh cãi liệu rằng",
+    "example": "It is debatable whether governments should impose a complete ban on fast food advertising targeting children.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ɪt ɪz dəˈbeɪtəbəl ˈwɛðər",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it remains uncertain whether",
+      "the question of whether is far from settled"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đưa ra nhận định mang tính dè dặt (hedging), thể hiện rằng vấn đề chưa có kết luận rõ ràng. Register trang trọng. Không nên dùng quá nhiều trong cùng một bài vì sẽ khiến lập luận thiếu dứt khoát."
+  },
+  {
+    "id": 2616,
+    "word": "taken at face value, this suggests",
+    "pos": "phr.",
+    "vietnamese": "xét bề ngoài, điều này cho thấy",
+    "example": "Taken at face value, this suggests that social media has improved political awareness among young people.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ˈteɪkən æt feɪs ˈvælju, ðɪs səˈʤɛsts",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "on the surface, this implies",
+      "at first glance, this indicates"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi bạn muốn phân tích bề mặt của dữ liệu hoặc lập luận trước khi phản biện sâu hơn. Register trang trọng. Thường đi kèm với phần phản biện ở vế sau (ví dụ: 'however, closer examination reveals...')."
+  },
+  {
+    "id": 2617,
+    "word": "the counterargument merits consideration",
+    "pos": "phr.",
+    "vietnamese": "lập luận phản bác đáng được xem xét",
+    "example": "The counterargument merits consideration, as proponents of free trade rightly point out its role in poverty reduction.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "the opposing view deserves attention",
+      "it is worth acknowledging the counterargument"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để thừa nhận quan điểm đối lập trước khi đưa ra lập luận của mình. Register trang trọng, lý tưởng cho cấu trúc concession trong Task 2. Cần nêu rõ phản biện đó là gì, không dùng chung chung."
+  },
+  {
+    "id": 2618,
+    "word": "this view is not without merit",
+    "pos": "phr.",
+    "vietnamese": "quan điểm này không phải không có giá trị",
+    "example": "This view is not without merit; however, it oversimplifies the complex socioeconomic factors driving urban crime rates.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðɪs vju ɪz nɑt wɪˈθaʊt ˈmɛrət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this perspective has some validity",
+      "there is some truth to this view"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhượng bộ một cách tế nhị (litotes - phủ định của phủ định). Register trang trọng. Thường đi kèm với 'however' hoặc 'yet' ở vế sau để phản biện. Lưu ý cấu trúc kép này nâng cao band điểm nhưng cần dùng chính xác."
+  },
+  {
+    "id": 2619,
+    "word": "in light of recent findings",
+    "pos": "phr.",
+    "vietnamese": "dựa trên những phát hiện gần đây",
+    "example": "In light of recent findings, many experts now advocate for stricter regulations on artificial intelligence development.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ɪn laɪt əv ˈrisənt ˈfaɪndɪŋz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "given recent research",
+      "in view of contemporary evidence"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để dẫn ra bằng chứng hoặc dữ liệu mới làm cơ sở cho lập luận. Register trang trọng, phù hợp với Academic Writing. Cần đảm bảo bạn đang ám chỉ đến nghiên cứu hoặc dữ liệu thực tế, không dùng cho ý kiến chủ quan."
+  },
+  {
+    "id": 2620,
+    "word": "it is difficult to dispute that",
+    "pos": "phr.",
+    "vietnamese": "khó có thể phủ nhận rằng",
+    "example": "It is difficult to dispute that access to quality education fundamentally shapes an individual's life chances.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ɪt ɪz ˈdɪfəkəlt tɪ dɪˈspjut ðət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it is undeniable that",
+      "there is little doubt that",
+      "it is widely accepted that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để khẳng định một sự thật dễ được chấp nhận, mang sắc thái trang trọng. Tránh dùng cho các luận điểm gây tranh cãi vì cấu trúc này hàm ý sự đồng thuận cao."
+  },
+  {
+    "id": 2621,
+    "word": "a more nuanced view would suggest",
+    "pos": "phr.",
+    "vietnamese": "một góc nhìn sâu sắc hơn sẽ cho thấy",
+    "example": "A more nuanced view would suggest that the relationship between economic growth and environmental degradation is not straightforward.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ə mɔr nuɑnst vju wʊd səˈʤɛst",
+    "source": "phrase",
+    "level": "C2",
+    "collocations": [
+      "a closer examination reveals",
+      "a more careful analysis suggests",
+      "the picture is more complex"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn phản biện hoặc bổ sung sắc thái cho một quan điểm đã nêu trước đó. Register trang trọng, phù hợp với Writing Task 2 phần body paragraph. Không dùng khi chưa trình bày quan điểm đối lập trước đó."
+  },
+  {
+    "id": 2622,
+    "word": "proponents of this view maintain",
+    "pos": "phr.",
+    "vietnamese": "những người ủng hộ quan điểm này cho rằng",
+    "example": "Proponents of this view maintain that free trade ultimately benefits all participating nations in the long run.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "prəˈpoʊnənts əv ðɪs vju meɪnˈteɪn",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "advocates of this position argue",
+      "supporters of this perspective claim",
+      "those in favour contend"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu quan điểm của nhóm ủng hộ trước khi phản biện hoặc phân tích. Register trang trọng, phù hợp với academic writing. Lưu ý 'maintain' ở đây nghĩa là 'khẳng định/cho rằng', không phải 'duy trì'."
+  },
+  {
+    "id": 2623,
+    "word": "this line of reasoning is flawed",
+    "pos": "phr.",
+    "vietnamese": "lập luận này có sai sót",
+    "example": "This line of reasoning is flawed because it assumes that all citizens have equal access to digital technology.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðɪs laɪn əv ˈrizənɪŋ ɪz flɔd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this argument is untenable",
+      "this logic does not hold",
+      "this reasoning is fundamentally unsound"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để bác bỏ một lập luận đã được trình bày trước đó trong bài. Register trang trọng, trực tiếp nhưng không quá gay gắt. Nên kèm theo giải thích cụ thể ngay sau khi dùng để tránh thiếu thuyết phục."
+  },
+  {
+    "id": 2624,
+    "word": "the evidence points to the conclusion",
+    "pos": "phr.",
+    "vietnamese": "bằng chứng chỉ ra rằng",
+    "example": "The evidence points to the conclusion that early childhood intervention yields the highest returns in education.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðə ˈɛvədəns pɔɪnts tɪ ðə kənˈkluʒən",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "the data suggests that",
+      "research indicates that",
+      "the available evidence strongly suggests"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đưa ra kết luận dựa trên dữ liệu hoặc nghiên cứu. Register trang trọng, phù hợp với cả Task 1 (Report) và Task 2. Tránh dùng khi không có bằng chứng thực tế hỗ trợ vì sẽ thiếu sức thuyết phục."
+  },
+  {
+    "id": 2625,
+    "word": "while the argument is not without flaws",
+    "pos": "phr.",
+    "vietnamese": "mặc dù lập luận không phải không có sai sót",
+    "example": "While the argument is not without flaws, it nonetheless raises important questions about government spending priorities.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "waɪl ðə ˈɑrgjəmənt ɪz nɑt wɪˈθaʊt flɔz",
+    "source": "phrase",
+    "level": "C2",
+    "collocations": [
+      "although this position has its limitations",
+      "admittedly, this argument is imperfect",
+      "while not entirely convincing"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để thừa nhận điểm yếu của một lập luận nhưng vẫn công nhận giá trị nhất định của nó (concession). Cấu trúc doppel negation 'not without' tạo sắc thái tế nhị, trang trọng. Không nên dùng liên tục vì gây rối cho người đọc."
+  },
+  {
+    "id": 2626,
+    "word": "sceptics would counter that",
+    "pos": "phr.",
+    "vietnamese": "những người hoài nghi sẽ phản bác rằng",
+    "example": "Sceptics would counter that such policies merely delay the inevitable consequences of climate change rather than address them.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "critics would argue",
+      "opponents might respond",
+      "detractors would contend"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu quan điểm phản đối một cách khách quan. Register trang trọng, phù hợp với academic writing. Lưu ý chính tả Anh-Anh 'sceptics' (Anh-Mỹ: 'skeptics') — nên nhất quán trong toàn bài."
+  },
+  {
+    "id": 2627,
+    "word": "this is a matter of degree",
+    "pos": "phr.",
+    "vietnamese": "đây là vấn đề mức độ",
+    "example": "Whether social media harms teenagers is not a simple yes-or-no question; this is a matter of degree.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðɪs ɪz ə ˈmætər əv dɪˈgri",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the issue is one of extent",
+      "this depends largely on context",
+      "the answer is not binary"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn nói rằng vấn đề không tuyệt đối mà phụ thuộc vào mức độ. Register trang trọng, hữu ích trong phần concession hoặc khi muốn tránh phiến diện. Thường đi kèm giải thích cụ thể về các mức độ."
+  },
+  {
+    "id": 2628,
+    "word": "the case for this position is weak",
+    "pos": "phr.",
+    "vietnamese": "lập luận cho quan điểm này yếu",
+    "example": "The case for this position is weak, as it relies on anecdotal evidence rather than systematic research.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "ðə keɪs fər ðɪs pəˈzɪʃən ɪz wik",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "this position lacks compelling support",
+      "the argument is unpersuasive",
+      "this claim is difficult to sustain"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đánh giá trực tiếp sức thuyết phục của một quan điểm. Register trang trọng, trực diện. Nên tránh dùng quá gay gắt trong academic writing — có thể thay bằng cách diễn đạt nhẹ nhàng hơn nếu muốn giữ giọng khách quan."
+  },
+  {
+    "id": 2629,
+    "word": "one might reasonably argue that",
+    "pos": "phr.",
+    "vietnamese": "người ta có thể lập luận hợp lý rằng",
+    "example": "One might reasonably argue that technological advancement does more harm than good when it erodes traditional cultural values.",
+    "topic": "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims",
+    "category": "ph-t2-argue",
+    "ipa": "wən maɪt ˈrizənəbli ˈɑrgju ðət",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it could be contended that",
+      "a reasonable case can be made for",
+      "one could plausibly suggest"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đưa ra một quan điểm một cách thận trọng và có tính thuyết phục. Register trang trọng, phù hợp vớihedging in academic writing. 'Reasonably' nhấn mạnh tính hợp lý của lập luận — tránh bỏ nếu muốn thể hiện sự chắc chắn thấp hơn."
+  },
+  {
+    "id": 2630,
+    "word": "a wide range of factors contribute to",
+    "pos": "phr.",
+    "vietnamese": "nhiều yếu tố khác nhau góp phần gây ra",
+    "example": "A wide range of factors contribute to the rising obesity rate among urban populations in developing countries.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ə waɪd reɪnʤ əv ˈfæktərz kənˈtrɪbjut tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "numerous factors contribute to",
+      "various factors contribute to",
+      "multiple factors give rise to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng ở câu mở đầu đoạn thân bài khi liệt kê nhiều nguyên nhân. Register trang trọng, phù hợp Writing Task 2. Tránh dùng khi chỉ có 1–2 nguyên nhân vì 'a wide range of' hàm ý sự đa dạng lớn."
+  },
+  {
+    "id": 2631,
+    "word": "this issue has attracted considerable attention",
+    "pos": "phr.",
+    "vietnamese": "vấn đề này đã thu hút sự chú ý đáng kể",
+    "example": "This issue has attracted considerable attention from governments and international organisations in recent decades.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ðɪs ˈɪʃu həz əˈtræktəd kənˈsɪdərəbəl əˈtɛnʃən",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "this issue has drawn widespread attention",
+      "this matter has received considerable scrutiny",
+      "this topic has generated significant interest"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng ở câu mở bài hoặc câu chủ đề để nhấn mạnh tầm quan trọng của vấn đề. Register trang trọng. Lưu ý: không dùng quá 1 lần trong bài vì dễ bị lặp ý."
+  },
+  {
+    "id": 2632,
+    "word": "stemming from a lack of",
+    "pos": "phr.",
+    "vietnamese": "bắt nguồn từ sự thiếu vắng (cái gì đó)",
+    "example": "Many social problems, stemming from a lack of government investment in education, continue to persist in rural communities.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ˈstɛmɪŋ frəm ə læk əv",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "arising from a shortage of",
+      "attributable to a lack of",
+      "rooted in a deficiency of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cụm từ mang sắc thái trang trọng (formal), dùng để chỉ nguồn gốc nguyên nhân của một vấn đề. Thường đứng ở giữa câu để giải thích nguyên nhân. Lưu ý: 'stemming from' là hiện tại phân từ, không nên dùng làm động từ chính của câu. Tránh nhầm với 'stem from' (động từ nguyên thể) khi chia thì."
+  },
+  {
+    "id": 2633,
+    "word": "gives rise to a number of",
+    "pos": "phr.",
+    "vietnamese": "dẫn đến một số (vấn đề, hệ quả)",
+    "example": "Rapid urbanisation gives rise to a number of environmental challenges that are difficult to reverse.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "gɪvz raɪz tɪ ə ˈnəmbər əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "leads to a variety of",
+      "results in several",
+      "gives way to numerous"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nối nguyên nhân với kết quả. 'Gives rise to' trang trọng hơn 'causes'. Lưu ý: chia động từ theo chủ ngữ (give rise to nếu chủ ngữ số nhiều). Tránh dùng với đối tượng là người."
+  },
+  {
+    "id": 2634,
+    "word": "plays a significant role in",
+    "pos": "phr.",
+    "vietnamese": "đóng vai trò quan trọng trong",
+    "example": "Social media plays a significant role in shaping the attitudes of younger generations towards political issues.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "pleɪz ə sɪgˈnɪfɪkənt roʊl ɪn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "plays a crucial role in",
+      "is instrumental in",
+      "has a profound impact on"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh tầm quan trọng của một yếu tố. Register trang trọng, phù hợp cả Writing Task 1 và Task 2. Lưu ý: không nhầm với 'plays an important part in' — cả hai đều đúng nhưng nên đa dạng hoá."
+  },
+  {
+    "id": 2635,
+    "word": "is closely linked to",
+    "pos": "phr.",
+    "vietnamese": "có liên quan chặt chẽ đến",
+    "example": "Air pollution is closely linked to an increase in respiratory diseases among city dwellers.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ɪz ˈkloʊsli lɪŋkt tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "is strongly associated with",
+      "is intimately connected to",
+      "is closely related to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn chỉ ra mối quan hệ nhân quả hoặc tương quan giữa hai hiện tượng. Register trang trọng. Lưu ý: cụm này thể hiện sự liên kết, không khẳng định chắc chắn nguyên nhân hoàn toàn — dùng khi bằng chứng chưa mang tính tuyệt đối."
+  },
+  {
+    "id": 2636,
+    "word": "one of the main causes of",
+    "pos": "phr.",
+    "vietnamese": "một trong những nguyên nhân chính của",
+    "example": "Deforestation is one of the main causes of biodiversity loss in tropical regions worldwide.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "wən əv ðə meɪn ˈkɔzɪz əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "a primary cause of",
+      "one of the principal drivers of",
+      "a key contributing factor to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng ở câu chủ đề đoạn thân bài khi trình bày nguyên nhân. Register trang trọng. Lưu ý: cụm này hàm ý có nhiều nguyên nhân khác — không dùng nếu bạn chỉ nêu duy nhất một nguyên nhân trong toàn bài."
+  },
+  {
+    "id": 2637,
+    "word": "has far-reaching consequences for",
+    "pos": "phr.",
+    "vietnamese": "có hệ quả sâu rộng đối với",
+    "example": "Climate change has far-reaching consequences for agricultural productivity and global food security.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "has profound implications for",
+      "has serious repercussions for",
+      "carries significant consequences for"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh hệ quả nghiêm trọng và lâu dài. Register trang trọng, rất phù hợp cho Band 7+. Lưu ý: 'far-reaching' nhấn mạnh phạm vi rộng — không dùng cho hệ quả nhỏ hẹp hoặc ngắn hạn."
+  },
+  {
+    "id": 2638,
+    "word": "the most pressing problem is",
+    "pos": "phr.",
+    "vietnamese": "vấn đề cấp bách nhất là",
+    "example": "The most pressing problem is the unequal distribution of resources between urban and rural communities.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ðə moʊst ˈprɛsɪŋ ˈprɑbləm ɪz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the most urgent issue is",
+      "the most critical challenge is",
+      "the most immediate concern is"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để xác định vấn đề ưu tiên hàng đầu khi bàn về giải pháp. Register trang trọng. Lưu ý: chỉ dùng khi bạn thực sự lập luận đây là vấn đề quan trọng nhất — tránh dùng quá tùy tiện."
+  },
+  {
+    "id": 2639,
+    "word": "there is growing concern about",
+    "pos": "phr.",
+    "vietnamese": "ngày càng có nhiều lo ngại về",
+    "example": "There is growing concern about the impact of artificial intelligence on employment in developed economies.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ðɛr ɪz groʊɪŋ kənˈsərn əˈbaʊt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "there is increasing anxiety about",
+      "public concern has intensified regarding",
+      "there is mounting worry about"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng ở mở bài hoặc đoạn thân bài để nêu bối cảnh xã hội đang quan ngại. Register trang trọng. Lưu ý: cấu trúc 'there is' bị động — tránh lạm dụng, vì giám khảo có thể đánh giá thấp nếu lặp lại nhiều lần."
+  },
+  {
+    "id": 2640,
+    "word": "could be attributed to",
+    "pos": "phr.",
+    "vietnamese": "có thể được quy cho, bắt nguồn từ",
+    "example": "The rising rate of childhood obesity could be attributed to increased consumption of processed foods and sedentary lifestyles.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "kʊd bi əˈtrɪbjətəd tɪ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "can be ascribed to",
+      "stems from",
+      "is largely due to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nêu nguyên nhân một cách thận trọng, tránh khẳng định tuyệt đối. Register trang trọng, phù hợp Writing Task 2. Lưu ý: không dùng 'attributed to' cho kết quả tích cực — cụm này thường đi với vấn đề/tiêu cực."
+  },
+  {
+    "id": 2641,
+    "word": "poses a serious threat to",
+    "pos": "phr.",
+    "vietnamese": "gây ra mối đe dọa nghiêm trọng đối với",
+    "example": "Deforestation poses a serious threat to biodiversity, as many species lose their natural habitats at an alarming rate.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ˈpoʊzɪz ə ˈsɪriəs θrɛt tɪ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "constitutes a major risk to",
+      "endangers",
+      "is a grave threat to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn nhấn mạnh mức độ nguy hiểm của một vấn đề. Register trang trọng. Không dùng cho các vấn đề nhỏ hoặc không cấp thiết — tránh nói quá (overstatement) trong bài viết học thuật."
+  },
+  {
+    "id": 2642,
+    "word": "a viable solution would be",
+    "pos": "phr.",
+    "vietnamese": "một giải pháp khả thi sẽ là",
+    "example": "A viable solution would be for governments to invest in public transport infrastructure, thereby reducing reliance on private vehicles.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ə ˈvaɪəbəl səˈluʃən wʊd bi",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "a feasible approach would be",
+      "an effective remedy would involve",
+      "one practical solution is"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đề xuất giải pháp mang tính thực tế trong phần Solution. Register trang trọng. Phân biệt với 'a possible solution' — 'viable' nhấn mạnh tính khả thi, thuyết phục hơn trong Writing."
+  },
+  {
+    "id": 2643,
+    "word": "in order to address this problem",
+    "pos": "phr.",
+    "vietnamese": "để giải quyết vấn đề này",
+    "example": "In order to address this problem, many countries have introduced stricter regulations on industrial emissions over the past decade.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ɪn ˈɔrdər tɪ ˈæˌdrɛs ðɪs ˈprɑbləm",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "to tackle this issue",
+      "with the aim of resolving this problem",
+      "in an effort to combat this concern"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cụm nối dùng để chuyển từ nêu vấn đề sang đề xuất giải pháp. Register trang trọng. Lưu ý: 'in order to' trang trọng hơn 'to' — phù hợp Writing, nhưng không nên lặp lại quá một lần trong bài."
+  },
+  {
+    "id": 2644,
+    "word": "steps should be taken to",
+    "pos": "phr.",
+    "vietnamese": "cần có các biện pháp để",
+    "example": "Steps should be taken to raise public awareness about the dangers of excessive sugar consumption from an early age.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "stɛps ʃʊd bi ˈteɪkən tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "measures need to be implemented to",
+      "action should be undertaken to",
+      "it is essential to take steps towards"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cấu trúc bị động trang trọng, thường dùng trong phần đề xuất giải pháp. Register trang trọng. Tránh nhầm với 'steps must be taken' — 'should' nhẹ nhàng, phù hợp hơn trong IELTS Writing vì thể hiện sự khách quan."
+  },
+  {
+    "id": 2645,
+    "word": "the government should allocate resources to",
+    "pos": "phr.",
+    "vietnamese": "chính phủ nên phân bổ nguồn lực cho",
+    "example": "The government should allocate resources to renewable energy research in order to reduce long-term dependence on fossil fuels.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ðə ˈgəvərnmənt ʃʊd ˈæləˌkeɪt ˈrisɔrsɪz tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "resources ought to be channelled towards",
+      "public funding should be directed at",
+      "investment should be prioritised in"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi đề xuất giải pháp ở cấp độ chính sách. Register trang trọng, học thuật. Lưu ý: không dùng cho các giải pháp phi chính phủ (tổ chức phi chính phủ, cá nhân) — khi đó thay bằng 'funds should be directed to'."
+  },
+  {
+    "id": 2646,
+    "word": "this trend is likely to continue",
+    "pos": "phr.",
+    "vietnamese": "xu hướng này có khả năng tiếp diễn",
+    "example": "Given the increasing demand for digital communication, this trend is likely to continue well beyond the next decade.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ðɪs trɛnd ɪz ˈlaɪkli tɪ kənˈtɪnju",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "this pattern is expected to persist",
+      "this development is set to continue",
+      "the trend shows no signs of abating"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để dự đoán/kết luận trong Body hoặc Conclusion. Register trang trọng. Lưu ý: 'likely to' thể hiện sự thận trọng — tránh dùng 'will definitely continue' vì thiếu tính học thuật."
+  },
+  {
+    "id": 2647,
+    "word": "raises serious ethical questions",
+    "pos": "phr.",
+    "vietnamese": "đặt ra những câu hỏi đạo đức nghiêm túc",
+    "example": "The use of artificial intelligence in criminal sentencing raises serious ethical questions about fairness and accountability.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ˈreɪzɪz ˈsɪriəs ˈɛθɪkəl kˈwɛsʧənz",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "gives rise to ethical concerns",
+      "poses significant moral dilemmas",
+      "calls into question the ethics of"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi bàn về các vấn đề liên quan đến đạo đức, công nghệ, y sinh. Register trang trọng. Lưu ý: chỉ dùng khi vấn đề thực sự liên quan đến đạo đức — không dùng cho các vấn đề đơn thuần kinh tế hay môi trường."
+  },
+  {
+    "id": 2648,
+    "word": "has a detrimental effect on",
+    "pos": "phr.",
+    "vietnamese": "có ảnh hưởng xấu đến, gây hại cho",
+    "example": "Air pollution has a detrimental effect on respiratory health, particularly among children living in densely populated urban areas.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "həz ə ˌdɛtrəˈmɛnəl ˈifɛkt ɔn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "exerts a harmful influence on",
+      "has an adverse impact on",
+      "is damaging to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Thay thế trang trọng cho 'badly affects' hoặc 'harms'. Register trang trọng, phù hợp Writing Task 2. Lưu ý: 'detrimental' đã mang nghĩa tiêu cực mạnh — không cần thêm 'very' phía trước."
+  },
+  {
+    "id": 2649,
+    "word": "one possible explanation is",
+    "pos": "phr.",
+    "vietnamese": "một cách giải thích hợp lý là",
+    "example": "One possible explanation is that urbanisation has led to increased stress levels and changing dietary habits among younger generations.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "wən ˈpɑsəbəl ˌɛkspləˈneɪʃən ɪz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "a plausible reason for this is",
+      "one contributing factor may be",
+      "this phenomenon can perhaps be explained by"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mở đầu phần phân tích nguyên nhân một cách thận trọng. Register trang trọng. Lưu ý: cụm này thể hiện sự khách quan — tránh dùng khi muốn khẳng định chắc chắn; khi đó dùng 'the primary cause is'."
+  },
+  {
+    "id": 2650,
+    "word": "it is essential that",
+    "pos": "phr.",
+    "vietnamese": "điều thiết yếu là (cần phải)",
+    "example": "It is essential that governments invest in renewable energy to mitigate the effects of climate change.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ɪt ɪz ɛˈsɛnʃəl ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it is imperative that",
+      "it is crucial that",
+      "it is vital that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh sự cần thiết của một hành động, thường đi với mệnh đề giả định (should + V nguyên mẫu hoặc V nguyên mẫu). Register trang trọng, phù hợp Writing Task 2. Lưu ý: sau 'it is essential that' không dùng 'should' trong văn phong học thuật Mỹ mà dùng V nguyên mẫu (subjunctive)."
+  },
+  {
+    "id": 2651,
+    "word": "from a broader perspective",
+    "pos": "phr.",
+    "vietnamese": "từ góc nhìn rộng hơn",
+    "example": "From a broader perspective, the decline in birth rates poses serious threats to economic stability in developed nations.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "frəm ə ˈbrɔdər pərˈspɛktɪv",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "from a wider standpoint",
+      "in a broader context",
+      "viewed more broadly"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi mở rộng cái nhìn từ chi tiết sang tổng thể, thường đặt đầu câu. Register trang trọng, phù hợp Writing Task 2. Tránh dùng lặp lại quá nhiều trong bài; có thể thay đổi linh hoạt."
+  },
+  {
+    "id": 2652,
+    "word": "the root cause of the problem",
+    "pos": "phr.",
+    "vietnamese": "nguyên nhân gốc rễ của vấn đề",
+    "example": "Addressing the root cause of the problem rather than its symptoms is key to achieving lasting change.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ðə rut kɔz əv ðə ˈprɑbləm",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the underlying cause of the issue",
+      "the fundamental source of the problem",
+      "the core reason behind the issue"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi phân tích nguyên nhân sâu xa, đặc biệt trong phần Cause/Problem. Register trang trọng. Lưu ý: 'root cause' đã mang nghĩa sâu xa, không cần thêm 'deep' hay 'fundamental' phía trước."
+  },
+  {
+    "id": 2653,
+    "word": "would lead to an increase in",
+    "pos": "phr.",
+    "vietnamese": "sẽ dẫn đến sự gia tăng về",
+    "example": "If governments fail to regulate social media usage, it would lead to an increase in mental health disorders among teenagers.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "wʊd lɛd tɪ ən ˌɪnˈkris ɪn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "would result in a rise in",
+      "would give rise to an increase in",
+      "would contribute to a growth in"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để chỉ hệ quả/kết quả, thường trong câu điều kiện. Register trang trọng. Lưu ý: 'increase' là danh từ, theo sau phải là 'in' + danh từ, không dùng V-ing."
+  },
+  {
+    "id": 2654,
+    "word": "has become increasingly prevalent",
+    "pos": "phr.",
+    "vietnamese": "đã trở nên ngày càng phổ biến",
+    "example": "Remote working has become increasingly prevalent since the pandemic, fundamentally altering traditional office dynamics.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "həz bɪˈkəm ˌɪnˈkrisɪŋgli ˈprɛvələnt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "has grown increasingly common",
+      "has become more and more widespread",
+      "has emerged as a growing phenomenon"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để mô tả xu hướng đang gia tăng, phù hợp mở đoạn Problem. Register trang trọng. Lưu ý: 'prevalent' thường dùng với hiện tượng xã hội/tiêu cực, không dùng cho sự vật trung tính."
+  },
+  {
+    "id": 2655,
+    "word": "measures could be implemented to",
+    "pos": "phr.",
+    "vietnamese": "các biện pháp có thể được thực hiện để",
+    "example": "Stringent measures could be implemented to reduce carbon emissions, such as taxing high-pollution industries.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ˈmɛʒərz kʊd bi ˈɪmpləˌmɛnəd tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "steps could be taken to",
+      "policies could be adopted to",
+      "interventions could be introduced to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong phần Solution, thường ở thể bị động để nhấn mạnh hành động hơn là người thực hiện. Register trang trọng. Lưu ý: sau 'to' phải là V nguyên mẫu, không dùng V-ing."
+  },
+  {
+    "id": 2656,
+    "word": "this problem warrants urgent attention",
+    "pos": "phr.",
+    "vietnamese": "vấn đề này cần được quan tâm khẩn cấp",
+    "example": "Given the accelerating rate of deforestation, this problem warrants urgent attention from both governments and international organisations.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ðɪs ˈprɑbləm ˈwɔrənts ˈərʤənt əˈtɛnʃən",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this issue demands immediate action",
+      "this matter calls for prompt intervention",
+      "this challenge requires pressing consideration"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Cụm từ mang học thuật, trang trọng, thường dùng ở phần thân bài hoặc kết bài để nhấn mạnh tính cấp thiết của vấn đề. 'Warrants' trang trọng hơn 'needs' hoặc 'requires'. Tránh dùng trong văn nói thân mật vì nghe quá cứng nhắc."
+  },
+  {
+    "id": 2657,
+    "word": "a number of solutions have been proposed",
+    "pos": "phr.",
+    "vietnamese": "một số giải pháp đã được đề xuất",
+    "example": "A number of solutions have been proposed by experts, though the most effective remains controversial.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ə ˈnəmbər əv səˈluʃənz hæv bɪn prəˈpoʊzd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "several approaches have been suggested",
+      "various remedies have been put forward",
+      "multiple strategies have been advocated"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu giải pháp, thường ở đầu đoạn Solution. Register trang trọng. Lưu ý: 'a number of' = một số (nhiều), khác 'the number of' = số lượng. Dùng bị động để giữ giọng khách quan."
+  },
+  {
+    "id": 2658,
+    "word": "the consequences of which are",
+    "pos": "phr.",
+    "vietnamese": "hệ quả của chúng là",
+    "example": "Many developing nations face rapid urbanisation and pollution, the consequences of which are devastating for public health.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "ðə ˈkɑnsəkˌwɛnsəz əv wɪʧ ər",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "the effects of which are",
+      "the implications of which are",
+      "the ramifications of which include"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng với mệnh đề quan hệ để liên kết nguyên nhân và hệ quả trong cùng một câu, tăng độ phức tạp ngữ pháp. Register trang trọng. Lưu ý: 'the consequences of which' thay cho 'whose consequences' trong văn phong học thuật."
+  },
+  {
+    "id": 2659,
+    "word": "could prove to be beneficial",
+    "pos": "phr.",
+    "vietnamese": "có thể chứng tỏ là có lợi",
+    "example": "Investing in early childhood education could prove to be beneficial for both individuals and society at large.",
+    "topic": "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions",
+    "category": "ph-t2-cause",
+    "ipa": "kʊd pruv tɪ bi ˌbɛnəˈfɪʃəl",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "could turn out to be advantageous",
+      "may prove to be effective",
+      "could yield significant benefits"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đánh giá tích cực của giải pháp, thường ở cuối đoạn Solution. Register trang trọng. Lưu ý: 'prove to be' mang sắc thái bằng chứng/có cơ sở, mạnh hơn 'be helpful'."
+  },
+  {
+    "id": 2660,
+    "word": "from this perspective",
+    "pos": "phr.",
+    "vietnamese": "từ góc nhìn/từ quan điểm này",
+    "example": "From this perspective, investing in renewable energy is not merely an environmental choice but an economic necessity.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "frəm ðɪs pərˈspɛktɪv",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "from this point of view",
+      "viewed in this light"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để đưa ra một góc nhìn mới về vấn đề đã bàn. Trang trọng, phù hợp với Writing Task 2. Tránh dùng lặp lại quá nhiều trong cùng một bài."
+  },
+  {
+    "id": 2661,
+    "word": "this is particularly evident in",
+    "pos": "phr.",
+    "vietnamese": "điều này thể hiện rõ ràng nhất ở / trong",
+    "example": "The negative effects of urbanisation are widespread, and this is particularly evident in rapidly developing cities across Southeast Asia.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ðɪs ɪz ˌpɑrˈtɪkjələrli ˈɛvədənt ɪn",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this is especially apparent in",
+      "this is most clearly seen in",
+      "this is notably reflected in"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh một ví dụ hoặc lĩnh vực cụ thể minh chứng cho luận điểm vừa nêu. Register trang trọng, phù hợp với Writing Task 2. Tránh dùng khi chưa nêu luận điểm chung trước đó — cụm này yêu cầu ngữ cảnh tổng quát phía trước."
+  },
+  {
+    "id": 2662,
+    "word": "a case in point is",
+    "pos": "phr.",
+    "vietnamese": "một ví dụ điển hình là",
+    "example": "Governments often fail to address inequality effectively; a case in point is the housing crisis in many major cities.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ə keɪs ɪn pɔɪnt ɪz",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "a pertinent example is",
+      "an apt illustration of this is"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để giới thiệu ví dụ minh họa cụ thể cho luận điểm. Trang trọng, phù hợp với Academic Writing. Không dùng liên tiếp nhiều lần trong cùng đoạn."
+  },
+  {
+    "id": 2663,
+    "word": "to illustrate this point",
+    "pos": "phr.",
+    "vietnamese": "để minh họa luận điểm này",
+    "example": "To illustrate this point, countries that have implemented universal basic income have shown reduced poverty rates.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "tɪ ˈɪləˌstreɪt ðɪs pɔɪnt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "to exemplify this",
+      "as an illustration"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để chuyển sang ví dụ minh họa cho ý vừa nêu. Trang trọng, thích hợp cho Writing Task 2. Lưu ý không nhầm với 'to illustrate' đơn giản — thêm 'this point' giúp liên kết chặt hơn."
+  },
+  {
+    "id": 2664,
+    "word": "as an illustration of this",
+    "pos": "phr.",
+    "vietnamese": "như một minh họa cho điều này",
+    "example": "As an illustration of this, several Scandinavian countries have achieved high levels of citizen satisfaction through transparent governance.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ɛz ən ˌɪləˈstreɪʃən əv ðɪs",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "by way of illustration",
+      "as a case study"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Tương tự 'to illustrate this point' nhưng mang sắc thái nhẹ nhàng hơn. Trang trọng, phù hợp với Writing. Tránh dùng quá gần nhau với các cụm minh họa khác trong cùng bài."
+  },
+  {
+    "id": 2665,
+    "word": "notwithstanding these advantages",
+    "pos": "phr.",
+    "vietnamese": "mặc dù có những lợi thế này",
+    "example": "Notwithstanding these advantages, remote working can lead to decreased collaboration and weakened team cohesion.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ˌnɑtwɪθˈstændɪŋ ðiz ædˈvæntɪʤɪz",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "despite these benefits",
+      "in spite of these merits"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để thừa nhận lợi thế rồi chuyển sang mặt trái. Rất trang trọng (formal), phù hợp với Academic Writing. 'Notwithstanding' trang trọng hơn 'despite' — tránh dùng trong văn nói thân mật."
+  },
+  {
+    "id": 2666,
+    "word": "despite the fact that",
+    "pos": "phr.",
+    "vietnamese": "mặc dù thực tế là",
+    "example": "Despite the fact that technology has improved education access, many rural communities still lack adequate digital infrastructure.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "dɪˈspaɪt ðə fækt ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "although it is true that",
+      "even though"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nêu sự tương phản, theo sau là một mệnh đề (S + V). Trang trọng, phù hợp với Writing Task 2. Lưu ý: 'despite' + danh từ/V-ing, còn 'despite the fact that' + mệnh đề."
+  },
+  {
+    "id": 2667,
+    "word": "while this may be true",
+    "pos": "phr.",
+    "vietnamese": "dù điều này có thể đúng",
+    "example": "While this may be true, it overlooks the long-term environmental consequences of unchecked industrial expansion.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "waɪl ðɪs meɪ bi tru",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "admittedly, this is the case",
+      "granted, this argument holds some weight"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhượng bộ quan điểm đối phương trước khi phản biện. Trang trọng, rất hữu ích trong essay type 'discuss both views'. Tránh dùng liên tiếp — chỉ nên dùng một lần mỗi bài."
+  },
+  {
+    "id": 2668,
+    "word": "on the contrary",
+    "pos": "phr.",
+    "vietnamese": "trái lại, hoàn toàn ngược lại",
+    "example": "Some argue that technology isolates people; on the contrary, it has enabled deeper connections across borders.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ɔn ðə ˈkɑntrɛri",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "quite the opposite",
+      "the reverse is true"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để bác bỏ hoàn toàn ý vừa nêu và đưa ra quan điểm đối lập. Trang trọng, phù hợp với Writing. Phân biệt với 'conversely' — 'on the contrary' mang sắc thái phủ định mạnh hơn."
+  },
+  {
+    "id": 2669,
+    "word": "conversely, it should be noted",
+    "pos": "phr.",
+    "vietnamese": "ngược lại, cần lưu ý rằng",
+    "example": "Conversely, it should be noted that excessive regulation may stifle innovation and hinder economic growth.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ˈkɑnvərsli, ɪt ʃʊd bi ˈnoʊtɪd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "on the other hand, it is worth noting",
+      "conversely, one must consider"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để trình bày quan điểm đối lập một cách khách quan, có học thuật. Rất trang trọng, phù hợp với Writing Task 2. Kết hợp 'conversely' + 'it should be noted' tạo giọng điệu vừa phản biện vừa cân bằng."
+  },
+  {
+    "id": 2670,
+    "word": "in addition to this",
+    "pos": "phr.",
+    "vietnamese": "Ngoài ra, thêm vào đó, bên cạnh điều này",
+    "example": "In addition to this, governments should invest in public transport to reduce congestion in major cities.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ɪn əˈdɪʃən tɪ ðɪs",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "furthermore",
+      "moreover",
+      "additionally"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để bổ sung ý tưởng mới trong bài Writing Task 2, thường đứng đầu câu. Trang trọng, phù hợp với academic writing. Tránh dùng quá liên tiếp trong cùng đoạn — hãy đa dạng với 'furthermore' hoặc 'moreover'."
+  },
+  {
+    "id": 2671,
+    "word": "furthermore, it is worth noting",
+    "pos": "phr.",
+    "vietnamese": "Hơn nữa, cần lưu ý rằng",
+    "example": "Furthermore, it is worth noting that renewable energy sources create significantly fewer jobs than fossil fuels.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ˈfərðərˌmɔr, ɪt ɪz wərθ ˈnoʊtɪŋ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it should be noted that",
+      "it is important to bear in mind that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Kết hợp linking word 'furthermore' với cấu trúc nhấn mạnh 'it is worth noting' để thêm lập luận quan trọng. Trang trọng cao, phù hợp Band 7+. Lưu ý: không dùng để bổ sung ý yếu hoặc phụ."
+  },
+  {
+    "id": 2672,
+    "word": "another notable factor is",
+    "pos": "phr.",
+    "vietnamese": "Một yếu tố đáng chú ý khác là",
+    "example": "Another notable factor is the rapid increase in life expectancy, which places additional strain on pension systems.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "əˈnəðər ˈnoʊtəbəl ˈfæktər ɪz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "a further consideration is",
+      "another significant aspect is"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn giới thiệu thêm một yếu tố/lý do quan trọng trong lập luận. Trang trọng, phù hợp với Body Paragraph trong Task 2. Không dùng cho ý nhỏ hoặc phụ — 'notable' hàm ý tầm quan trọng."
+  },
+  {
+    "id": 2673,
+    "word": "equally important is the fact",
+    "pos": "phr.",
+    "vietnamese": "Quan trọng không kém là thực tế rằng",
+    "example": "Equally important is the fact that many students from rural areas lack access to digital learning resources.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ˈikwəli ˌɪmˈpɔrtənt ɪz ðə fækt",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "equally significant is the fact that",
+      "no less important is the reality that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh một luận điểm ngang tầm với luận điểm trước đó. Cấu trúc đảo ngữ ('equally important is...') nâng cao band điểm. Trang trọng. Lưu ý: chỉ dùng khi luận điểm thực sự quan trọng ngang luận điểm trước."
+  },
+  {
+    "id": 2674,
+    "word": "taken together, these points",
+    "pos": "phr.",
+    "vietnamese": "Tất cả những điểm trên, xét tổng thể",
+    "example": "Taken together, these points suggest that individual behaviour alone cannot solve environmental degradation.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ˈteɪkən təˈgɛðər, ðiz pɔɪnts",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "taken as a whole",
+      "considering all of these factors"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để tổng hợp và rút gọn các lập luận đã trình bày, thường xuất hiện ở cuối Body hoặc đầu Conclusion. Trang trọng. Không dùng khi các luận điểm chưa được nêu rõ ràng trước đó."
+  },
+  {
+    "id": 2675,
+    "word": "this leads to the conclusion",
+    "pos": "phr.",
+    "vietnamese": "điều này dẫn đến kết luận rằng",
+    "example": "This leads to the conclusion that without immediate intervention, the gap between rich and poor will widen.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ðɪs lidz tɪ ðə kənˈkluʒən",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "this suggests that",
+      "it follows that",
+      "this inevitably leads to"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nối lập luận với kết quả/kết luận logic. Trang trọng, phù hợp trong Body Paragraph khi trình bày hệ quả. Tránh dùng quá nhiều lần — đa dạng với 'it follows that' hoặc 'this suggests that'."
+  },
+  {
+    "id": 2676,
+    "word": "having considered both sides",
+    "pos": "phr.",
+    "vietnamese": "Sau khi xem xét cả hai phía",
+    "example": "Having considered both sides of the argument, I believe the benefits of globalization outweigh its drawbacks.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ˈhævɪŋ kənˈsɪdərd boʊθ saɪdz",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "after weighing both perspectives",
+      "upon careful consideration of both arguments"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong Conclusion hoặc trước khi đưa ra quan điểm cá nhân sau khi đã bàn cả mặt thuận và ngược. Trang trọng. Lưu ý: chỉ dùng khi bài viết thực sự đã trình bày cả hai quan điểm."
+  },
+  {
+    "id": 2677,
+    "word": "on balance, the evidence",
+    "pos": "phr.",
+    "vietnamese": "Xét tổng thể, bằng chứng cho thấy",
+    "example": "On balance, the evidence strongly supports the view that early childhood education yields the greatest long-term benefits.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ɔn ˈbæləns, ðə ˈɛvədəns",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "overall, the evidence suggests",
+      "on the whole, the data indicates"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi đưa ra kết luận sau khi cân nhắc các bằng chứng trái chiều. Trang trọng, học thuật. Thường dùng trong Discussion essay hoặc khi phản biện quan điểm đối lập."
+  },
+  {
+    "id": 2678,
+    "word": "it is widely acknowledged that",
+    "pos": "phr.",
+    "vietnamese": "Người ta thừa nhận rộng rằng",
+    "example": "It is widely acknowledged that air pollution is a major contributor to respiratory diseases worldwide.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ɪt ɪz ˈwaɪdli ækˈnɑlɪʤd ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it is commonly accepted that",
+      "it is generally recognised that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nêu một sự thật/quan điểm được chấp nhận rộng rãi, thường ở mở đầu Body Paragraph. Trang trọng. Không dùng cho ý kiến còn gây tranh cãi — cụm này hàm ý đã có sự đồng thuận."
+  },
+  {
+    "id": 2679,
+    "word": "a growing body of evidence",
+    "pos": "phr.",
+    "vietnamese": "Ngày càng nhiều bằng chứng cho thấy",
+    "example": "A growing body of evidence indicates that remote working can improve employee productivity and well-being.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ə groʊɪŋ ˈbɑdi əv ˈɛvədəns",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "increasing research suggests",
+      "a wealth of evidence shows"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn nêu rằng ngày càng có nhiều nghiên cứu/dữ liệu ủng hộ một quan điểm. Trang trọng, học thuật, rất phù hợp cho Task 2. Lưu ý: 'body of evidence' là danh từ không đếm được trong ngữ cảnh này."
+  },
+  {
+    "id": 2680,
+    "word": "this notion is largely unfounded",
+    "pos": "phr.",
+    "vietnamese": "quan niệm này phần lớn là không có cơ sở",
+    "example": "This notion is largely unfounded, as recent studies consistently demonstrate that remote work enhances rather than diminishes productivity.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ðɪs ˈnoʊʃən ɪz ˈlɑrʤli ənˈfaʊndɪd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this claim lacks substantial evidence",
+      "this idea is baseless"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để phản biện một quan điểm đã nêu trước đó trong bài viết. Register trang trọng, phù hợp với IELTS Writing Task 2. Tránh dùng khi chưa dẫn ra bằng chứng cụ thể để bác bỏ."
+  },
+  {
+    "id": 2681,
+    "word": "to a considerable extent",
+    "pos": "phr.",
+    "vietnamese": "ở một mức độ đáng kể",
+    "example": "To a considerable extent, government investment in public transport can reduce traffic congestion in major cities.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "tɪ ə kənˈsɪdərəbəl ɪkˈstɛnt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "to a significant degree",
+      "substantially",
+      "largely"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nhấn mạnh mức độ của một nhận định, thường đứng đầu câu. Trang trọng hơn 'to a large extent'. Không nên dùng lặp lại quá một lần trong bài."
+  },
+  {
+    "id": 2682,
+    "word": "in light of the above",
+    "pos": "phr.",
+    "vietnamese": "xét những điều đã phân tích ở trên",
+    "example": "In light of the above, it is clear that comprehensive educational reform is essential for sustainable economic development.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ɪn laɪt əv ðə əˈbəv",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "given the foregoing",
+      "in view of the above",
+      "considering these points"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để tổng hợp và dẫn đến kết luận sau phần thân bài. Register trang trọng. Không dùng thay cho 'in conclusion' ở câu cuối cùng; nó phù hợp hơn khi tổng hợp giữa các đoạn."
+  },
+  {
+    "id": 2683,
+    "word": "the argument rests on",
+    "pos": "phr.",
+    "vietnamese": "lập luận dựa trên",
+    "example": "The argument rests on the assumption that economic growth automatically leads to improved living standards for all citizens.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ðə ˈɑrgjəmənt rɛsts ɔn",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "the argument is grounded in",
+      "the premise relies on"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn phân tích nền tảng của một lập luận, thường gặp trong Body Paragraph khi bàn về quan điểm đối lập. Trang trọng. Lưu ý 'rests on' không đồng nghĩa với 'is based on' ở mọi ngữ cảnh — 'rests on' hàm ý sự phụ thuộc then chốt."
+  },
+  {
+    "id": 2684,
+    "word": "this gives rise to",
+    "pos": "phr.",
+    "vietnamese": "điều này dẫn đến / làm phát sinh",
+    "example": "Governments often neglect rural infrastructure, and this gives rise to significant regional inequality over time.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ðɪs gɪvz raɪz tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "this leads to",
+      "this results in",
+      "this spawns"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nối nguyên nhân với kết quả, mang sắc thái trang trọng. Thường đi với danh từ chỉ vấn đề (e.g. problems, concerns, inequality). Lưu ý: 'give rise to' mang nghĩa tiêu cực hoặc trung tính — không dùng cho kết quả tích cực."
+  },
+  {
+    "id": 2685,
+    "word": "it is pertinent to mention",
+    "pos": "phr.",
+    "vietnamese": "cần đề cập rằng",
+    "example": "It is pertinent to mention that renewable energy sources alone cannot meet global demand without advances in storage technology.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ɪt ɪz ˈpərtɪnɪnt tɪ ˈmɛnʃən",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it is worth noting that",
+      "it should be noted that"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để bổ sung một ý quan trọng còn thiếu. Trang trọng. Tránh dùng quá một lần trong bài vì sẽ tạo cảm giác lặp cấu trúc. 'Pertinent' trang trọng hơn 'relevant'."
+  },
+  {
+    "id": 2686,
+    "word": "by the same token",
+    "pos": "phr.",
+    "vietnamese": "tương tự như vậy / cũng như thế",
+    "example": "Governments should invest in urban infrastructure; by the same token, they must ensure rural areas are not neglected.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "baɪ ðə seɪm ˈtoʊkən",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "similarly",
+      "in the same vein",
+      "likewise"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng để nối hai ý tương đồng hoặc bổ sung theo cùng hướng. Trang trọng. Khác với 'similarly' ở sắc thái học thuật hơn. Không dùng khi hai ý đối lập — khi đó cần 'conversely' hoặc 'on the other hand'."
+  },
+  {
+    "id": 2687,
+    "word": "not only does this",
+    "pos": "phr.",
+    "vietnamese": "không những điều này còn",
+    "example": "Not only does this policy reduce carbon emissions, but it also stimulates innovation in green technology sectors.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "nɑt ˈoʊnli dɪz ðɪs",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "not only... but also",
+      "this not only"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng cấu trúc đảo ngữ (inversion) sau 'not only' để tăng tính học thuật. Trang trọng, phù hợp Band 7+. Lưu ý: sau 'not only does this' phải là động từ nguyên mẫu, không chia thì."
+  },
+  {
+    "id": 2688,
+    "word": "the benefits far outweigh",
+    "pos": "phr.",
+    "vietnamese": "lợi ích vượt xa (nhược điểm)",
+    "example": "The benefits far outweigh the drawbacks, as improved public health reduces long-term healthcare expenditure significantly.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ðə ˈbɛnəfɪts fɑr ˈaʊtˌweɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the advantages significantly exceed",
+      "the merits surpass"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng trong câu kết luận hoặc thân bài khi đánh giá cán cân lợi-hại. Trang trọng. 'Far outweigh' mạnh hơn 'outweigh' — tránh dùng khi sự chênh lệch không lớn."
+  },
+  {
+    "id": 2689,
+    "word": "this is subject to debate",
+    "pos": "phr.",
+    "vietnamese": "điều này còn gây tranh cãi",
+    "example": "Whether technology improves or harms education is not universally accepted; this is subject to debate among scholars.",
+    "topic": "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding",
+    "category": "ph-t2-link",
+    "ipa": "ðɪs ɪz ˈsəbʤɪkt tɪ dəˈbeɪt",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "this remains a matter of debate",
+      "this is open to interpretation",
+      "this is widely disputed"
+    ],
+    "family": [],
+    "skill": "writing",
+    "note": "Dùng khi muốn thừa nhận một quan điểm chưa có sự đồng thuận, tăng tính khách quan cho bài viết. Register học thuật, trang trọng. Không dùng liên tiếp quá một lần trong bài vì sẽ làm giảm sức thuyết phục."
+  },
+  {
+    "id": 2690,
+    "word": "that's an interesting question",
+    "pos": "phr.",
+    "vietnamese": "Đó là một câu hỏi thú vị",
+    "example": "That's an interesting question — I've never really thought about it before, but I'd say education plays a huge role.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ðæts ən ˈɪntəˌrɛstɪŋ kˈwɛʃən",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "That's a good question",
+      "Hmm, that's a tough one",
+      "I've never been asked that before"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để kéo dài thời gian suy nghĩ khi gặp câu hỏi khó trong IELTS Speaking. Register trung tính, phù hợp cả thi nói. Không nên dùng quá nhiều lần trong bài vì giám khảo sẽ thấy công thức hóa."
+  },
+  {
+    "id": 2691,
+    "word": "well, let me think",
+    "pos": "phr.",
+    "vietnamese": "Chà, để tôi suy nghĩ đã",
+    "example": "Well, let me think — I guess the biggest challenge for students today would be managing their time effectively.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "wɛl, lɛt mi θɪŋk",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "Let me see",
+      "Hmm, that's a good point",
+      "Give me a second to think"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cụm từ thân mật, dùng để xin thêm thời gian suy nghĩ. Rất tự nhiên trong Speaking Part 1–3. Tránh dùng trong Writing vì quá nói chuyện."
+  },
+  {
+    "id": 2692,
+    "word": "off the top of my head",
+    "pos": "phr.",
+    "vietnamese": "Theo ý kiến nhanh, không cần suy nghĩ kỹ",
+    "example": "Off the top of my head, I'd say about 70 percent of my classmates prefer online learning to traditional classrooms.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ɔf ðə tɔp əv maɪ hɛd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Right off the bat",
+      "I'd guess",
+      "Without thinking too much about it"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi trả lời ngay lập tức mà không cần chuẩn bị trước, hàm ý câu trả lời có thể chưa chính xác hoàn toàn. Register thân mật đến trung tính. Thường đứng ở đầu câu."
+  },
+  {
+    "id": 2693,
+    "word": "I'd say it depends",
+    "pos": "phr.",
+    "vietnamese": "Tôi nghĩ nó tùy thuộc",
+    "example": "I'd say it depends on the person — some students thrive in large classes, while others need more individual attention.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "aɪd seɪ ɪt dɪˈpɛndz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "It really depends",
+      "That varies from case to case",
+      "It depends on the situation"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Rất hữu ích trong IELTS Speaking Part 3 khi câu hỏi mang tính tổng quát. Giúp tránh trả lời phiến diện. Register trung tính. Nên kèm theo giải thích cụ thể ngay sau đó."
+  },
+  {
+    "id": 2694,
+    "word": "to be perfectly honest",
+    "pos": "phr.",
+    "vietnamese": "Nói thật lòng thì",
+    "example": "To be perfectly honest, I don't think social media has done much good for our generation's attention span.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "tɪ bi ˈpərfəktli ˈɑnəst",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Honestly speaking",
+      "To be frank",
+      "If I'm being honest"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nhấn mạnh rằng bạn sắp nói ra ý kiến thật, đôi khi trái ngược với quan điểm chung. Register thân mật đến trung tính. Phù hợp cho Speaking, không nên dùng trong Academic Writing."
+  },
+  {
+    "id": 2695,
+    "word": "I suppose so",
+    "pos": "phr.",
+    "vietnamese": "Tôi cho là vậy",
+    "example": "I suppose so, but I think there are more important factors we should consider when choosing a career.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "aɪ səˈpoʊz soʊ",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I guess so",
+      "Probably",
+      "I tend to agree"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để đồng ý một cách miễn cưỡng hoặc không hoàn toàn chắc chắn. Register thân mật. Trong IELTS Speaking, tránh dùng quá nhiều vì có thể gây ấn tượng vốn từ hạn chế."
+  },
+  {
+    "id": 2696,
+    "word": "actually, now that I think about it",
+    "pos": "phr.",
+    "vietnamese": "Thực ra, giờ nghĩ lại thì",
+    "example": "Actually, now that I think about it, I probably spend more time on my phone than I'd like to admit.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ˈæˌkʧuəli, naʊ ðət aɪ θɪŋk əˈbaʊt ɪt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Now that you mention it",
+      "Come to think of it",
+      "Actually, on second thought"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi bạn bất ngờ nhớ ra hoặc suy nghĩ lại một điều gì đó. Tạo cảm giác tự nhiên, phản xạ tốt trong Speaking. Register thân mật. Rất hữu ích khi bị hỏi bất ngờ."
+  },
+  {
+    "id": 2697,
+    "word": "what I'm trying to say is",
+    "pos": "phr.",
+    "vietnamese": "Điều tôi muốn nói là",
+    "example": "What I'm trying to say is that technology should complement, not replace, traditional teaching methods in the classroom.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "wət əm traɪɪŋ tɪ seɪ ɪz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "What I mean is",
+      "In other words",
+      "Let me rephrase that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi bạn cảm thấy mình chưa diễn đạt rõ ý và muốn giải thích lại. Rất hữu ích khi bị gián đoạn giữa chừng. Register trung tính. Không nên lạm dụng vì có thể khiến giám khảo thấy bạn thiếu trôi chảy."
+  },
+  {
+    "id": 2698,
+    "word": "let me put it this way",
+    "pos": "phr.",
+    "vietnamese": "Để tôi diễn đạt theo cách này",
+    "example": "Let me put it this way — if you were to visit Vietnam without trying street food, you'd completely miss the culture.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "lɛt mi pʊt ɪt ðɪs weɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Let me explain",
+      "To put it simply",
+      "In other words"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi muốn trình bày lại ý tưởng theo cách dễ hiểu hơn hoặc sinh động hơn. Register trung tính, hơi trang trọng. Phù hợp cho cả Speaking Part 1–3."
+  },
+  {
+    "id": 2699,
+    "word": "it's hard to say exactly",
+    "pos": "phr.",
+    "vietnamese": "Khó có thể nói chính xác",
+    "example": "It's hard to say exactly how AI will change the job market, but I expect many routine jobs will disappear.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ɪts hɑrd tɪ seɪ ɪgˈzæktli",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "It's difficult to pinpoint",
+      "I'm not entirely sure",
+      "It's tough to give an exact answer"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi câu hỏi quá phức tạp hoặc bạn không có số liệu chính xác. Giúp tránh trả lời cẩu thả. Register trung tính. Nên đưa ra dự đoán hoặc quan điểm chung sau đó để câu trả lời đầy đủ hơn."
+  },
+  {
+    "id": 2700,
+    "word": "I guess you could say",
+    "pos": "phr.",
+    "vietnamese": "Có thể nói là vậy (dùng để đồng ý dè dặt)",
+    "example": "I guess you could say that my hometown has changed a lot over the past few years.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "aɪ gɛs ju kʊd seɪ",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I'd say (that)",
+      "You might say",
+      "In a way, yes"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng trong Speaking thân mật để đưa ra ý kiến một cách dè dặt, không quá chắc chắn. Tránh dùng trong Writing vì mang tính nói miệng."
+  },
+  {
+    "id": 2701,
+    "word": "that's a good point",
+    "pos": "phr.",
+    "vietnamese": "Đó là một điểm hợp lý / Ý hay đấy",
+    "example": "That's a good point — I hadn't really thought about it that way before.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ðæts ə gʊd pɔɪnt",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "That's true",
+      "You've got a point there",
+      "Fair point"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để công nhận ý kiến của người hỏi hoặc đối thoại, tạo phản hồi tự nhiên trong Speaking. Suitable for both Part 1 and Part 3."
+  },
+  {
+    "id": 2702,
+    "word": "come to think of it",
+    "pos": "phr.",
+    "vietnamese": "Ngẫm lại thì / Nhớ ra rồi",
+    "example": "Come to think of it, I probably inherited my love of music from my mother.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "kəm tɪ θɪŋk əv ɪt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Now that you mention it",
+      "Actually, thinking about it"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi bạn bất chợt nhớ ra hoặc suy nghĩ lại điều gì đó. Rất tự nhiên trong Speaking Part 1 và 3, giúp mua thêm thời gian suy nghĩ."
+  },
+  {
+    "id": 2703,
+    "word": "I wouldn't go so far as to say",
+    "pos": "phr.",
+    "vietnamese": "Tôi không thể nói mạnh đến vậy đâu",
+    "example": "I wouldn't go so far as to say technology has made us lazier, but it has changed our habits.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "aɪ ˈwʊdənt goʊ soʊ fɑr ɛz tɪ seɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I wouldn't say exactly that",
+      "I wouldn't go that far"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để phản bác nhẹ nhàng hoặc giới hạn mức độ đồng ý. Hữu ích trong Part 3 khi bạn muốn thể hiện sự phức tạp trong lập luận."
+  },
+  {
+    "id": 2704,
+    "word": "the way I see it",
+    "pos": "phr.",
+    "vietnamese": "Theo cách tôi nhìn nhận",
+    "example": "The way I see it, learning a language opens doors to different cultures and perspectives.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ðə weɪ aɪ si ɪt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "From my perspective",
+      "The way I look at it",
+      "As I see it"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để mở đầu ý kiến cá nhân một cách tự nhiên. Thân mật nhưng vẫn phù hợp trong Part 3. Không nên dùng quá nhiều trong cùng bài nói."
+  },
+  {
+    "id": 2705,
+    "word": "to be fair",
+    "pos": "phr.",
+    "vietnamese": "Công bằng mà nói / Nói cho công bằng",
+    "example": "To be fair, social media has also helped people stay connected during the pandemic.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "tɪ bi fɛr",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "In fairness",
+      "I suppose",
+      "That said"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để đưa ra góc nhìn cân bằng hoặc bênh vực ai đó. Rất hữu ích trong Part 3 khi cần phản biện hoặc mở rộng lập luận."
+  },
+  {
+    "id": 2706,
+    "word": "as far as I'm concerned",
+    "pos": "phr.",
+    "vietnamese": "Theo tôi thì / Đối với riêng tôi",
+    "example": "As far as I'm concerned, public transport should be free for everyone.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ɛz fɑr ɛz əm kənˈsərnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "In my opinion",
+      "Personally, I believe",
+      "From where I stand"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nêu quan điểm cá nhân một cách mạnh mẽ hơn so với 'I think'. Phù hợp cả Speaking và Writing, nhưng hơi trang trọng hơn trong giao tiếp hàng ngày."
+  },
+  {
+    "id": 2707,
+    "word": "I mean",
+    "pos": "phr.",
+    "vietnamese": "Ý tôi là / Tôi muốn nói là",
+    "example": "It was quite challenging, I mean, I had never done anything like that before.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "aɪ min",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "What I mean is",
+      "That is to say",
+      "In other words"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để giải thích rõ hơn ý mình vừa nói hoặc để lấp khoảng lặng. Rất tự nhiên trong Speaking nhưng tránh dùng trong Writing vì mang tính nói miệng."
+  },
+  {
+    "id": 2708,
+    "word": "you know what I mean",
+    "pos": "phr.",
+    "vietnamese": "Bạn hiểu ý tôi không",
+    "example": "It's just so fast-paced here, you know what I mean? Everything happens all at once.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ju noʊ wət aɪ min",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "If you know what I mean",
+      "You know?",
+      "Do you follow me?"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để tìm sự đồng cảm hoặc xác nhận từ người nghe. Chỉ nên dùng trong Speaking thân mật, tránh dùng trong Writing hoặc tình huống trang trọng."
+  },
+  {
+    "id": 2709,
+    "word": "more or less",
+    "pos": "phr.",
+    "vietnamese": "Gần như là / Khoảng đúng vậy",
+    "example": "More or less, yes — I've lived in this city since I was a child.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "mɔr ər lɛs",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "Pretty much",
+      "Sort of",
+      "More or so"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để đồng ý một cách không hoàn toàn hoặc xác nhận gần đúng. Tự nhiên trong Speaking khi bạn không muốn khẳng định chắc chắn 100%."
+  },
+  {
+    "id": 2710,
+    "word": "it really boils down to",
+    "pos": "phr.",
+    "vietnamese": "Điều cốt lõi là / rút gọn lại thì là",
+    "example": "It really boils down to whether you have enough time to prepare properly for the exam.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ɪt ˈrɪli bɔɪlz daʊn tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "The key factor is",
+      "At its core, it comes down to",
+      "Essentially, it depends on"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để tóm tắt ý chính, phù hợp cả Speaking lẫn Writing ở mức trang trọng vừa phải. Tránh dùng khi bạn chưa thực sự xác định được nguyên nhân cốt lõi."
+  },
+  {
+    "id": 2711,
+    "word": "I'd have to say",
+    "pos": "phr.",
+    "vietnamese": "Tôi phải nói rằng (dè dặt khi nêu ý kiến)",
+    "example": "I'd have to say that public transport in my city has improved significantly over the past few years.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "aɪd hæv tɪ seɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I would say that",
+      "I suppose",
+      "I'd argue that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng trong IELTS Speaking để nghe tự nhiên, lịch sự khi đưa ra quan điểm. Không nên dùng quá nhiều liên tục vì nghe như đọc công thức."
+  },
+  {
+    "id": 2712,
+    "word": "speaking of which",
+    "pos": "phr.",
+    "vietnamese": "Nói mới nhớ / Nhân tiện nói về",
+    "example": "Speaking of which, have you ever tried street food in Vietnam? It's absolutely delicious.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ˈspikɪŋ əv wɪʧ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "That reminds me",
+      "On that note",
+      "While we're on the topic"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để chuyển chủ đề một cách tự nhiên trong hội thoại, thân mật. Chỉ phù hợp trong Speaking, không dùng trong Writing."
+  },
+  {
+    "id": 2713,
+    "word": "that reminds me of",
+    "pos": "phr.",
+    "vietnamese": "Điều đó khiến tôi nhớ đến",
+    "example": "That reminds me of a trip I took to Da Nang last summer — it was unforgettable.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ðət riˈmaɪndz mi əv",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "It makes me think of",
+      "That brings to mind",
+      "It reminds me of a time when"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để kể chuyện hoặc liên tưởng trong Speaking, tạo cảm giác tự nhiên. Lưu ý: 'remind someone of something' là cấu trúc đúng, không dùng 'remind someone to something'."
+  },
+  {
+    "id": 2714,
+    "word": "on second thought",
+    "pos": "phr.",
+    "vietnamese": "Suy nghĩ lại thì / Nhìn lại thì",
+    "example": "On second thought, I think working from home might actually be more productive for me.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ɔn ˈsɛkənd θɔt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Actually, on reflection",
+      "Then again",
+      "Having thought about it more"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi bạn muốn sửa lại ý đã nói, rất hữu ích trong IELTS Speaking Part 3. Register trung tính, phù hợp cả nói và viết."
+  },
+  {
+    "id": 2715,
+    "word": "I take your point, but",
+    "pos": "phr.",
+    "vietnamese": "Tôi hiểu ý bạn, nhưng (phản hồi lịch sự)",
+    "example": "I take your point, but I believe technology has also made students lazier than before.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "aɪ teɪk jʊr pɔɪnt, bət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I see what you mean, however",
+      "That's true, but",
+      "I agree to some extent, yet"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để bất đồng ý kiến một cách lịch sự, rất hữu ích trong Speaking Part 3. Tránh dùng 'but' quá trực tiếp mà không có câu dẫn như thế này."
+  },
+  {
+    "id": 2716,
+    "word": "if I'm not mistaken",
+    "pos": "phr.",
+    "vietnamese": "Nếu tôi không nhầm thì",
+    "example": "If I'm not mistaken, the population of Ho Chi Minh City is over nine million.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ɪf əm nɑt mɪˈsteɪkən",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "If my memory serves me right",
+      "Correct me if I'm wrong",
+      "As far as I recall"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi bạn không hoàn toàn chắc chắn về thông tin, giúp tránh sai sót. Register trung tính, phù hợp cả Speaking lẫn Writing học thuật."
+  },
+  {
+    "id": 2717,
+    "word": "broadly speaking",
+    "pos": "phr.",
+    "vietnamese": "Nói một cách tổng thể / Nhìn chung",
+    "example": "Broadly speaking, young people in Vietnam are more tech-savvy than previous generations.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ˈbrɔdli ˈspikɪŋ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Generally speaking",
+      "In general",
+      "By and large"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để khái quát hóa trước khi đưa ra chi tiết, hữu ích trong cả Speaking và Writing. Không nên dùng khi bạn đang nói về chi tiết cụ thể."
+  },
+  {
+    "id": 2718,
+    "word": "by and large",
+    "pos": "phr.",
+    "vietnamese": "Nhìn chung / Phần lớn là",
+    "example": "By and large, I think social media has a positive effect on keeping people connected.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "baɪ ənd lɑrʤ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "On the whole",
+      "For the most part",
+      "By in large"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Tương tự 'broadly speaking' nhưng hơi trang trọng hơn, phù hợp Writing Academic lẫn Speaking. Tránh dùng lặp lại khi đã dùng 'generally speaking' trong cùng bài."
+  },
+  {
+    "id": 2719,
+    "word": "it's worth mentioning that",
+    "pos": "phr.",
+    "vietnamese": "Cần đề cập rằng / Đáng lưu ý là",
+    "example": "It's worth mentioning that many students now prefer online learning to traditional classrooms.",
+    "topic": "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses",
+    "category": "ph-sp-time",
+    "ipa": "ɪts wərθ ˈmɛnʃənɪŋ ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "It should be noted that",
+      "Importantly,",
+      "Notably,"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để thêm thông tin quan trọng, rất phù hợp trong Writing Academic (Task 2) và Speaking Part 3. Register trang trọng, không nên dùng trong giao tiếp hàng ngày."
+  },
+  {
+    "id": 2720,
+    "word": "if you ask me",
+    "pos": "phr.",
+    "vietnamese": "theo ý kiến tôi thì",
+    "example": "If you ask me, the government should invest more money in public transport rather than building new roads.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪf ju æsk mi",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "in my opinion",
+      "personally speaking",
+      "the way I see it"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để mở đầu ý kiến cá nhân một cách tự nhiên trong Speaking. Express này thân mật, phù hợp với Part 1 và Part 3. Không nên dùng trong Writing vì mang tính nói chuyện quá nhiều."
+  },
+  {
+    "id": 2721,
+    "word": "I'm inclined to think",
+    "pos": "phr.",
+    "vietnamese": "tôi có xu hướng cho rằng",
+    "example": "I'm inclined to think that remote work will become the norm in the near future.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm ˌɪnˈklaɪnd tɪ θɪŋk",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I tend to believe",
+      "I'd say that",
+      "it's my sense that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn đạt ý kiến một cách tế nhị, không quá khẳng định. Phù hợp cả Speaking và Writing ở mức trang trọng vừa phải. Tránh dùng khi bạn muốn nêu quan điểm chắc chắn."
+  },
+  {
+    "id": 2722,
+    "word": "personally speaking",
+    "pos": "phr.",
+    "vietnamese": "nói về cá nhân tôi, theo tôi",
+    "example": "Personally speaking, I find early mornings much more productive than late nights.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ˈpərsənəli ˈspikɪŋ",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "from my point of view",
+      "as far as I'm concerned",
+      "for my part"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nhấn mạnh đây là quan điểm cá nhân. Thích hợp trong cả Speaking và Writing. Lưu ý không dùng trùng với 'personally' một mình vì dễ lặp."
+  },
+  {
+    "id": 2723,
+    "word": "it seems to me that",
+    "pos": "phr.",
+    "vietnamese": "có vẻ như với tôi rằng",
+    "example": "It seems to me that younger people today are less patient than previous generations.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪt simz tɪ mi ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it appears to me that",
+      "I get the impression that",
+      "my impression is that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn đạt ý kiến một cách khách quan, softened opinion. Phù hợp cả Speaking và Writing. Tránh dùng khi bạn muốn thể hiện sự chắc chắn cao."
+  },
+  {
+    "id": 2724,
+    "word": "I'm really into",
+    "pos": "phr.",
+    "vietnamese": "tôi rất thích, tôi mê",
+    "example": "I'm really into indie music and I usually listen to it while studying.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm ˈrɪli ˈɪntu",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I'm a big fan of",
+      "I'm crazy about",
+      "I love"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Rất thân mật, dùng khi nói về sở thích mạnh. Chỉ phù hợp với IELTS Speaking, không dùng trong Writing. Tránh dùng trong ngữ cảnh trang trọng."
+  },
+  {
+    "id": 2725,
+    "word": "I'm not really keen on",
+    "pos": "phr.",
+    "vietnamese": "tôi không thực sự thích",
+    "example": "I'm not really keen on horror movies because they keep me up at night.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm nɑt ˈrɪli kin ɔn",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I'm not a big fan of",
+      "I'm not too crazy about",
+      "it's not really my thing"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cách nói nhẹ nhàng để diễn đạt không thích. Thân mật, phù hợp với Speaking. 'Keen on' thường đi với giới từ 'on', đừng dùng 'keen at'."
+  },
+  {
+    "id": 2726,
+    "word": "I'd rather not",
+    "pos": "phr.",
+    "vietnamese": "tôi thà không, tôi muốn tránh",
+    "example": "I'd rather not talk about that right now, if that's okay with you.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "aɪd ˈrəðər nɑt",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I'd prefer not to",
+      "I'd sooner not",
+      "I'd rather avoid it"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để từ chối một cách lịch sự. Thân mật đến trung tính, phù hợp với Speaking. Không dùng 'I rather not' — phải có 'd' trong 'I'd'."
+  },
+  {
+    "id": 2727,
+    "word": "it makes me feel",
+    "pos": "phr.",
+    "vietnamese": "nó khiến tôi cảm thấy",
+    "example": "Honestly, when I listen to that song late at night, it makes me feel really calm and nostalgic.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪt meɪks mi fil",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "it gives me a sense of",
+      "it brings out"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để diễn tả cảm xúc cá nhân, phù hợp cả Speaking lẫn Writing. Tránh lặp lại quá nhiều; hãy đa dạng bằng cách thêm tính từ cụ thể sau 'feel' thay vì chỉ dùng 'good' hoặc 'bad'."
+  },
+  {
+    "id": 2728,
+    "word": "I have a real passion for",
+    "pos": "phr.",
+    "vietnamese": "tôi có niềm đam mê thực sự với",
+    "example": "I have a real passion for photography, especially landscape shots during sunrise.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "aɪ hæv ə ril ˈpæʃən fər",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I'm deeply passionate about",
+      "I'm truly enthusiastic about",
+      "I have a strong love for"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn đạt sở thích mạnh mẽ, nhiệt huyết. Phù hợp cả Speaking lẫn Writing. 'Passion' đi với giới từ 'for', không dùng 'passion in'."
+  },
+  {
+    "id": 2729,
+    "word": "I'm fond of",
+    "pos": "phr.",
+    "vietnamese": "tôi có thiện cảm với, tôi thích",
+    "example": "I'm fond of traditional Vietnamese cuisine, especially a good bowl of pho.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm fɑnd əv",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I like",
+      "I'm drawn to",
+      "I have a soft spot for"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn đạt sở thích nhẹ nhàng, tinh tế. Suitable for both Speaking and Writing ở mức trung tính. Thể hiện sự yêu thích vừa phải, không mạnh như 'love'."
+  },
+  {
+    "id": 2730,
+    "word": "it really gets on my nerves",
+    "pos": "phr.",
+    "vietnamese": "nó thực sự làm tôi khó chịu",
+    "example": "It really gets on my nerves when people talk loudly on their phones in the library.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪt ˈrɪli gɪts ɔn maɪ nərvz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it drives me crazy",
+      "it really annoys me",
+      "it gets under my skin"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nói về điều khiến mình bực bội, rất tự nhiên trong giao tiếp hàng ngày và IELTS Speaking. Express thân mật, tránh dùng trong Writing học thuật."
+  },
+  {
+    "id": 2731,
+    "word": "I tend to think",
+    "pos": "phr.",
+    "vietnamese": "tôi có xu hướng cho rằng",
+    "example": "I tend to think that working from home is more productive than working in an office.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "aɪ tɛnd tɪ θɪŋk",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I'd say that",
+      "I'm inclined to believe",
+      "in my view"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nêu ý kiến một cách nhẹ nhàng, không quá khẳng định. Phù hợp cả Speaking lẫn Writing. Tránh dùng lặp lại quá nhiều trong cùng bài nói."
+  },
+  {
+    "id": 2732,
+    "word": "my gut feeling is",
+    "pos": "phr.",
+    "vietnamese": "linh cảm của tôi là",
+    "example": "My gut feeling is that she won't accept the job offer, but I could be wrong.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "maɪ gət ˈfilɪŋ ɪz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I have a feeling that",
+      "I instinctively feel that",
+      "my instinct tells me"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng trong Speaking thân mật khi nêu cảm nhận trực giác, không dựa trên lý lẽ rõ ràng. Không nên dùng trong Writing học thuật."
+  },
+  {
+    "id": 2733,
+    "word": "I'm on the fence about",
+    "pos": "phr.",
+    "vietnamese": "Tôi chưa quyết định được về việc gì",
+    "example": "I'm on the fence about whether to study abroad or stay here and work at my current company.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm ɔn ðə fɛns əˈbaʊt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I'm torn between",
+      "I can't make up my mind about"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Thành ngữ thân mật, dùng khi bạn chưa nghiêng về phía nào. Rất tự nhiên trong IELTS Speaking Part 3; hạn chế dùng trong Writing học thuật vì mang tính colloquial."
+  },
+  {
+    "id": 2734,
+    "word": "it leaves a lot to be desired",
+    "pos": "phr.",
+    "vietnamese": "nó còn nhiều điều chưa đạt yêu cầu",
+    "example": "The public transport in my hometown, I'd say it leaves a lot to be desired, especially during rush hour.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪt livz ə lɔt tɪ bi dɪˈzaɪərd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "there's room for improvement",
+      "it's far from perfect"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cách nói giảm nhẹ (euphemism) khi phê bình, lịch sự và tinh tế. Phù hợp cả Speaking và Writing; thường dùng khi muốn tránh nói thẳng thắn quá."
+  },
+  {
+    "id": 2735,
+    "word": "I'm crazy about",
+    "pos": "phr.",
+    "vietnamese": "tôi phát cuồng vì, tôi rất thích",
+    "example": "I'm crazy about Thai food — I could eat it every single day if I could.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm ˈkreɪzi əˈbaʊt",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I'm really into",
+      "I absolutely love",
+      "I'm obsessed with"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn đạt sự yêu thích mạnh mẽ, thân mật. Rất tự nhiên trong Speaking Part 1. Không nên dùng trong Writing vì quá thân mật."
+  },
+  {
+    "id": 2736,
+    "word": "it drives me up the wall",
+    "pos": "phr.",
+    "vietnamese": "nó khiến tôi phát điên",
+    "example": "When my neighbours play loud music at midnight, it drives me up the wall — I can't sleep at all.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪt draɪvz mi əp ðə wɔl",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it drives me crazy",
+      "it gets on my nerves"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Thành ngữ thân mật, diễn tả sự bực bội mạnh. Chỉ dùng trong Speaking; tránh dùng trong Writing vì quá informal. Không nhầm với 'upset' — mức độ mạnh hơn nhiều."
+  },
+  {
+    "id": 2737,
+    "word": "I feel strongly about",
+    "pos": "phr.",
+    "vietnamese": "tôi có quan điểm mạnh mẽ về",
+    "example": "I feel strongly about environmental protection because I believe everyone deserves clean air.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "aɪ fil ˈstrɔŋli əˈbaʊt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I'm passionate about",
+      "I'm deeply concerned about",
+      "it matters a lot to me"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi muốn nhấn mạnh quan điểm cá nhân nghiêm túc. Phù hợp cả Speaking Part 3 và Writing. Khác với các cụm thân mật — cụm này trung tính, hơi trang trọng."
+  },
+  {
+    "id": 2738,
+    "word": "I'm not a big fan of",
+    "pos": "phr.",
+    "vietnamese": "tôi không thích lắm",
+    "example": "I'm not a big fan of horror movies — they keep me awake for hours.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm nɑt ə bɪg fæn əv",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I'm not really keen on",
+      "it's not really my thing",
+      "I wouldn't say I enjoy"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cách nói giảm nhẹ (understatement) để diễn đạt không thích. Rất tự nhiên và lịch sự trong Speaking. Tránh nói thẳng 'I hate' trong giao tiếp vì quá mạnh."
+  },
+  {
+    "id": 2739,
+    "word": "it blows my mind",
+    "pos": "phr.",
+    "vietnamese": "nó khiến tôi kinh ngạc/sững người",
+    "example": "The way artificial intelligence can generate human-like text — it blows my mind every single time I see it.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪt bloʊz maɪ maɪnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it's mind-blowing",
+      "it amazes me"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Rất thân mật (very informal), diễn tả sự kinh ngạc tột độ. Chỉ phù hợp trong IELTS Speaking; tuyệt đối không dùng trong Writing Academic."
+  },
+  {
+    "id": 2740,
+    "word": "I take it for granted",
+    "pos": "phr.",
+    "vietnamese": "tôi coi đó là điều hiển nhiên, không trân trọng",
+    "example": "Looking back, I take it for granted when I was young — I never appreciated how hard my parents worked for us.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "aɪ teɪk ɪt fər ˈgrænɪd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I didn't realise how lucky I was",
+      "I never gave it a second thought",
+      "I underestimated its value"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để thừa nhận mình đã không trân trọng điều gì đó. Thường xuất hiện khi nói về quá khứ hoặc suy ngẫm. Lưu ý: ở IELTS Speaking, cấu trúc thường đi với 'when' hoặc 'that' để chỉ sự nhận ra."
+  },
+  {
+    "id": 2741,
+    "word": "it rings a bell",
+    "pos": "phr.",
+    "vietnamese": "nghe quen quen / tôi có ấn tượng",
+    "example": "Your suggestion about volunteering at a local shelter — it rings a bell, I think someone mentioned it before.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪt rɪŋz ə bɛl",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it sounds familiar",
+      "that name sounds vaguely familiar"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi bạn nhớ mang máng nhưng không chắc chắn. Thân mật, phù hợp trong Speaking. Lưu ý: 'rings a bell' ≠ 'I remember clearly'; nó mang nghĩa nhớ mơ hồ."
+  },
+  {
+    "id": 2742,
+    "word": "I'm dying to",
+    "pos": "phr.",
+    "vietnamese": "tôi rất muốn / tôi khao khát được",
+    "example": "I'm dying to visit Japan someday — the culture, the food, everything just fascinates me.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm daɪɪŋ tɪ",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I can't wait to",
+      "I'm really keen to",
+      "I'm desperate to"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn đạt sự mong muốn mạnh mẽ, thân mật. Rất phù hợp trong IELTS Speaking Part 1 khi nói về sở thích, ước muốn. Tránh dùng trong Writing học thuật vì quá informal."
+  },
+  {
+    "id": 2743,
+    "word": "it weighs on my mind",
+    "pos": "phr.",
+    "vietnamese": "nó khiến tôi bận tâm, nặng trĩu suy nghĩ",
+    "example": "Honestly, it weighs on my mind every single day because I know I should have studied harder for the exam.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪt weɪz ɔn maɪ maɪnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it's been on my mind",
+      "it bothers me",
+      "it keeps me up at night"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi nói về điều gì đó khiến bạn lo lắng, day dứt lâu dài. Mang sắc thái trang trọng nhẹ, phù hợp cả Speaking Part 1–3. Không dùng cho cảm xúc tích cực hay vui mừng."
+  },
+  {
+    "id": 2744,
+    "word": "I'd say so far",
+    "pos": "phr.",
+    "vietnamese": "tôi thấy cho đến nay là",
+    "example": "I'd say so far, learning English has been the most rewarding decision I've ever made.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "aɪd seɪ soʊ fɑr",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "so far I'd say",
+      "up to now, I'd say",
+      "in my experience so far"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để đánh giá kinh nghiệm tính đến thời điểm hiện tại. Rất hữu ích trong Speaking Part 1 và 2 khi được hỏi về trải nghiệm. Lưu ý: 'so far' luôn đi với thì hiện tại hoàn thành."
+  },
+  {
+    "id": 2745,
+    "word": "it's not really my thing",
+    "pos": "phr.",
+    "vietnamese": "đó không phải sở thích của tôi",
+    "example": "Going to parties? Honestly, it's not really my thing — I prefer a quiet evening at home.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪts nɑt ˈrɪli maɪ θɪŋ",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "it's not my cup of tea",
+      "it's not for me",
+      "I'm not really into it"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cách nói lịch sự để diễn đạt không thích gì đó. Thân mật, rất tự nhiên trong IELTS Speaking. Tránh nói trực tiếp 'I don't like it' vì nghe thô; cách này tinh tế hơn."
+  },
+  {
+    "id": 2746,
+    "word": "I'm beginning to think",
+    "pos": "phr.",
+    "vietnamese": "tôi bắt đầu nghĩ rằng",
+    "example": "I'm beginning to think that living in the countryside would be much more peaceful than the city.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm bɪˈgɪnɪŋ tɪ θɪŋk",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I'm starting to feel",
+      "I'm coming to believe",
+      "I'm getting the impression"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn tả một nhận thức hoặc quan điểm mới hình thành. Tự nhiên trong Speaking khi bạn chia sẻ sự thay đổi suy nghĩ. Khác với 'I think' ở chỗ nhấn mạnh quá trình thay đổi nhận định."
+  },
+  {
+    "id": 2747,
+    "word": "it takes my breath away",
+    "pos": "phr.",
+    "vietnamese": "khiến tôi kinh ngạc, choáng ngợp vì quá đẹp/ấn tượng",
+    "example": "Whenever I visit Ha Long Bay, it takes my breath away — the scenery is simply unreal and I never get tired of it.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "ɪt teɪks maɪ brɛθ əˈweɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it leaves me speechless",
+      "I'm blown away by it",
+      "it's absolutely stunning"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nói về sự kinh ngạc, choáng ngợp trước vẻ đẹp hoặc ấn tượng mạnh. Mang sắc thái cảm xúc mạnh, phù hợp với Speaking Part 1-2 khi nói về phong cảnh, trải nghiệm. Không nên dùng cho những thứ thông thường."
+  },
+  {
+    "id": 2748,
+    "word": "to tell you the truth",
+    "pos": "phr.",
+    "vietnamese": "nói thật với bạn, thành thực mà nói",
+    "example": "To tell you the truth, I wasn't very interested in history before, but now I find it fascinating.",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "tɪ tɛl ju ðə truθ",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "to be honest",
+      "honestly speaking",
+      "if I'm being honest"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để mở đầu khi chia sẻ ý kiến thật lòng, đôi khi trái ngược với kỳ vọng. Thân mật, rất tự nhiên trong Speaking. Có thể rút gọn thành 'to be honest' hoặc 'honestly speaking'."
+  },
+  {
+    "id": 2749,
+    "word": "I'm hooked on",
+    "pos": "phr.",
+    "vietnamese": "Tôi bị nghiện, tôi mê mẩn rồi",
+    "example": "I'm hooked on that new Korean drama series — I binge-watched the entire season in two days!",
+    "topic": "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation",
+    "category": "ph-sp-opinion",
+    "ipa": "əm hʊkt ɔn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I'm really into",
+      "I can't get enough of",
+      "I'm obsessed with"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cụm từ mang sắc thái thân mật (informal), dùng khi nói về việc bị cuốn hút, nghiện một hoạt động gì đó. Phù hợp cho IELTS Speaking nhưng nên tránh dùng trong Writing vì quá thân mật. Lưu ý: 'hooked on' thường đi với tên phim, game, sách, hoặc hoạt động cụ thể."
+  },
+  {
+    "id": 2750,
+    "word": "to be honest with you",
+    "pos": "phr.",
+    "vietnamese": "nói thật với bạn nhé, thành thật mà nói",
+    "example": "To be honest with you, I find it really hard to wake up early every morning.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "tɪ bi ˈɑnəst wɪθ ju",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "to be perfectly honest",
+      "honestly speaking"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để mở đầu khi bày tỏ ý kiến thật lòng, đặc biệt là điều không mấy tích cực. Mang sắc thái thân mật, phù hợp cho IELTS Speaking nhưng không nên dùng trong Writing."
+  },
+  {
+    "id": 2751,
+    "word": "if I'm being honest",
+    "pos": "phr.",
+    "vietnamese": "nếu nói thật lòng thì, thành thật mà nói",
+    "example": "If I'm being honest, I think social media has done more harm than good to teenagers.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ɪf əm biɪŋ ˈɑnəst",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "to be honest with you",
+      "honestly"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Tương tự 'to be honest with you' nhưng nhấn mạnh vào sự tự nhìn nhận bản thân. Dùng trong Speaking thân mật; tránh dùng lặp lại quá nhiều trong cùng bài nói."
+  },
+  {
+    "id": 2752,
+    "word": "it depends on the situation",
+    "pos": "phr.",
+    "vietnamese": "tuỳ hoàn cảnh, tuỳ tình huống",
+    "example": "It depends on the situation, but I usually prefer studying in a quiet library.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ɪt dɪˈpɛndz ɔn ðə ˌsɪʧuˈeɪʃən",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "it really depends",
+      "it varies from person to person"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi muốn tránh trả lời dứt khoát, cho thấy cái nhìn linh hoạt. Rất hữu ích trong Part 3 khi được hỏi câu hỏi rộng. Không nên dùng quá nhiều lần liên tiếp."
+  },
+  {
+    "id": 2753,
+    "word": "I'd say it's a bit of",
+    "pos": "phr.",
+    "vietnamese": "tôi nghĩ nó hơi somewhat kiểu",
+    "example": "I'd say it's a bit of a challenge for me, but I'm working on it.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "aɪd seɪ ɪts ə bɪt əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I'd say it's somewhat",
+      "I suppose it's a little bit of"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cách nói giảm nhẹ, lịch sự khi muốn mô tả điều gì đó một cách không quá tuyệt đối. Rất tự nhiên trong Speaking; sắc thái thân mật, không dùng trong Writing học thuật."
+  },
+  {
+    "id": 2754,
+    "word": "I'm not too keen on",
+    "pos": "phr.",
+    "vietnamese": "tôi không thích lắm, tôi không mấy hứng thú với",
+    "example": "I'm not too keen on horror movies because they give me nightmares.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "əm nɑt tu kin ɔn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I'm not a big fan of",
+      "I wouldn't say I enjoy"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cách nói lịch sự, nhẹ nhàng để diễn đạt không thích, thay vì nói thẳng 'I don't like'. Rất tự nhiên trong Speaking; mang sắc thái trang trọng nhẹ hơn 'I hate'."
+  },
+  {
+    "id": 2755,
+    "word": "for the most part",
+    "pos": "phr.",
+    "vietnamese": "phần lớn là, nhìn chung thì",
+    "example": "For the most part, public transport in my city is reliable and affordable.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "fər ðə moʊst pɑrt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "by and large",
+      "on the whole"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nói về điều đúng trong đa số trường hợp nhưng không phải tất cả. Hữu ích trong Part 1 và Part 3 để tạo sự đa dạng trong cách diễn đạt. Không nên nhầm với 'for the most' (thiếu từ)."
+  },
+  {
+    "id": 2756,
+    "word": "it goes without saying",
+    "pos": "phr.",
+    "vietnamese": "không cần phải nói, điều đó là hiển nhiên",
+    "example": "It goes without saying that education plays a crucial role in one's career.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ɪt goʊz wɪˈθaʊt seɪɪŋ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "needless to say",
+      "obviously"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để khẳng định điều gì đó ai cũng biết. Có thể dùng trong cả Speaking lẫn Writing, nhưng cần cẩn thận vì một số giám khảo cho rằng nó hơi sáo rỗng nếu dùng không đúng ngữ cảnh."
+  },
+  {
+    "id": 2757,
+    "word": "that's a tough question",
+    "pos": "phr.",
+    "vietnamese": "đó là một câu hỏi khó đấy",
+    "example": "That's a tough question — I've never really thought about it before, but I suppose...",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ðæts ə təf kˈwɛʃən",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "that's an interesting question",
+      "I've never thought about that before"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cách tự nhiên để xin thêm thời gian suy nghĩ trong Part 3. Rất hữu ích khi gặp câu hỏi bất ngờ. Sau khi nói câu này, cần đưa ra câu trả lời thực sự, không nên dừng lại."
+  },
+  {
+    "id": 2758,
+    "word": "more often than not",
+    "pos": "phr.",
+    "vietnamese": "thường thì, phần thường hay",
+    "example": "More often than not, I prefer cooking at home rather than eating out.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "mɔr ˈɔfən ðən nɑt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "nine times out of ten",
+      "as a rule"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nói về thói quen hoặc xu hướng phổ biến. Tự nhiên hơn 'usually' trong Speaking, giúp nâng band điểm từ vựng. Có thể dùng trong cả Writing nhưng hơi thân mật."
+  },
+  {
+    "id": 2759,
+    "word": "it boils down to",
+    "pos": "phr.",
+    "vietnamese": "xét cho cùng thì, tóm lại là",
+    "example": "It boils down to a matter of time management — if you plan well, you succeed.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ɪt bɔɪlz daʊn tɪ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it comes down to",
+      "at the end of the day, it's about"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để rút gọn vấn đề về điểm cốt lõi nhất. Rất hữu ích trong Part 3 khi cần phân tích hoặc đưa ra kết luận. Sắc thái trung tính, có thể dùng cả Speaking và Writing."
+  },
+  {
+    "id": 2760,
+    "word": "to some extent",
+    "pos": "phr.",
+    "vietnamese": "ở một mức độ nào đó, phần nào",
+    "example": "I think social media has influenced my English learning to some extent, but it's not the main factor.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "tɪ səm ɪkˈstɛnt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "to a certain degree",
+      "in a way",
+      "more or less"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nói một cách dè dặt, không tuyệt đối. Rất hữu ích trong Part 3 khi cần đưa ra nhận định khách quan. Register trung tính, có thể dùng cả Speaking và Writing."
+  },
+  {
+    "id": 2761,
+    "word": "it slipped my mind",
+    "pos": "phr.",
+    "vietnamese": "tôi quên mất rồi",
+    "example": "Honestly, it slipped my mind completely — I was so busy with assignments that I forgot about the meeting.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ɪt slɪpt maɪ maɪnd",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "it flew right out of my head",
+      "it completely escaped me",
+      "I blanked on it"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Thân mật, tự nhiên hơn 'I forgot'. Dùng khi nói về việc vô tình quên, không cố ý. Phù hợp Part 1 và Part 2 khi kể chuyện cá nhân."
+  },
+  {
+    "id": 2762,
+    "word": "once in a blue moon",
+    "pos": "phr.",
+    "vietnamese": "rất hiếm khi, lâu lắm mới một lần",
+    "example": "I go to the cinema once in a blue moon because I prefer watching films at home.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "wəns ɪn ə blu mun",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "hardly ever",
+      "once every blue moon",
+      "not very often"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Idiom thân mật, rất phổ biến trong Speaking. Dùng để nhấn mạnh tần suất cực kỳ thấp. Lưu ý: không dùng trong Writing học thuật."
+  },
+  {
+    "id": 2763,
+    "word": "the bottom line is",
+    "pos": "phr.",
+    "vietnamese": "tóm lại là, điều quan trọng nhất là",
+    "example": "The bottom line is that you need consistent practice to improve your speaking skills.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ðə ˈbɑtəm laɪn ɪz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "the point is",
+      "at the end of the day",
+      "in short"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để chốt lại ý chính sau khi đã giải thích. Hữu ích trong Part 3 để tổng hợp quan điểm. Register trung tính, có thể dùng cả Speaking lẫn Writing."
+  },
+  {
+    "id": 2764,
+    "word": "I couldn't agree more",
+    "pos": "phr.",
+    "vietnamese": "tôi hoàn toàn đồng ý",
+    "example": "I couldn't agree more — reading every day really does expand your vocabulary naturally.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "aɪ ˈkʊdənt əˈgri mɔr",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "absolutely",
+      "that's exactly how I feel",
+      "you can say that again"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Thân mật, dùng để thể hiện sự đồng ý hoàn toàn. Rất tự nhiên trong Part 3 khi phản hồi quan điểm. Không nên lặp lại quá nhiều trong cùng bài nói."
+  },
+  {
+    "id": 2765,
+    "word": "to cut a long story short",
+    "pos": "phr.",
+    "vietnamese": "nói ngắn gọn thì",
+    "example": "To cut a long story short, I ended up choosing the university closest to my house.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "tɪ kət ə lɔŋ ˈstɔri ʃɔrt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "long story short",
+      "to make a long story short",
+      "in a nutshell"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Thân mật, dùng để rút gọn câu chuyện dài trong Part 2. Rất tự nhiên khi kể chuyện. Lưu ý: không dùng trong Writing vì quá thân mật."
+  },
+  {
+    "id": 2766,
+    "word": "that's beside the point",
+    "pos": "phr.",
+    "vietnamese": "chuyện đó không liên quan / lệch chủ đề rồi",
+    "example": "That's beside the point — what really matters is whether the policy actually helps people.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ðæts ˌbiˈsaɪd ðə pɔɪnt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "that's not the point",
+      "that's irrelevant",
+      "we're getting off track"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để phản bác rằng ai đó đang nói lạc đề. Hữu ích trong Part 3 khi phản biện. Register trung tính, phù hợp cả Speaking và Writing."
+  },
+  {
+    "id": 2767,
+    "word": "as time goes on",
+    "pos": "phr.",
+    "vietnamese": "theo thời gian, khi thời gian trôi qua",
+    "example": "As time goes on, I've become more patient and I find it easier to deal with stressful situations.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ɛz taɪm goʊz ɔn",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "over time",
+      "as the years go by"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Rất hữu ích trong Speaking Part 2 và Part 3 khi nói về sự thay đổi theo thời gian. Register trung tính, dùng được cả nói và viết. Không nhầm với 'as time goes by' — cả hai đều đúng nhưng 'goes on' phổ biến hơn."
+  },
+  {
+    "id": 2768,
+    "word": "it just hit me that",
+    "pos": "phr.",
+    "vietnamese": "tự nhiên tôi nhận ra rằng",
+    "example": "It just hit me that I hadn't called my parents in weeks, so I felt really guilty.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ɪt ʤɪst hɪt mi ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it suddenly occurred to me that",
+      "it dawned on me that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Rất thân mật (informal), diễn tả một nhận thức bất ngờ. Tự nhiên trong Speaking Part 2 khi kể chuyện. Không dùng trong Writing Academic vì quá informral."
+  },
+  {
+    "id": 2769,
+    "word": "I'd rather not sugarcoat it",
+    "pos": "phr.",
+    "vietnamese": "Tôi thà nói thẳng thắn, không làm nhẹ vấn đề",
+    "example": "I'd rather not sugarcoat it — the exam was extremely difficult and most students probably struggled.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "to be honest with you",
+      "I won't mince words"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng thân mật, khi bạn muốn nói thẳng một sự thật khó nghe. Rất tự nhiên trong Speaking Part 3 khi đưa ra nhận định. Lưu ý: 'sugarcoat' nghĩa là làm cho mọi thứ có vẻ dễ chịu hơn thực tế."
+  },
+  {
+    "id": 2770,
+    "word": "there's no denying that",
+    "pos": "phr.",
+    "vietnamese": "không thể phủ nhận rằng",
+    "example": "There's no denying that education plays a crucial role in shaping one's future career.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ðɛrz noʊ dɪˈnaɪɪŋ ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it's undeniable that",
+      "there's no doubt that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Trung tính, dùng được cả Speaking và Writing. Rất hữu ích trong Speaking Part 3 khi bắt đầu một nhận định mạnh. Lưu ý: câu sau nó phải là một sự thật ai cũng công nhận, không phải ý kiến cá nhân chủ quan."
+  },
+  {
+    "id": 2771,
+    "word": "it's all relative",
+    "pos": "phr.",
+    "vietnamese": "mọi thứ đều tương đối",
+    "example": "I used to think I was poor, but then I visited other countries and realized it's all relative.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ɪts ɔl ˈrɛlətɪv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it depends on perspective",
+      "everything is subjective"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Rất tự nhiên trong giao tiếp thân mật, khi muốn nói rằng không có gì là tuyệt đối. Tuyệt trong Speaking Part 2 hoặc Part 3 khi so sánh. Không dùng trong Writing Academic."
+  },
+  {
+    "id": 2772,
+    "word": "I tend to lean towards",
+    "pos": "phr.",
+    "vietnamese": "Tôi có xu hướng nghiêng về",
+    "example": "I tend to lean towards working from home because it saves me a lot of commuting time.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "aɪ tɛnd tɪ lin təˈwɔrdz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I'm inclined to prefer",
+      "I generally favour"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Trung tính đến hơi trang trọng, dùng khi diễn tả xu hướng sở thích hoặc quan điểm. Rất tự nhiên trong Speaking Part 1 và Part 3. Không dùng khi bạn muốn nói chắc chắn 100% — nó mang sắc thái 'thường thường'."
+  },
+  {
+    "id": 2773,
+    "word": "that's a fair point",
+    "pos": "phr.",
+    "vietnamese": "đó là một điểm hợp lý",
+    "example": "That's a fair point, but I still believe that face-to-face communication is more effective than texting.",
+    "topic": "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)",
+    "category": "ph-sp-idiom",
+    "ipa": "ðæts ə fɛr pɔɪnt",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I see your point",
+      "you have a valid point"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng thân mật đến trung tính, khi bạn thừa nhận quan điểm của người khác trước khi phản biện. Cực kỳ hữu ích trong Speaking Part 3 (discuss). Register lịch sự, không đối đầu."
+  },
+  {
+    "id": 2774,
+    "word": "it all started when",
+    "pos": "phr.",
+    "vietnamese": "tất cả bắt đầu khi",
+    "example": "It all started when I accidentally joined a volunteering club during my first year at university.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt ɔl ˈstɑrtɪd wɪn",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "it began when",
+      "it all began when",
+      "the whole thing started when"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để mở đầu câu chuyện, tạo sự tò mò cho người nghe. Rất tự nhiên trong Speaking Part 2. Tránh dùng trong Writing vì mang tính kể chuyện thân mật."
+  },
+  {
+    "id": 2775,
+    "word": "looking back on it now",
+    "pos": "phr.",
+    "vietnamese": "nhìn lại chuyện đó bây giờ",
+    "example": "Looking back on it now, I think I was too young to understand what was really going on.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ˈlʊkɪŋ bæk ɔn ɪt naʊ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "looking back now",
+      "reflecting on it now",
+      "in hindsight"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để thể hiện sự suy ngẫm, thường xuất hiện ở cuối câu chuyện khi phản ánh. Register trung tính, phù hợp cả Speaking lẫn Writing. Không dùng để mô tả sự kiện đang diễn ra."
+  },
+  {
+    "id": 2776,
+    "word": "it really struck a chord",
+    "pos": "phr.",
+    "vietnamese": "nó thực sự chạm đến trái tim / gây đồng cảm sâu sắc",
+    "example": "When the speaker talked about overcoming adversity, it really struck a chord with everyone in the audience.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt ˈrɪli strək ə kɔrd",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it really resonated with me",
+      "it touched my heart"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi một điều gì đó gợi lên cảm xúc mạnh mẽ, sự đồng cảm sâu sắc. Thường đi với 'with someone'. Phù hợp khi kể chuyện hoặc phản hồi trải nghiệm trong Speaking. Tránh dùng cho những thứ chỉ đơn giản là thú vị."
+  },
+  {
+    "id": 2777,
+    "word": "from that point on",
+    "pos": "phr.",
+    "vietnamese": "kể từ đó trở đi",
+    "example": "From that point on, I made it a habit to read at least thirty minutes every day.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "frəm ðət pɔɪnt ɔn",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "from then on",
+      "ever since then",
+      "after that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để đánh dấu bước ngoặt hoặc sự thay đổi liên tục sau một sự kiện cụ thể. Hữu ích khi kể chuyện có trình tự thời gian trong Speaking Part 2. Lưu ý không nhầm với 'from then on' (cả hai đều đúng nhưng 'from that point on' nhấn mạnh thời điểm cụ thể hơn)."
+  },
+  {
+    "id": 2778,
+    "word": "it happened out of the blue",
+    "pos": "phr.",
+    "vietnamese": "chuyện đó xảy ra hoàn toàn bất ngờ",
+    "example": "It happened out of the blue — I got a call from my old teacher inviting me to speak at a reunion.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt ˈhæpənd aʊt əv ðə blu",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it came out of nowhere",
+      "it was completely unexpected",
+      "it caught me off guard"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Idiom 'out of the blue' nghĩa là bất ngờ hoàn toàn, không có báo trước. Rất phù hợp trong Speaking để kể về những bất ngờ. Không dùng 'out of the sky' hay 'out of the air' — đây là lỗi phổ biến."
+  },
+  {
+    "id": 2779,
+    "word": "I couldn't help but feel",
+    "pos": "phr.",
+    "vietnamese": "tôi không thể không cảm thấy",
+    "example": "I couldn't help but feel a sense of pride when I finally finished the marathon.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "aɪ ˈkʊdənt hɛlp bət fil",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I couldn't help feeling",
+      "I couldn't resist feeling",
+      "I couldn't but feel"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để diễn tả cảm xúc không thể kiểm soát, thường đi với cảm xúc tích cực hoặc tiêu cực. Register trung tính, phù hợp cả Speaking lẫn Writing. Lưu ý: cấu trúc đúng là 'couldn't help but + verb nguyên thể', không dùng 'couldn't help but to feel'."
+  },
+  {
+    "id": 2780,
+    "word": "things took a turn",
+    "pos": "phr.",
+    "vietnamese": "mọi chuyện bắt đầu thay đổi",
+    "example": "Things took a turn for the worse when I lost my job during the pandemic.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "θɪŋz tʊk ə tərn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "things changed",
+      "the situation shifted",
+      "things started to change"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Thường dùng với 'for the better/worse' để nói rõ xu hướng thay đổi. Hữu ích khi kể chuyện có bước ngoặt trong Speaking Part 2. Lưu ý: 'things took a turn' một mình hơi mơ hồ, nên bổ sung hướng thay đổi."
+  },
+  {
+    "id": 2781,
+    "word": "it went downhill from there",
+    "pos": "phr.",
+    "vietnamese": "mọi chuyện ngày càng tệ từ đó",
+    "example": "I missed my first class, skipped the second, and it went downhill from there.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt wɛnt ˈdaʊnˈhɪl frəm ðɛr",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it just got worse from there",
+      "things spiralled from there",
+      "it all fell apart after that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Idiom mang nghĩa tiêu cực — mọi thứ xấu đi dần dần. Dùng khi kể về chuỗi sự kiện tiêu cực trong Speaking. Không dùng cho tình huống tích cực; nếu muốn nói tích cực, dùng 'things went uphill from there' (hiếm gặp hơn)."
+  },
+  {
+    "id": 2782,
+    "word": "all things considered",
+    "pos": "phr.",
+    "vietnamese": "suy xét mọi mặt thì",
+    "example": "All things considered, it was one of the best decisions I've ever made.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɔl θɪŋz kənˈsɪdərd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "taking everything into account",
+      "on the whole",
+      "all in all"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để đưa ra kết luận tổng hợp sau khi cân nhắc các yếu tố. Rất phù hợp ở cuối câu trả lời Speaking Part 2 để tóm tắt đánh giá. Register trung tính, có thể dùng trong Writing Academic. Không dùng ở đầu câu vì cần có ngữ cảnh trước đó."
+  },
+  {
+    "id": 2783,
+    "word": "it meant the world to me",
+    "pos": "phr.",
+    "vietnamese": "nó có ý nghĩa vô cùng lớn với tôi",
+    "example": "When my grandmother gave me her old watch before I left for university, it meant the world to me.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt mɛnt ðə wərld tɪ mi",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it was incredibly meaningful to me",
+      "it was everything to me",
+      "it touched my heart deeply"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để diễn tả sự trân trọng sâu sắc, thường xuất hiện khi kể về kỷ niệm hoặc quà tặng. Mang sắc thái cảm xúc mạnh, phù hợp cả Speaking trang trọng lẫn thân mật. Tránh dùng cho những vật nhỏ không có giá trị tinh thần lớn."
+  },
+  {
+    "id": 2784,
+    "word": "I had no idea what to do",
+    "pos": "phr.",
+    "vietnamese": "tôi không biết nên làm gì cả",
+    "example": "When I failed my driving test for the third time, I had no idea what to do.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "aɪ hæd noʊ aɪˈdiə wət tɪ du",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "I was completely lost",
+      "I didn't know which way to turn",
+      "I was at my wit's end"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để diễn tả sự hoang mang, bế tắc trong câu chuyện. Giọng điệu thân mật, tự nhiên, rất phù hợp cho Speaking Part 2. Không nên dùng lặp lại quá nhiều lần trong cùng một câu trả lời."
+  },
+  {
+    "id": 2785,
+    "word": "it turned out to be",
+    "pos": "phr.",
+    "vietnamese": "hóa ra nó lại là / cuối cùng thì nó là",
+    "example": "I was worried about the presentation, but it turned out to be a fantastic experience.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt tərnd aʊt tɪ bi",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "it ended up being",
+      "it proved to be"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để kể về kết quả bất ngờ so với mong đợi ban đầu. Rất hữu ích trong storytelling ở Part 2. Lưu ý: 'to be' theo sau bởi danh từ hoặc tính từ, không dùng sai cấu trúc."
+  },
+  {
+    "id": 2786,
+    "word": "things started to look up",
+    "pos": "phr.",
+    "vietnamese": "mọi chuyện bắt đầu khá lên",
+    "example": "After months of struggling with my English, things started to look up when I found a great tutor.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "θɪŋz ˈstɑrtɪd tɪ lʊk əp",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "things began to improve",
+      "I started to see the light at the end of the tunnel",
+      "my situation got better"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn đạt tiến triển tích cực sau giai đoạn khó khăn. Thân mật, tự nhiên, rất hữu ích trong kể chuyện IELTS Speaking. Thường đi với 'after' để mô tả bước ngoặt tích cực."
+  },
+  {
+    "id": 2787,
+    "word": "it never crossed my mind",
+    "pos": "phr.",
+    "vietnamese": "chưa bao giờ tôi nghĩ đến / tôi chưa từng ngờ tới",
+    "example": "Honestly, it never crossed my mind that I could become a teacher until I volunteered at a camp.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt ˈnɛvər krɔst maɪ maɪnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it never occurred to me",
+      "it never entered my head"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để diễn tả điều chưa từng nghĩ tới. Thích hợp khi kể về sự bất ngờ trong câu chuyện. Thân mật, phù hợp cho Speaking. Lưu ý dùng quá khứ đơn 'never crossed', không dùng 'never cross'."
+  },
+  {
+    "id": 2788,
+    "word": "I was on the verge of",
+    "pos": "phr.",
+    "vietnamese": "suýt nữa thì / cận kề với việc",
+    "example": "I was on the verge of giving up on my thesis until my supervisor offered some helpful advice.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "aɪ wɑz ɔn ðə vərʤ əv",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "I was about to",
+      "I was on the brink of",
+      "I was just about to"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn tả gần xảy ra điều gì đó (thường là tiêu cực). Hơi trang trọng, tạo ấn tượng tốt trong IELTS Speaking. Cấu trúc: on the verge of + V-ing. Không dùng với 'that' clause."
+  },
+  {
+    "id": 2789,
+    "word": "it brought back memories",
+    "pos": "phr.",
+    "vietnamese": "nó gợi lại những kỷ niệm",
+    "example": "Walking through my old neighbourhood again, it brought back memories of my childhood that I had almost forgotten.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt brɔt bæk ˈmɛməriz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it reminded me of the past",
+      "it took me back",
+      "it stirred up old memories"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi kể về những thứ gợi nhớ quá khứ. Thân mật, giàu cảm xúc, rất phù hợp cho chủ đề kỷ niệm trong IELTS Speaking. Thường đi với 'of' + danh sách kỷ niệm."
+  },
+  {
+    "id": 2790,
+    "word": "it was worth every penny",
+    "pos": "phr.",
+    "vietnamese": "đáng đồng tiền bát gạo",
+    "example": "The English course I took was expensive, but it was worth every penny because my score improved dramatically.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt wɑz wərθ ˈɛvəri ˈpɛni",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it was well worth the money",
+      "it was worth the investment",
+      "I got my money's worth"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Diễn tả thứ gì đó đáng giá dù đắt đỏ. Thân mật, thường dùng khi nói về dịch vụ, sản phẩm, khóa học. 'Penny' ở đây là thành ngữ, không hiểu theo nghĩa đen. Có thể thay 'penny' bằng 'cent' (Mỹ)."
+  },
+  {
+    "id": 2791,
+    "word": "little did I know",
+    "pos": "phr.",
+    "vietnamese": "tôi chẳng hề biết rằng",
+    "example": "Little did I know that this simple trip would change the entire direction of my career.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ˈlɪtəl dɪd aɪ noʊ",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "what I didn't know was that",
+      "unbeknownst to me",
+      "I had no clue that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Cấu trúc đảo ngữ, mang sắc thái kịch tính, trang trọng. Rất ấn tượng trong IELTS Speaking khi kể chuyện bất ngờ. Bắt buộc đảo trợ từ: Little + did + S + V (không dùng 'Little I knew')."
+  },
+  {
+    "id": 2792,
+    "word": "it felt like ages",
+    "pos": "phr.",
+    "vietnamese": "cảm giác như hàng giờ đồng hồ / lâu lắm",
+    "example": "The exam seemed endless — it felt like ages before they handed back the results.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt fɛlt laɪk ˈeɪʤɪz",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "it felt like an eternity",
+      "time dragged on"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nhấn mạnh thời gian cảm giác rất dài dù thực tế không lâu. Thân mật, rất tự nhiên trong Speaking. Không dùng trong Writing vì mang tính nói chuyện."
+  },
+  {
+    "id": 2793,
+    "word": "it went better than expected",
+    "pos": "phr.",
+    "vietnamese": "mọi chuyện diễn ra tốt hơn mong đợi",
+    "example": "I was nervous about the interview, but it went better than expected — the interviewer was really friendly.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt wɛnt ˈbɛtər ðən ɪkˈspɛktɪd",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "it turned out better than I thought",
+      "it exceeded my expectations",
+      "it was better than I'd anticipated"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi kết quả tích cực hơn lo lắng ban đầu. Thân mật, tự nhiên trong Speaking. Có thể thay 'went' bằng 'turned out' để đa dạng hóa."
+  },
+  {
+    "id": 2794,
+    "word": "I owe it all to",
+    "pos": "phr.",
+    "vietnamese": "tôi có được tất cả là nhờ vào",
+    "example": "I owe it all to my English teacher who believed in me when I didn't believe in myself.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "aɪ oʊ ɪt ɔl tɪ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I have to thank",
+      "I credit it to",
+      "I wouldn't have managed without"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để bày tỏ lòng biết ơn, chỉ ra người/điều đã giúp mình thành công. Thân mật đến trung tính, rất phù hợp cho phần reflect trong Speaking Part 2. Không dùng quá trang trọng."
+  },
+  {
+    "id": 2795,
+    "word": "it taught me a valuable lesson",
+    "pos": "phr.",
+    "vietnamese": "nó dạy cho tôi một bài học quý giá",
+    "example": "Failing that exam really hurt at the time, but it taught me a valuable lesson about managing my time better.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt tɔt mi ə ˈvæljəbəl ˈlɛsən",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it was a real eye-opener",
+      "I learned a lot from that experience",
+      "it showed me the importance of something"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi kể về một trải nghiệm tiêu cực hoặc thử thách và rút ra bài học. Phù hợp cả Speaking lẫn Writing. Tránh dùng cho những tình huống quá nhỏ nhặt vì cụm từ này mang sắc thái nghiêm túc."
+  },
+  {
+    "id": 2796,
+    "word": "it was right up my street",
+    "pos": "phr.",
+    "vietnamese": "nó đúng gu tôi, rất hợp sở thích",
+    "example": "When my friend recommended that documentary about ocean life, I knew it was right up my street immediately.",
+    "topic": "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting",
+    "category": "ph-sp-part2",
+    "ipa": "ɪt wɑz raɪt əp maɪ strit",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "it was exactly my kind of thing",
+      "it was right up my alley",
+      "it was perfectly suited to my taste"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Đây là thành ngữ thân mật (informal), phù hợp với IELTS Speaking nhưng không nên dùng trong Writing học thuật. Dùng để nói về thứ gì đó rất phù hợp với sở thích cá nhân. Lưu ý: 'street' ở đây không dịch theo nghĩa đen là 'phố'."
+  },
+  {
+    "id": 2797,
+    "word": "it largely depends on",
+    "pos": "phr.",
+    "vietnamese": "phần lớn phụ thuộc vào",
+    "example": "Whether students succeed in learning a second language, it largely depends on their motivation and exposure to real-life practice.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪt ˈlɑrʤli dɪˈpɛndz ɔn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it mostly hinges on",
+      "it is primarily determined by",
+      "it heavily relies on"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để đưa ra câu trả lời khách quan trong Speaking Part 3, tránh trả lời tuyệt đối. Tương tự 'it depends largely on' nhưng khác thứ tự từ; cả hai đều trang trọng vừa phải, phù hợp thi nói."
+  },
+  {
+    "id": 2798,
+    "word": "by and large, people",
+    "pos": "phr.",
+    "vietnamese": "Nói chung, mọi người",
+    "example": "By and large, people in big cities are more open to new ideas than those in rural areas.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "baɪ ənd lɑrʤ, ˈpipəl",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "On the whole, people",
+      "For the most part, individuals"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để khái quát hóa một cách thận trọng, mang sắc thái trang trọng hơn 'generally'. Phù hợp cho cả Speaking Part 3 và Writing Task 2. Không dùng trong văn nói thân mật hàng ngày."
+  },
+  {
+    "id": 2799,
+    "word": "I'd say more often than not",
+    "pos": "phr.",
+    "vietnamese": "Tôi nghĩ phần lớn trường hợp là",
+    "example": "I'd say more often than not, young people prefer working from home over going to the office.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "aɪd seɪ mɔr ˈɔfən ðən nɑt",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "More often than not",
+      "In most cases, I'd say"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để đưa ra nhận định chung có tính xác suất cao. Mang sắc thái trang trọng vừa phải, tự nhiên trong Speaking Part 3. Lưu ý không dùng cho các tình huống cụ thể, một lần."
+  },
+  {
+    "id": 2800,
+    "word": "it's hard to say for certain",
+    "pos": "phr.",
+    "vietnamese": "Khó nói chính xác được",
+    "example": "It's hard to say for certain whether social media does more harm than good to teenagers.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪts hɑrd tɪ seɪ fər ˈsərtən",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "It's difficult to say for sure",
+      "I can't say definitively"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để thể hiện sự thận trọng khi không có bằng chứng chắc chắn. Register trung tính, rất hữu ích trong Speaking Part 3 khi cần tránh khẳng định tuyệt đối. Tránh dùng quá nhiều khiến câu trả lời thiếu tự tin."
+  },
+  {
+    "id": 2801,
+    "word": "there's a good chance that",
+    "pos": "phr.",
+    "vietnamese": "Có khả năng cao là",
+    "example": "There's a good chance that automation will replace many traditional jobs in the next decade.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ðɛrz ə gʊd ʧæns ðət",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Chances are that",
+      "The odds are that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để dự đoán tương lai với mức độ tin cậy cao. Register trung tính, phù hợp cả Speaking và Writing. Phân biệt với 'There's a chance that' (khả năng thấp hơn)."
+  },
+  {
+    "id": 2802,
+    "word": "it's likely to become",
+    "pos": "phr.",
+    "vietnamese": "có khả năng sẽ trở thành",
+    "example": "I think remote work is going to be more popular in the future; it's likely to become the new normal for many industries.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪts ˈlaɪkli tɪ bɪˈkəm",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it's bound to become",
+      "it's expected to become",
+      "it will probably become"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để dự đoán xu hướng tương lai trong Speaking Part 3. Cấu trúc: it's likely to + V. Lưu ý không dùng 'it's likely to will become' — sai ngữ pháp phổ biến."
+  },
+  {
+    "id": 2803,
+    "word": "things are bound to change",
+    "pos": "phr.",
+    "vietnamese": "Mọi thứ chắc chắn sẽ thay đổi",
+    "example": "I think things are bound to change as technology continues to advance in developing countries.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "θɪŋz ər baʊnd tɪ ʧeɪnʤ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Change is inevitable",
+      "Things are sure to change"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để khẳng định sự thay đổi tất yếu trong tương lai. Mang sắc thái trang trọng, phù hợp cho Speaking Part 3 và Writing. 'Bound to' thể hiện sự chắc chắn cao hơn 'likely to'."
+  },
+  {
+    "id": 2804,
+    "word": "who knows what the future holds",
+    "pos": "phr.",
+    "vietnamese": "Ai biết được tương lai còn gì",
+    "example": "Who knows what the future holds, but I expect electric vehicles to dominate the market eventually.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "hu noʊz wət ðə fˈjuʧər hoʊldz",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "The future is unpredictable",
+      "Only time will tell"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để kết thúc câu trả lời hoặc thể hiện sự khiêm tốn về khả năng dự đoán. Mang sắc thái hơi thân mật, tự nhiên trong Speaking. Không nên dùng trong Writing học thuật."
+  },
+  {
+    "id": 2805,
+    "word": "I imagine in years to come",
+    "pos": "phr.",
+    "vietnamese": "Tôi tưởng tượng trong những năm tới",
+    "example": "I imagine in years to come, most people will communicate primarily through AI-powered translation devices.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "aɪ ˌɪˈmæʤən ɪn jɪrz tɪ kəm",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "In the years ahead",
+      "Down the line, I imagine"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để bắt đầu dự đoán xa về tương lai. Register trung tính đến hơi trang trọng, phù hợp cho cả Speaking và Writing. 'Years to come' trang trọng hơn 'years from now'."
+  },
+  {
+    "id": 2806,
+    "word": "it's difficult to predict exactly",
+    "pos": "phr.",
+    "vietnamese": "Khó dự đoán chính xác được",
+    "example": "It's difficult to predict exactly how AI will affect the job market, but the impact will be significant.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪts ˈdɪfəkəlt tɪ prɪˈdɪkt ɪgˈzæktli",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "It's hard to predict precisely",
+      "Predicting exactly is challenging"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để thể hiện sự thận trọng khi dự đoán. Register trung tính, phù hợp cho cả Speaking Part 3 và Writing Task 2. Khác với 'It's hard to say for certain' ở chỗ tập trung vào dự đoán hơn là đánh giá hiện tại."
+  },
+  {
+    "id": 2807,
+    "word": "compared to the past",
+    "pos": "phr.",
+    "vietnamese": "So với quá khứ",
+    "example": "Compared to the past, young people today have far more access to information through the internet.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "kəmˈpɛrd tɪ ðə pæst",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "In comparison with the past",
+      "When compared with earlier times"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để mở đầu câu so sánh quá khứ và hiện tại trong IELTS Speaking Part 3. Trang trọng vừa phải, phù hợp cả nói và viết. Lưu ý không dùng cụm này một mình — phải có vế so sánh rõ ràng phía sau."
+  },
+  {
+    "id": 2808,
+    "word": "these days, more and more",
+    "pos": "phr.",
+    "vietnamese": "Ngày nay, ngày càng nhiều",
+    "example": "These days, more and more people are choosing to live in big cities for better career opportunities.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ðiz deɪz, mɔr ənd mɔr",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Nowadays, an increasing number of",
+      "Nowadays, more and more"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để mô tả xu hướng đang tăng lên trong hiện tại. Thích hợp cho Speaking Part 3 khi nói về thay đổi xã hội. Không dùng với thì quá khứ vì cụm này mang tính hiện tại."
+  },
+  {
+    "id": 2809,
+    "word": "not so long ago",
+    "pos": "phr.",
+    "vietnamese": "Cách đây không lâu",
+    "example": "Not so long ago, it was uncommon for women to hold senior positions in companies.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "nɑt soʊ lɔŋ əˈgoʊ",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "Until recently",
+      "Only a few years ago",
+      "A short time ago"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để kể về điều vừa mới xảy ra trong quá khứ, tạo sự tương phản với hiện tại. Register trung tính, phù hợp cho cả Speaking và Writing. Phân biệt với 'a long time ago' (đã từ lâu)."
+  },
+  {
+    "id": 2810,
+    "word": "times have definitely changed",
+    "pos": "phr.",
+    "vietnamese": "Thời đại đã thay đổi rõ rệt",
+    "example": "Times have definitely changed, and now people value work-life balance much more than previous generations did.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "taɪmz hæv ˈdɛfənətli ʧeɪnʤd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "A lot has changed",
+      "Society has evolved significantly",
+      "Things are very different now"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Câu nhận xét tổng quát về sự thay đổi xã hội, rất hữu ích trong Speaking Part 3. Mang sắc thái khẳng định mạnh với 'definitely'. Tránh dùng lặp lại quá nhiều — thay bằng các cách diễn đạt đa dạng."
+  },
+  {
+    "id": 2811,
+    "word": "there used to be",
+    "pos": "phr.",
+    "vietnamese": "Trước đây từng có",
+    "example": "There used to be many small family-run shops in my neighbourhood, but now they have all closed.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ðɛr juzd tɪ bi",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "In the past, there were",
+      "Previously, there existed"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để kể về những gì đã tồn tại trong quá khứ nhưng không còn nữa. Cấu trúc chuẩn: There used to be + danh từ đếm được/số nhiều. Không dùng 'there used to was' — đây là lỗi phổ biến."
+  },
+  {
+    "id": 2812,
+    "word": "on the one hand",
+    "pos": "phr.",
+    "vietnamese": "Mặt khác (một bên)",
+    "example": "On the one hand, social media connects people; on the other hand, it can reduce face-to-face interaction.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɔn ðə wən hænd",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "For one thing",
+      "To begin with (in terms of advantages)"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nêu quan điểm thứ nhất trước khi đưa ra quan điểm đối lập. Thường đi cặp với 'on the other hand'. Rất hữu ích cho việc đưa ra đánh giá cân bằng trong Speaking Part 3. Luôn cần có vế đối lập."
+  },
+  {
+    "id": 2813,
+    "word": "on the other hand",
+    "pos": "phr.",
+    "vietnamese": "Mặt khác (chiếc đối lập)",
+    "example": "On the other hand, working from home can make people feel isolated and less productive.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɔn ðə ˈəðər hænd",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "Conversely",
+      "At the same time",
+      "However, from another perspective"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nêu quan điểm đối lập, luôn đi cặp với 'on the one hand'. Trang trọng vừa phải, phù hợp cả Speaking và Writing. Thiếu vế 'on the one hand' phía trước sẽ khiến câu thiếu tự nhiên."
+  },
+  {
+    "id": 2814,
+    "word": "it's a bit of both",
+    "pos": "phr.",
+    "vietnamese": "Cả hai đều đúng một chút",
+    "example": "Do you think technology helps or harms education? I think it's a bit of both, honestly.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪts ə bɪt əv boʊθ",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "It depends on the situation",
+      "It's both good and bad",
+      "There are pros and cons to both"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để trả lời câu hỏi mang tính lựa chọn khi bạn muốn nói cả hai phương án đều đúng. Thân mật, phù hợp cho Speaking. Không nên dùng trong Writing vì thiếu tính học thuật."
+  },
+  {
+    "id": 2815,
+    "word": "I can see both sides",
+    "pos": "phr.",
+    "vietnamese": "Tôi có thể hiểu cả hai phía",
+    "example": "I can see both sides of the argument, but personally I believe the benefits outweigh the risks.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "aɪ kən si boʊθ saɪdz",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "I understand both perspectives",
+      "There are valid points on both sides"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Thể hiện sự khách quan và tư duy phản biện, rất được đánh giá cao trong IELTS Speaking. Sau khi dùng cụm này, nên nêu quan điểm cá nhân để câu trả lời đầy đủ. Register trung tính, lịch sự."
+  },
+  {
+    "id": 2816,
+    "word": "it varies from person to person",
+    "pos": "phr.",
+    "vietnamese": "mỗi người mỗi khác, khác nhau tùy người",
+    "example": "When it comes to learning a language effectively, it varies from person to person depending on motivation and exposure.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪt ˈvɛriz frəm ˈpərsən tɪ ˈpərsən",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "it differs from individual to individual",
+      "everyone is different",
+      "it varies greatly among people"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Rất hữu ích trong Part 3 khi muốn tránh khái quát hoá. Mang sắc thái trung tính, dùng được cả Speaking và Writing. Lưu ý: không dùng 'it varies from person to persons' — 'person' luôn số ít sau 'to'."
+  },
+  {
+    "id": 2817,
+    "word": "it depends largely on",
+    "pos": "phr.",
+    "vietnamese": "phần lớn phụ thuộc vào",
+    "example": "Whether a city is livable or not, it depends largely on factors like public transport, healthcare, and green spaces.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪt dɪˈpɛndz ˈlɑrʤli ɔn",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it largely depends on",
+      "it hinges largely on",
+      "it is largely a function of"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Biến thể đảo ngữ tự nhiên của 'it largely depends on', thường đứng cuối câu. Dùng trong Speaking Part 3 để thể hiện tư duy phản biện. Register trung tính, phù hợp cả nói và viết."
+  },
+  {
+    "id": 2818,
+    "word": "generally speaking",
+    "pos": "phr.",
+    "vietnamese": "Nói một cách chung thì",
+    "example": "Generally speaking, people in big cities have less time to relax than those in rural areas.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ˈʤɛnərəli ˈspikɪŋ",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "By and large",
+      "In general",
+      "On the whole"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để khái quát hóa trước khi đưa ra nhận xét, rất hữu ích trong Part 3. Register trung tính, dùng được cả Speaking và Writing. Lưu ý: không dùng khi bạn muốn nói cụ thể về một cá nhân hay trường hợp đơn lẻ."
+  },
+  {
+    "id": 2819,
+    "word": "from my point of view",
+    "pos": "phr.",
+    "vietnamese": "Theo quan điểm của tôi",
+    "example": "From my point of view, social media has made people more connected yet also more anxious.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "frəm maɪ pɔɪnt əv vju",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "In my opinion",
+      "As far as I'm concerned",
+      "I'd say that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nêu ý kiến cá nhân, phù hợp cả Speaking và Writing trang trọng. Tránh dùng quá nhiều lần liên tiếp — hãy thay đổi với 'In my opinion', 'I'd argue that' để tăng điểm Lexical Resource."
+  },
+  {
+    "id": 2820,
+    "word": "it's a matter of",
+    "pos": "phr.",
+    "vietnamese": "là vấn đề của / tùy thuộc vào",
+    "example": "Improving air quality in big cities is not impossible; it's a matter of political will and investment in clean technology.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪts ə ˈmætər əv",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "it comes down to",
+      "it boils down to",
+      "it's all about"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để nhấn mạnh rằng điều gì đó là vấn đề then chốt hoặc đơn giản là câu chuyện của một yếu tố cụ thể. Thường đi với 'of + N/V-ing'. Register trung tính, hơi trang trọng. Tránh dùng với nghĩa 'chuyện không quan trọng' — nghĩa phổ biến nhất là 'vấn đề cốt lõi là...'."
+  },
+  {
+    "id": 2821,
+    "word": "I suppose it could",
+    "pos": "phr.",
+    "vietnamese": "Tôi cho rằng nó có thể (xảy ra)",
+    "example": "I suppose it could lead to stricter regulations if the public demands change.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "aɪ səˈpoʊz ɪt kʊd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "It might possibly",
+      "There's a chance it could",
+      "I suppose so"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để phỏng đoán thận trọng, thể hiện sự dè dặt — rất phù hợp trong Part 3. Register thân mật đến trung tính. Lưu ý: cấu trúc này hàm ý không chắc chắn cao; nếu muốn diễn đạt chắc chắn hơn, dùng 'I'm confident it will'."
+  },
+  {
+    "id": 2822,
+    "word": "more likely than not",
+    "pos": "phr.",
+    "vietnamese": "Nhiều khả năng là (có thể xảy ra)",
+    "example": "More likely than not, remote working will become the norm for office employees in the future.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "mɔr ˈlaɪkli ðən nɑt",
+    "source": "phrase",
+    "level": "C1",
+    "collocations": [
+      "It's probable that",
+      "Chances are",
+      "Nine times out of ten"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để phỏng đoán có xác suất cao, tạo ấn tượng tốt về Fluency và Coherence. Register trung tính đến hơi trang trọng. Đây là cụm idiommatic — phù hợp cho Speaking hơn là Writing học thuật."
+  },
+  {
+    "id": 2823,
+    "word": "it's only a matter of time",
+    "pos": "phr.",
+    "vietnamese": "Chỉ là vấn đề thời gian (sẽ xảy ra)",
+    "example": "With how fast AI is developing, it's only a matter of time before it replaces many jobs.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪts ˈoʊnli ə ˈmætər əv taɪm",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "It won't be long before",
+      "Sooner or later",
+      "The wait is inevitable"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng khi bạn tin rằng điều gì đó chắc chắn sẽ xảy ra, chỉ chờ thời điểm. Rất tự nhiên trong Part 3 khi nói về xu hướng tương lai. Register trung tính. Lưu ý: thường dùng cho những thay đổi lớn, không phù hợp với sự việc nhỏ hàng ngày."
+  },
+  {
+    "id": 2824,
+    "word": "there's a growing trend",
+    "pos": "phr.",
+    "vietnamese": "Có một xu hướng ngày càng tăng",
+    "example": "There's a growing trend among young people in Vietnam to start their own businesses early.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ðɛrz ə groʊɪŋ trɛnd",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "There's an increasing tendency",
+      "People are increasingly doing",
+      "There's a rising trend"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để mô tả xu hướng xã hội đang gia tăng, lý tưởng cho Part 3. Register trung tính đến trang trọng, dùng được cả Writing. Phân biệt với 'There's a trend' (xu hướng chung) — thêm 'growing' nhấn mạnh sự gia tăng."
+  },
+  {
+    "id": 2825,
+    "word": "by comparison",
+    "pos": "phr.",
+    "vietnamese": "So sánh lại / đối chiếu lại",
+    "example": "Public transport in Hanoi is still underdeveloped. By comparison, Bangkok has invested heavily in its BTS system.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "baɪ kəmˈpɛrəsən",
+    "source": "phrase",
+    "level": "B2",
+    "collocations": [
+      "In contrast",
+      "By contrast",
+      "Compared to that"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để so sánh hai đối tượng hoặc giai đoạn, rất hữu ích khi so sánh quá khứ và hiện tại trong Part 3. Register trung tính đến trang trọng. Lưu ý: cần có hai đối tượng rõ ràng để so sánh; không dùng khi chỉ bàn về một đối tượng."
+  },
+  {
+    "id": 2826,
+    "word": "in recent years",
+    "pos": "phr.",
+    "vietnamese": "Trong những năm gần đây",
+    "example": "In recent years, Vietnam has seen a dramatic rise in internet usage among elderly people.",
+    "topic": "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views",
+    "category": "ph-sp-part3",
+    "ipa": "ɪn ˈrisənt jɪrz",
+    "source": "phrase",
+    "level": "B1",
+    "collocations": [
+      "Over the past few years",
+      "Lately",
+      "In the last decade"
+    ],
+    "family": [],
+    "skill": "speaking",
+    "note": "Dùng để giới thiệu thay đổi hoặc xu hướng trong thời gian qua, cực kỳ hữu ích cho câu hỏi so sánh quá khứ – hiện tại. Register trung tính, dùng được cả Writing. Thường đi với thì hiện tại hoàn thành (has/have + V3/V-ed)."
   }
 ];

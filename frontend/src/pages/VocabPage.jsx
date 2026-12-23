@@ -23,12 +23,20 @@ const QUEUE_ADD_MAX = 100   // mỗi từ một request — giới hạn để k
 
 const GROUPS = [
   { id: 'all', label: 'Tất cả', desc: 'Toàn bộ kho từ. Lọc theo band, bộ từ hoặc tìm trực tiếp để ra đúng từ cần học.' },
+  { id: 'phrase', label: 'Cụm từ Writing & Speaking', desc: 'Cụm diễn đạt theo chức năng: mô tả biểu đồ (Task 1), lập luận (Task 2) và nói tự nhiên (Speaking). Mỗi cụm có ghi chú khi nào nên dùng.' },
   { id: 'mine', label: 'Từ đã lưu', desc: 'Từ và cụm bạn bôi đen để lưu khi luyện Reading / Writing.' },
   { id: 'awl', label: 'Học thuật AWL', desc: 'Academic Word List – 570 họ từ học thuật cốt lõi của IELTS Academic, học theo sublist 1 → 10 (sublist 1 phổ biến nhất).' },
   { id: 'topic', label: 'Chủ đề IELTS 7+', desc: 'Từ và cụm từ C1–C2 theo các chủ đề hay ra trong Writing Task 2 và Speaking Part 3.' },
   { id: 'nawl', label: 'NAWL', desc: 'New Academic Word List – bổ sung các từ học thuật thường gặp mà AWL chưa có.' },
   { id: 'basic', label: 'Nền tảng', desc: 'Bộ từ vựng cơ bản theo chủ đề quen thuộc.' },
 ]
+// Nhóm cụm từ chia chip chủ đề theo kỹ năng
+const PHRASE_SECTIONS = [
+  ['Writing Task 1', 'ph-t1-'],
+  ['Writing Task 2', 'ph-t2-'],
+  ['Speaking', 'ph-sp-'],
+]
+
 const STATUS = [
   { id: 'all', label: 'Tất cả' },
   { id: 'new', label: 'Chưa học' },
@@ -386,21 +394,29 @@ export default function VocabPage({ onBack }) {
             <p className="vp-group-desc">{activeGroup.desc}</p>
 
             {groupCats.length > 1 && (
-              <div className="vp-cat-chips">
+              <div className={`vp-cat-chips${group === 'phrase' ? ' vp-cat-chips--sections' : ''}`}>
                 <button className={`vp-cchip${!category ? ' active' : ''}`} onClick={() => setCategory(null)}>Tất cả chủ đề</button>
-                {groupCats.map(c => {
+                {(group === 'phrase'
+                  ? PHRASE_SECTIONS.map(([title, prefix]) => [title, groupCats.filter(c => c.id.startsWith(prefix))])
+                  : [[null, groupCats]]
+                ).map(([title, cats]) => (
+                <div key={title || 'all'} className="vp-cat-section">
+                {title && <span className="vp-cat-section-title">{title}</span>}
+                {cats.map(c => {
                   const st = catStats[c.id] || { total: 0, learned: 0 }
                   const pct = st.total ? Math.round((st.learned / st.total) * 100) : 0
                   return (
                     <button key={c.id} className={`vp-cchip${category === c.id ? ' active' : ''}`}
                       onClick={() => setCategory(category === c.id ? null : c.id)}
                       title={`${st.total} từ · đã thuộc ${st.learned}`}>
-                      {c.label}
+                      {title ? c.label.split(' · ').pop() : c.label}
                       <span className="vp-cchip-n">{catCounts[c.id] || 0}</span>
                       <i className="vp-cchip-bar" style={{ width: `${pct}%` }} />
                     </button>
                   )
                 })}
+                </div>
+                ))}
               </div>
             )}
 

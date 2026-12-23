@@ -13,6 +13,7 @@ export default function WordRow({ word, onClick, inQueue, learned }) {
       </span>
       <span className="vp-row-viet">{word.vietnamese}</span>
       <span className="vp-row-meta">
+        {word.skill && <span className={`vp-skill vp-skill--${word.skill}`}>{word.skill === 'speaking' ? 'Speaking' : 'Writing'}</span>}
         <span className="vp-row-cat">{categoryLabel(word.category)}</span>
         <BandBadge word={word} />
         {learned && <span className="vp-card-learned" title="Đã thuộc"><IconCheck size={12} sw={2.6} /></span>}

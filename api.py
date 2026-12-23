@@ -3640,7 +3640,8 @@ async def vocab_check_sentence(request: Request, caller: dict = Depends(require_
     try:
         result = await run_in_threadpool(
             vocab_ai.check_sentence, _writing_llm(), word[:80],
-            str(body.get("pos") or "")[:20], str(body.get("vietnamese") or "")[:200], sentence)
+            str(body.get("pos") or "")[:20], str(body.get("vietnamese") or "")[:200], sentence,
+            str(body.get("skill") or "")[:10])
     except Exception as e:
         raise HTTPException(502, f"Không chấm được câu: {e}")
     try:

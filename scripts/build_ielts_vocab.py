@@ -68,6 +68,37 @@ TOPICS = [  # id, tiếng Việt, mô tả cho AI
     ("culture-ielts", "Văn hoá & Toàn cầu", "culture, tradition, language and globalisation"),
 ]
 TOPIC_SIZE = 40
+
+PHRASE_SETS = [  # id, tiếng Việt, kỹ năng, mô tả cho AI
+    ("ph-t1-intro", "Task 1 · Mở bài & Overview", "writing",
+     "IELTS Writing Task 1: paraphrasing the task in the introduction and writing the overview (main features)"),
+    ("ph-t1-trend", "Task 1 · Mô tả xu hướng", "writing",
+     "IELTS Writing Task 1: describing trends over time — rises, falls, fluctuations, peaks, stability, speed and size of change"),
+    ("ph-t1-compare", "Task 1 · So sánh & tỉ lệ", "writing",
+     "IELTS Writing Task 1: comparing figures, proportions and rankings (fractions, percentages, largest/smallest share)"),
+    ("ph-t1-process", "Task 1 · Quy trình & bản đồ", "writing",
+     "IELTS Writing Task 1: describing a process (stages, sequence, passive forms) and changes on maps"),
+    ("ph-t2-opinion", "Task 2 · Nêu quan điểm", "writing",
+     "IELTS Writing Task 2: stating and strengthening an opinion, agreeing/disagreeing, writing the thesis"),
+    ("ph-t2-argue", "Task 2 · Lập luận, nhượng bộ & nói giảm", "writing",
+     "IELTS Writing Task 2: developing arguments, conceding the other side, hedging and qualifying claims"),
+    ("ph-t2-cause", "Task 2 · Nguyên nhân, hệ quả & giải pháp", "writing",
+     "IELTS Writing Task 2: explaining causes, effects, problems and proposing solutions"),
+    ("ph-t2-link", "Task 2 · Liên kết, ví dụ & kết luận", "writing",
+     "IELTS Writing Task 2: linking ideas, adding and contrasting, giving examples, concluding"),
+    ("ph-sp-time", "Speaking · Mua thời gian & câu đệm", "speaking",
+     "IELTS Speaking: natural ways to buy time, react to a question, self-correct and fill pauses"),
+    ("ph-sp-opinion", "Speaking · Nêu ý kiến tự nhiên", "speaking",
+     "IELTS Speaking: giving personal opinions, preferences and feelings naturally in conversation"),
+    ("ph-sp-idiom", "Speaking · Thành ngữ thông dụng", "speaking",
+     "IELTS Speaking: common, natural English idioms and informal expressions that native speakers really use (not outdated ones)"),
+    ("ph-sp-part2", "Speaking · Kể chuyện Part 2", "speaking",
+     "IELTS Speaking Part 2: telling a story, describing a person/place/experience, sequencing and reflecting"),
+    ("ph-sp-part3", "Speaking · Suy đoán & khái quát Part 3", "speaking",
+     "IELTS Speaking Part 3: generalising, speculating about the future, comparing past and present, giving balanced views"),
+]
+PHRASE_SIZE = 30
+SKILL_LABEL = {"writing": "Writing", "speaking": "Speaking"}
 # Sửa/bỏ từ chủ đề AI sinh sai (phát hiện khi rà mẫu)
 TOPIC_RENAME = {"renumerate": "remunerate"}
 TOPIC_DROP = {"sedentary indolence"}
@@ -303,6 +334,111 @@ def enrich(words: list, cache: dict) -> None:
         run_batches(todo, 12, do, "sinh nội dung")
 
 
+# ─── 3b. Cụm từ Writing & Speaking ──────────────────────────────────────────
+
+def phrase_list(cache: dict, existing: set) -> dict:
+    lists = cache.setdefault("phrases", {})
+    todo = [t for t in PHRASE_SETS if t[0] not in lists]
+
+    def do(batch):
+        for pid, _vi, skill, desc in batch:
+            style = ("formal written academic English" if skill == "writing"
+                     else "natural spoken English (fluent, informal but appropriate for an exam)")
+            data = llm_json(
+                f"List {PHRASE_SIZE + 10} useful English phrases (2-7 words) for this purpose: {desc}.\n"
+                f"Register: {style}. Level: what band 6.5-8 candidates use; mix common and more advanced ones.\n"
+                "Rules: complete, ready-to-use phrases (e.g. 'rose steadily to', 'it could be argued that', "
+                "'off the top of my head'); NO placeholders like sb/sth/X/...; no single words; "
+                "no over-used clichés that examiners dislike (e.g. 'in a nutshell', 'last but not least', "
+                "'every coin has two sides', 'raining cats and dogs').\n"
+                'Return JSON: {"phrases": ["...", "..."]}',
+                max_tokens=1500, temperature=0.5)
+            items = [re.sub(r"\s+", " ", str(x)).strip(" .,;") for x in data.get("phrases") or []]
+            items = [x for x in items if 2 <= len(x.split()) <= 8 and not re.search(r"\b(sb|sth|X)\b|\.\.\.|…|/", x)]
+            with _lock:
+                lists[pid] = items
+        save_cache(cache)
+
+    run_batches(todo, 1, do, "cụm từ")
+    out, seen = {}, set(existing)
+    for pid, *_ in PHRASE_SETS:
+        lst = []
+        for x in map(_lower_first, lists.get(pid, [])):
+            if x.lower() not in seen:
+                seen.add(x.lower())
+                lst.append(x)
+        out[pid] = lst[:PHRASE_SIZE]
+    return out
+
+
+def _apos(s: str) -> str:
+    return (s or "").lower().replace("’", "'")
+
+
+def phrase_example_ok(entry: dict, phrase: str) -> bool:
+    """Câu ví dụ phải chứa NGUYÊN cụm (bài Điền từ đục lỗ đúng cụm này)."""
+    return _apos(phrase) in _apos(entry.get("example"))
+
+
+def _lower_first(x: str) -> str:
+    """'Generally speaking' → 'generally speaking'; giữ 'I', "I'm", "I'd"…"""
+    first = x.split(" ", 1)[0]
+    return x if re.match(r"^I($|')", first) else x[:1].lower() + x[1:]
+
+
+def enrich_phrases(phrases: dict, cache: dict) -> None:
+    store = cache.setdefault("phrase_entries", {})
+    for k in [k for k, e in store.items() if not phrase_example_ok(e, k.split("|", 1)[1])]:
+        del store[k]  # mục cũ không đạt kiểm tra mới → sinh lại
+    meta = {pid: (skill, desc) for pid, _vi, skill, desc in PHRASE_SETS}
+
+    def do(batch):
+        pid = batch[0][0]
+        skill, desc = meta[pid]
+        data = llm_json(
+            f"For each English phrase below (used for: {desc}), write a learner's entry for Vietnamese IELTS students.\n"
+            "- \"vietnamese\": concise, accurate Vietnamese meaning (max ~12 words)\n"
+            f"- \"example\": ONE natural example {'sentence from a high-scoring IELTS essay/report' if skill == 'writing' else 'answer an IELTS Speaking candidate might say'} "
+            "(12-30 words) containing the phrase EXACTLY as written, word for word and uninterrupted (do not insert words inside it or change its tense)\n"
+            "- \"note\": VIETNAMESE, 1-2 sentences: when/how to use it, its register (trang trọng/thân mật), "
+            "and a common mistake or what to avoid (e.g. idioms are for Speaking, not Writing)\n"
+            "- \"alternatives\": 1-3 similar phrases with the same function\n"
+            "- \"level\": CEFR level of the phrase: B1, B2, C1 or C2\n"
+            'Return JSON: {"items": [{"phrase": "...", "vietnamese": "...", "example": "...", "note": "...", '
+            '"alternatives": ["..."], "level": "B2"}]}\n\n'
+            + json.dumps([x for _p, x in batch], ensure_ascii=False),
+            max_tokens=4500, temperature=0.3)
+        by = {str(x.get("phrase") or "").lower().strip(" .,;"): x for x in data.get("items") or [] if isinstance(x, dict)}
+        for _p, x in batch:
+            e = by.get(x.lower())
+            if (not e or not e.get("vietnamese") or not e.get("note") or not phrase_example_ok(e, x)
+                    or FOREIGN_SCRIPT.search(json.dumps(e, ensure_ascii=False))):
+                continue
+            with _lock:
+                store[f"{pid}|{x.lower()}"] = {
+                    "pos": "phr.",
+                    "vietnamese": re.sub(r"\s+", " ", str(e["vietnamese"])).strip(),
+                    "example": re.sub(r"\s+", " ", str(e["example"])).strip(),
+                    "note": re.sub(r"\s+", " ", str(e["note"])).strip(),
+                    "collocations": [str(c).strip() for c in (e.get("alternatives") or []) if str(c).strip()][:3],
+                    "family": [],
+                    "level": e.get("level") if e.get("level") in ("B1", "B2", "C1", "C2") else "B2",
+                }
+        save_cache(cache)
+
+    for rnd in range(3):
+        todo = [(pid, x) for pid, lst in phrases.items() for x in lst if f"{pid}|{x.lower()}" not in store]
+        if not todo:
+            break
+        print(f"  vòng {rnd + 1}: {len(todo)} cụm cần sinh", flush=True)
+        # lô theo từng mục (cùng ngữ cảnh), 10 cụm/lô
+        batches = []
+        for pid in phrases:
+            items = [t for t in todo if t[0] == pid]
+            batches += [items[i:i + 10] for i in range(0, len(items), 10)]
+        run_batches(batches, 1, lambda b: do(b[0]), "nội dung cụm từ")
+
+
 # ─── 4. Cấp độ cho bộ "Nền tảng" ────────────────────────────────────────────
 
 LEVELS = ("A2", "B1", "B2", "C1", "C2")
@@ -389,6 +525,12 @@ def main():
     enrich(all_new, cache)
     store = cache["entries"]
 
+    print("4) Cụm từ Writing & Speaking…", flush=True)
+    taken = existing | {x.lower() for tid in topics for x in topics[tid]}
+    phrases = phrase_list(cache, taken)
+    enrich_phrases(phrases, cache)
+    pstore = cache["phrase_entries"]
+
     vocab = list(old)
     # Giữ nguyên id đã phát hành (vocab_progress trỏ theo id): từ cũ lấy lại id cũ,
     # từ mới nhận id sau id lớn nhất — không bao giờ đánh số lại.
@@ -398,9 +540,9 @@ def main():
     categories = [{"id": "all", "label": "Tất cả", "group": "all", "count": None}]
     counts: dict = {}
 
-    def add(word, category, topic_en, source, **extra):
+    def add(word, category, topic_en, source, entry=None, **extra):
         nonlocal next_id
-        e = store.get(word.lower())
+        e = entry or store.get(word.lower())
         if not e:
             return
         key = (source, category, word.lower())
@@ -426,21 +568,30 @@ def main():
         for x in topics[tid]:
             add(x, tid, desc, "topic")
 
+    for pid, _vi, skill, desc in PHRASE_SETS:
+        for x in phrases[pid]:
+            e = pstore.get(f"{pid}|{x.lower()}")
+            if e:
+                add(x, pid, desc, "phrase", entry=e, skill=skill, note=e["note"])
+
     for s in range(1, 11):
         categories.append({"id": f"awl-{s}", "label": f"AWL – Sublist {s}", "group": "awl", "count": counts.get(f"awl-{s}", 0)})
     for p in range(1, NAWL_PARTS + 1):
         categories.append({"id": f"nawl-{p}", "label": f"NAWL – Phần {p}", "group": "nawl", "count": counts.get(f"nawl-{p}", 0)})
     for tid, vi, _d in TOPICS:
         categories.append({"id": tid, "label": vi, "group": "topic", "count": counts.get(tid, 0)})
+    for pid, vi, skill, _d in PHRASE_SETS:
+        categories.append({"id": pid, "label": vi, "group": "phrase", "skill": skill, "count": counts.get(pid, 0)})
     for cid, vi in OLD_CATEGORY_LABELS.items():
         categories.append({"id": cid, "label": vi, "group": "basic",
                            "count": sum(1 for w in old if w["category"] == cid)})
 
+    vocab.sort(key=lambda w: w["id"])
     header = (
         "// Sinh bởi scripts/build_ielts_vocab.py — sửa ở script rồi chạy lại, không chỉnh tay.\n"
         "// Danh sách từ: Academic Word List (Coxhead, 2000); New Academic Word List 1.2\n"
         "// (Browne, Culligan & Phillips, CC BY-SA 4.0, newgeneralservicelist.com); từ chủ đề IELTS.\n"
-        "// Nghĩa, câu ví dụ, collocation do AI sinh. source: basic | awl | nawl | topic.\n"
+        "// Nghĩa, câu ví dụ, collocation, cụm từ Writing/Speaking do AI sinh. source: basic | awl | nawl | topic | phrase.\n"
     )
     DEST.write_text(
         header
@@ -448,8 +599,7 @@ def main():
         + "export const vocabulary = " + json.dumps(vocab, ensure_ascii=False, indent=2) + ";\n",
         "utf-8")
 
-    vocab.sort(key=lambda w: w["id"])
-    missing = len(all_new) - (len(vocab) - 635)
+    missing = len(all_new) + sum(len(v) for v in phrases.values()) - (len(vocab) - 635)
     print(f"Xong: {len(vocab)} từ (mới {len(vocab) - 635}, thiếu {missing}). Ghi {DEST.relative_to(ROOT)}")
     if unfixed:
         print("Các trường chưa sửa được dính chữ:")

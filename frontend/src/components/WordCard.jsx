@@ -13,6 +13,7 @@ export default function WordCard({ word, onClick, inQueue, learned }) {
       <p className="vp-card-pos">
         {word.pos}
         <BandBadge word={word} />
+        {word.skill && <span className={`vp-skill vp-skill--${word.skill}`}>{word.skill === 'speaking' ? 'Speaking' : 'Writing'}</span>}
       </p>
       <p className="vp-card-viet">{word.vietnamese}</p>
       <div className="vp-card-foot">
