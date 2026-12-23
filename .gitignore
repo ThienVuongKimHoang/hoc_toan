@@ -40,3 +40,6 @@ CLAUDE.md
 
 # Cache AI của scripts/build_ielts_vocab.py
 scripts/data/vocab_cache.json
+
+# Audio bài nghe Listening do AI tạo (volume trên server)
+listening_audio/

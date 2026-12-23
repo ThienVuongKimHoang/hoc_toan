@@ -382,6 +382,24 @@ CREATE TABLE IF NOT EXISTS reading_attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_reading_attempts_passage ON reading_attempts(passage_id, created_at);
 
+-- Luyện Listening IELTS: mỗi đề AI sinh ra (data = kịch bản + câu hỏi + đáp án + tên file audio) và các lần nộp.
+CREATE TABLE IF NOT EXISTS listening_tests (
+    id          SERIAL      PRIMARY KEY,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    data        JSONB       NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_listening_tests_user ON listening_tests(user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS listening_attempts (
+    id          SERIAL      PRIMARY KEY,
+    test_id     INT         NOT NULL REFERENCES listening_tests(id) ON DELETE CASCADE,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    answers     JSONB       NOT NULL,
+    result      JSONB       NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_listening_attempts_test ON listening_attempts(test_id, created_at);
+
 -- Luyện Writing IELTS (thử nghiệm riêng tư cùng tài khoản với "Ôn luyện IELTS"):
 -- mỗi đề AI sinh ra là 1 dòng writing_prompts (data = đề + biểu đồ + các bước luyện),
 -- mỗi lần chấm 1 câu lẻ hoặc cả bài là 1 dòng writing_attempts.
@@ -2799,6 +2817,74 @@ def delete_reading_passage(user_id, passage_id: int) -> bool:
             n = cur.rowcount
         conn.commit()
     return n > 0
+
+
+# ── Luyện Listening IELTS ───────────────────────────────────────────────────────
+
+def create_listening_test(user_id, data: dict) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("INSERT INTO listening_tests(user_id, data) VALUES(%s, %s) RETURNING *",
+                        (user_id, json.dumps(data, ensure_ascii=False)))
+            row = dict(cur.fetchone())
+        conn.commit()
+    return {"id": row["id"], "data": row["data"], "createdAt": _iso(row["created_at"]), "attempts": []}
+
+
+def list_listening_tests(user_id, limit: int = 100) -> list:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                SELECT t.id, t.created_at, t.data->>'title' AS title, t.data->>'topic' AS topic,
+                       t.data->>'mode' AS mode, (t.data->>'total')::int AS total,
+                       (SELECT a.result FROM listening_attempts a WHERE a.test_id = t.id
+                         ORDER BY a.created_at DESC LIMIT 1) AS last_result
+                  FROM listening_tests t WHERE t.user_id = %s
+                 ORDER BY t.created_at DESC LIMIT %s
+            """, (user_id, limit))
+            rows = cur.fetchall()
+    return [{"id": r["id"], "createdAt": _iso(r["created_at"]), "title": r["title"] or "",
+             "topic": r["topic"] or "", "mode": r["mode"] or "full", "total": r["total"],
+             "lastScore": (r["last_result"] or {}).get("score"),
+             "lastBand": (r["last_result"] or {}).get("band")} for r in rows]
+
+
+def get_listening_test(user_id, test_id: int) -> Optional[dict]:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM listening_tests WHERE id=%s AND user_id=%s", (test_id, user_id))
+            row = cur.fetchone()
+            if not row:
+                return None
+            cur.execute("SELECT * FROM listening_attempts WHERE test_id=%s AND user_id=%s ORDER BY created_at",
+                        (test_id, user_id))
+            attempts = cur.fetchall()
+    row = dict(row)
+    return {"id": row["id"], "data": row["data"], "createdAt": _iso(row["created_at"]),
+            "attempts": [{"id": a["id"], "answers": a["answers"], "result": a["result"],
+                          "createdAt": _iso(a["created_at"])} for a in attempts]}
+
+
+def add_listening_attempt(user_id, test_id: int, answers: dict, result: dict) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                INSERT INTO listening_attempts(test_id, user_id, answers, result)
+                VALUES(%s, %s, %s, %s) RETURNING *
+            """, (test_id, user_id, json.dumps(answers, ensure_ascii=False), json.dumps(result, ensure_ascii=False)))
+            a = dict(cur.fetchone())
+        conn.commit()
+    return {"id": a["id"], "answers": a["answers"], "result": a["result"], "createdAt": _iso(a["created_at"])}
+
+
+def delete_listening_test(user_id, test_id: int) -> Optional[dict]:
+    """Xoá đề, trả lại data (để xoá file audio) hoặc None nếu không có."""
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("DELETE FROM listening_tests WHERE id=%s AND user_id=%s RETURNING data", (test_id, user_id))
+            row = cur.fetchone()
+        conn.commit()
+    return row["data"] if row else None
 
 
 # ── Admin config ───────────────────────────────────────────────────────────────

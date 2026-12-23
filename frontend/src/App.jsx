@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { ROLES, hasAdminAccess, hasTeacherAccess, hasVocabAccess, hasWritingAccess, hasReadingAccess, authHeaders, getToken } from './auth/mockUsers.js'
+import { ROLES, hasAdminAccess, hasTeacherAccess, hasVocabAccess, hasWritingAccess, hasReadingAccess, hasListeningAccess, authHeaders, getToken } from './auth/mockUsers.js'
 import Header from './components/Header.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -27,6 +27,7 @@ import WhiteboardPage from './pages/WhiteboardPage.jsx'
 const VocabPage = lazy(() => import('./pages/VocabPage.jsx'))
 import WritingPracticePage from './pages/WritingPracticePage.jsx'
 const ReadingPracticePage = lazy(() => import('./pages/ReadingPracticePage.jsx'))
+const ListeningPracticePage = lazy(() => import('./pages/ListeningPracticePage.jsx'))
 import ImageConvertPage from './pages/ImageConvertPage.jsx'
 import { startEventStream, stopEventStream } from './realtime/eventStream.js'
 import { startVersionWatch } from './realtime/appVersion.js'
@@ -90,6 +91,7 @@ function parseHash() {
   if (hash === 'tools/vocab') return { view: 'vocab-page', examId: null, classId: null }
   if (hash === 'tools/writing') return { view: 'writing-page', examId: null, classId: null }
   if (hash === 'tools/reading') return { view: 'reading-page', examId: null, classId: null }
+  if (hash === 'tools/listening') return { view: 'listening-page', examId: null, classId: null }
   if (hash === 'tools/image-convert') return { view: 'image-convert-page', examId: null, classId: null }
   if (hash === 'tools/whiteboard') return { view: 'whiteboard-page', examId: null, classId: null }
   if (hash.startsWith('tools/whiteboard/')) {
@@ -399,6 +401,7 @@ export default function App() {
   const goVocabPage = () => { setHash('tools/vocab'); setView('vocab-page') }
   const goWritingPage = () => { setHash('tools/writing'); setView('writing-page') }
   const goReadingPage = () => { setHash('tools/reading'); setView('reading-page') }
+  const goListeningPage = () => { setHash('tools/listening'); setView('listening-page') }
   const goImageConvertPage = () => { setHash('tools/image-convert'); setView('image-convert-page') }
 
   // Sảnh chờ thi — không yêu cầu đăng nhập (auth xử lý trong ExamTakePage)
@@ -502,6 +505,7 @@ export default function App() {
       onGoVocab={goVocabPage}
       onGoWriting={goWritingPage}
       onGoReading={goReadingPage}
+      onGoListening={goListeningPage}
       onGoImageConvert={goImageConvertPage}
     />
   )
@@ -762,6 +766,23 @@ export default function App() {
         {header}
         <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#475569' }}>Đang tải…</div>}>
           <ReadingPracticePage onBack={() => { setHash(''); setView('home') }} />
+        </Suspense>
+      </>
+    )
+  }
+
+  if (view === 'listening-page') {
+    if (!user) return (
+      <>{header}<AccessDenied message="Bạn cần đăng nhập để truy cập trang này." onGoHome={goHome} onGoLogin={goLogin} isLoggedIn={false} /></>
+    )
+    if (!hasListeningAccess(user)) return (
+      <>{header}<AccessDenied message="Tính năng đang trong giai đoạn thử nghiệm riêng tư." onGoHome={goHome} onGoLogin={goLogin} isLoggedIn={true} /></>
+    )
+    return (
+      <>
+        {header}
+        <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#475569' }}>Đang tải…</div>}>
+          <ListeningPracticePage onBack={() => { setHash(''); setView('home') }} />
         </Suspense>
       </>
     )

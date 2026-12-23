@@ -67,10 +67,17 @@ import speaking_grading as speaking
 import vocab_ai
 import writing_practice
 import reading_practice
+import listening_practice
+import threading
+import traceback
 from starlette.concurrency import run_in_threadpool
 
 # task_id → {"status": pending|running|done|error, "progress": [...], "result": ..., "error": ...}
 TASKS: dict[str, dict] = {}
+
+# job_id → {"userId", "status": running|done|error, "progress", "message", "testId", "error", "created"}
+# Tạo 1 đề Listening mất 2–3 phút (AI + giọng đọc) nên chạy nền, client hỏi tiến độ.
+LISTENING_JOBS: dict[str, dict] = {}
 
 # Cache trong RAM các IP bị cấm, nạp lại khi khởi động + mỗi lần super_admin ban/unban
 BANNED_IPS: set[str] = set()
@@ -341,6 +348,9 @@ async def _sweeper_loop():
                 if v.get("status") in ("done", "error") and v.get("created", 0) < cutoff
             ]:
                 TASKS.pop(tid, None)
+            for jid in [k for k, v in LISTENING_JOBS.items()
+                        if v.get("status") != "running" and v.get("created", 0) < cutoff]:
+                LISTENING_JOBS.pop(jid, None)
         except Exception:
             pass
 
@@ -3755,6 +3765,105 @@ async def reading_submit(pid: int, request: Request, caller: dict = Depends(requ
     result = reading_practice.grade(p["data"], answers)
     db.add_reading_attempt(caller["id"], pid, answers, result, seconds)
     return _reading_or_404(caller, pid)       # đã có lần nộp → trả bản đầy đủ đáp án
+
+
+# ─── Luyện Listening IELTS ──────────────────────────────────────────────────
+
+LISTENING_MODES = {"full", "1", "2", "3", "4"}
+
+
+def _listening_or_404(caller: dict, tid: int) -> dict:
+    t = db.get_listening_test(caller["id"], tid)
+    if not t:
+        raise HTTPException(404, "Không tìm thấy đề nghe.")
+    return t
+
+
+def _listening_view(t: dict) -> dict:
+    """Chưa nộp lần nào → giấu đáp án, giải thích và lời thoại."""
+    return t if t["attempts"] else {**t, "data": listening_practice.public_view(t["data"])}
+
+
+def _listening_job(job_id: str, user_id, mode: str, topic: str):
+    job = LISTENING_JOBS[job_id]
+
+    def progress(pct: int, msg: str):
+        job["progress"], job["message"] = pct, msg
+
+    try:
+        data = listening_practice.generate(_writing_llm, mode, topic, progress)
+        job["testId"] = db.create_listening_test(user_id, data)["id"]
+        job["status"], job["progress"], job["message"] = "done", 100, "Xong"
+    except Exception as e:
+        traceback.print_exc()
+        job["status"], job["error"] = "error", str(e) or e.__class__.__name__
+
+
+@app.get("/api/listening/tests")
+async def listening_list(caller: dict = Depends(require_ielts_beta_user)):
+    return db.list_listening_tests(caller["id"])
+
+
+@app.post("/api/listening/tests")
+async def listening_create(request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    body = await request.json()
+    mode = str(body.get("mode") or "full")
+    if mode not in LISTENING_MODES:
+        raise HTTPException(400, "Chế độ không hợp lệ.")
+    uid = str(caller["id"])
+    running = next((k for k, v in LISTENING_JOBS.items() if v["userId"] == uid and v["status"] == "running"), None)
+    if running:            # mỗi người 1 đề đang tạo — trả lại job cũ để tab mới theo dõi tiếp
+        return {"jobId": running}
+    job_id = uuid.uuid4().hex
+    LISTENING_JOBS[job_id] = {"userId": uid, "status": "running", "progress": 0, "message": "Đang bắt đầu…",
+                              "testId": None, "error": None, "created": time.time()}
+    threading.Thread(target=_listening_job, daemon=True,
+                     args=(job_id, caller["id"], mode, str(body.get("topicHint") or "")[:120])).start()
+    return {"jobId": job_id}
+
+
+@app.get("/api/listening/jobs/{job_id}")
+async def listening_job_status(job_id: str, caller: dict = Depends(require_ielts_beta_user)):
+    job = LISTENING_JOBS.get(job_id)
+    if not job or job["userId"] != str(caller["id"]):
+        raise HTTPException(404, "Không tìm thấy tiến trình tạo đề (server có thể vừa khởi động lại).")
+    return {k: job[k] for k in ("status", "progress", "message", "testId", "error")}
+
+
+@app.get("/api/listening/tests/{tid}")
+async def listening_get(tid: int, caller: dict = Depends(require_ielts_beta_user)):
+    return _listening_view(_listening_or_404(caller, tid))
+
+
+@app.get("/api/listening/tests/{tid}/audio/{part}")
+async def listening_audio(tid: int, part: int, caller: dict = Depends(require_ielts_beta_user)):
+    """Audio đi qua API (cần đăng nhập) thay vì thư mục tĩnh — client tải bằng fetch có token."""
+    t = _listening_or_404(caller, tid)
+    p = next((x for x in t["data"].get("parts") or [] if x.get("part") == part), None)
+    path = listening_practice.AUDIO_DIR / str((p or {}).get("audio") or "")
+    if not p or not path.is_file():
+        raise HTTPException(404, "Không tìm thấy file nghe.")
+    return FileResponse(str(path), media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.delete("/api/listening/tests/{tid}")
+async def listening_delete(tid: int, caller: dict = Depends(require_ielts_beta_user)):
+    data = db.delete_listening_test(caller["id"], tid)
+    if data is None:
+        raise HTTPException(404, "Không tìm thấy đề nghe.")
+    for f in listening_practice.audio_files(data):
+        f.unlink(missing_ok=True)
+    return {"ok": True}
+
+
+@app.post("/api/listening/tests/{tid}/submit")
+async def listening_submit(tid: int, request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    body = await request.json()
+    answers = body.get("answers") if isinstance(body.get("answers"), dict) else {}
+    answers = {str(k)[:4]: str(v)[:60] for k, v in answers.items()}
+    t = _listening_or_404(caller, tid)
+    db.add_listening_attempt(caller["id"], tid, answers, listening_practice.grade(t["data"], answers))
+    return _listening_or_404(caller, tid)      # đã nộp → trả bản đầy đủ đáp án + lời thoại
 
 
 # ─── Luyện Writing IELTS — thử nghiệm riêng tư (cùng tài khoản "Ôn luyện IELTS") ──

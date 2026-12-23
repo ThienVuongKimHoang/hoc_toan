@@ -1,0 +1,86 @@
+/* Luyện Listening IELTS — dùng chung token/lớp wr-* (writing.css) và rd-* (reading.css), phần riêng ở đây */
+.li-tag { background: #EDE9FE; color: #5B21B6; }
+
+/* Tiến trình tạo đề */
+.li-job { display: flex; flex-direction: column; gap: 8px; }
+.li-job-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.92rem; color: var(--wr-navy); }
+.li-job-head b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.li-bar { height: 8px; background: var(--wr-soft); border-radius: 999px; overflow: hidden; }
+.li-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--wr-navy), #6366F1); border-radius: inherit; transition: width .6s ease; }
+.li-bar--grow { flex: 1; min-width: 120px; }
+.li-bar--grow span { transition: width .25s linear; }
+
+/* Màn hình trước khi nghe */
+.li-intro { background: #fff; border: 1px solid var(--wr-border); border-radius: 16px; padding: 22px 24px; max-width: 640px; margin: 10px auto; }
+.li-intro h2 { margin: 0 0 4px; font-size: 1.25rem; }
+.li-intro ul { margin: 14px 0; padding-left: 20px; line-height: 1.8; font-size: 0.93rem; }
+.li-intro .wr-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; }
+.li-check { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--wr-sub); margin: 4px 0 14px; cursor: pointer; }
+.li-check input { accent-color: var(--wr-navy); }
+
+/* Thanh phát khi đang thi (không tua được) */
+.li-player { position: sticky; top: 48px; z-index: 4; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: #0F172A; color: #fff; border-radius: 14px; padding: 12px 16px; margin: 6px 0 14px; box-shadow: 0 8px 24px -12px rgba(15, 23, 42, .5); }
+.li-player .li-bar { background: rgba(255, 255, 255, .15); }
+.li-player .li-bar span { background: var(--wr-gold); }
+.li-player-label { font-weight: 700; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 8px; }
+.li-count { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 0.95rem; color: var(--wr-gold); margin-left: auto; }
+.li-count.over { color: #FCA5A5; }
+.li-player .wr-btn--ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); padding: 6px 12px; }
+.li-live { width: 9px; height: 9px; border-radius: 50%; background: #EF4444; box-shadow: 0 0 0 0 rgba(239, 68, 68, .6); animation: li-pulse 1.4s infinite; }
+@keyframes li-pulse { 70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+@media (prefers-reduced-motion: reduce) { .li-live { animation: none; } }
+
+.li-audio-hidden { display: none; }
+.li-audio { width: 100%; margin: 4px 0 12px; position: sticky; top: 48px; z-index: 4; }
+
+/* Tab Part */
+.li-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.li-tab { border: 1.5px solid var(--wr-border); background: #fff; border-radius: 10px; padding: 7px 14px; font: inherit; font-weight: 700; font-size: 0.86rem; color: var(--wr-sub); cursor: pointer; }
+.li-tab small { font-weight: 500; opacity: .75; margin-left: 4px; }
+.li-tab.on { border-color: var(--wr-navy); background: var(--wr-navy); color: #fff; }
+.li-tab.live:not(.on) { border-color: #EF4444; color: #B91C1C; }
+
+.li-single { max-width: 820px; margin: 0 auto; }
+.li-single .rd-questions { max-height: none; position: static; overflow: visible; }
+.li-part-title { margin: 0 0 12px; font-size: 1.15rem; }
+.li-part-title span { font-size: 0.85rem; font-weight: 600; color: var(--wr-sub); margin-left: 8px; }
+
+/* Lời thoại (review) */
+.li-transcript h2 { font-family: inherit; }
+.li-line { margin: 0 0 4px; padding: 6px 10px; border-radius: 8px; line-height: 1.65; font-size: 0.95rem; cursor: pointer; color: #1E293B; transition: background .2s; }
+.li-line:hover { background: var(--wr-soft); }
+.li-line.on { background: #FEF3C7; }
+.li-speaker { display: block; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--wr-navy); margin: 8px 0 2px; }
+
+/* Form / ghi chú */
+.li-notes { border: 1.5px solid var(--wr-border); border-radius: 12px; padding: 14px 16px; background: #FFFDF7; }
+.li-notes-title { font-weight: 800; text-align: center; margin-bottom: 10px; font-size: 0.98rem; }
+.li-note-row { padding: 6px 8px; font-size: 0.93rem; line-height: 1.9; border-radius: 8px; border: 1.5px solid transparent; }
+.li-note-row.ok { background: #F0FDF4; border-color: #BBF7D0; }
+.li-note-row.bad { background: #FEF2F2; border-color: #FECACA; }
+.li-gap { display: inline-flex; align-items: center; gap: 4px; margin: 0 4px; }
+.li-gap b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--wr-navy); color: #fff; font-size: 0.72rem; }
+.li-gap .rd-blank { margin: 0; width: 140px; }
+.li-note-row .rd-feedback { line-height: 1.5; }
+
+.rd-q-n.li-n2 { flex-basis: auto; width: auto; padding: 0 8px; border-radius: 999px; }
+.li-options { list-style: none; }
+.li-match-q { margin: 0 0 6px; font-weight: 600; }
+
+/* Bản đồ */
+.li-map { margin: 0 0 14px; }
+.li-map figcaption { font-weight: 800; text-align: center; margin-bottom: 6px; font-size: 0.95rem; }
+.li-map svg { width: 100%; height: auto; display: block; }
+.li-map-site { fill: #F0FDF4; stroke: #86EFAC; stroke-width: 2; }
+.li-map-path { fill: #fff; stroke: #D1D5DB; stroke-dasharray: 4 4; }
+.li-map-place { fill: #E0EEFF; stroke: #93C5FD; }
+.li-map-letter { fill: #fff; stroke: var(--wr-navy); stroke-width: 1.5; }
+.li-map-dot { fill: var(--wr-navy); }
+.li-map-L { fill: #fff; font-weight: 800; font-size: 16px; }
+.li-map-name { fill: #1E3A8A; font-size: 12.5px; font-weight: 600; }
+.li-map-key { fill: #059669; font-size: 11px; font-weight: 700; }
+.li-map-gate path { stroke: #B45309; stroke-width: 2.5; fill: none; }
+.li-map-gate text { fill: #B45309; font-size: 12px; font-weight: 700; }
+.li-map-north path { stroke: #334155; stroke-width: 2; fill: none; }
+.li-map-north text { fill: #334155; font-size: 12px; font-weight: 800; }

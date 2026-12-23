@@ -160,3 +160,4 @@ export async function register({ name, email, password, grade }) {
 
 export const hasWritingAccess = hasIeltsAccess
 export const hasReadingAccess = hasIeltsAccess
+export const hasListeningAccess = hasIeltsAccess

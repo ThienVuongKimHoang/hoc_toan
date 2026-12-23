@@ -21,6 +21,11 @@ olefile==0.47
 groq==1.0.0
 httpx==0.28.1                     # HTTP client (groq SDK dùng)
 
+# ─── Luyện Listening: giọng đọc + ghép audio (không cần ffmpeg) ───
+edge-tts==7.4.2                   # giọng Anh/Úc/Mỹ/Ireland… của Microsoft
+miniaudio==1.73                   # giải mã mp3/wav → PCM
+lameenc==1.9.0                    # nén PCM → mp3
+
 # ─── Đăng nhập Google OAuth ───
 google-auth==2.39.0               # google.oauth2.id_token, google.auth.transport
 requests==2.32.3                  # google.auth.transport.requests cần

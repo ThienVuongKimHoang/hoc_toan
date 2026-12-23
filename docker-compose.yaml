@@ -30,6 +30,7 @@ services:
       - ./class_docs:/app/class_docs
       - ./src/output:/app/src/output
       - ./uploads:/app/uploads
+      - ./listening_audio:/app/listening_audio
     ports:
       # Chỉ mở ra localhost để debug — traffic thật đi qua Nginx (frontend) proxy /api/,
       # tránh lộ backend (docs, headers, IP-ban middleware bị bypass) ra ngoài.
