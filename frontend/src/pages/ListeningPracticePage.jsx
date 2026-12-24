@@ -20,6 +20,13 @@ const MODES = [
   ['4', 'Part 4', 'Bài giảng · điền ghi chú'],
 ]
 const MODE_LABEL = Object.fromEntries(MODES.map(([id, label]) => [id, label]))
+// Độ khó — khớp listening_practice.LEVELS ở server
+const LEVELS = [
+  ['standard', 'Cơ bản', 'Band 5.5–6.5 · đáp án có thể nhắc lại, đọc chậm hơn'],
+  ['hard', 'Chuẩn', 'Band 7–7.5 · như đề Cambridge: nói 1 lần, nhiều bẫy, câu hỏi diễn đạt khác'],
+  ['expert', 'Nâng cao', 'Band 8+ · khó hơn đề thật: nhanh hơn, bẫy gần như mọi câu, gần như không trùng chữ'],
+]
+const LEVEL_LABEL = Object.fromEntries(LEVELS.map(([id, label]) => [id, label]))
 const TYPE_LABEL = {
   notes: 'Điền form / ghi chú', mcq: 'Trắc nghiệm A–C', multi: 'Chọn 2 đáp án',
   matching: 'Ghép nối', map: 'Điền nhãn bản đồ',
@@ -50,6 +57,7 @@ export default function ListeningPracticePage({ onBack }) {
   const [list, setList] = useState(null)
   const [openId, setOpenId] = useState(null)
   const [mode, setMode] = useState(() => localStorage.getItem('listening_mode') || 'full')
+  const [level, setLevel] = useState(() => localStorage.getItem('listening_level') || 'hard')
   const [topic, setTopic] = useState('')
   const [job, setJob] = useState(null)          // { id, progress, message }
   const [error, setError] = useState('')
@@ -91,7 +99,7 @@ export default function ListeningPracticePage({ onBack }) {
   const create = async () => {
     setError('')
     try {
-      const { jobId } = await ls.createTest(mode, mode === 'full' ? '' : topic.trim())
+      const { jobId } = await ls.createTest(mode, mode === 'full' ? '' : topic.trim(), level)
       localStorage.setItem(JOB_KEY, jobId)
       setJob({ id: jobId, progress: 0, message: 'Đang bắt đầu…' })
       setTopic('')
@@ -130,6 +138,16 @@ export default function ListeningPracticePage({ onBack }) {
               </label>
             ))}
           </div>
+          <div className="rd-types">
+            <span>Độ khó</span>
+            {LEVELS.map(([id, label, desc]) => (
+              <label key={id} className={`rd-type ${level === id ? 'on' : ''}`} title={desc}>
+                <input type="radio" name="li-level" checked={level === id} disabled={!!job}
+                  onChange={() => { setLevel(id); localStorage.setItem('listening_level', id) }} />
+                {label} <small className="rd-level-desc">{desc}</small>
+              </label>
+            ))}
+          </div>
           {mode !== 'full' && (
             <div className="wr-topic">
               <label htmlFor="li-topic">Tình huống / chủ đề <span>(không bắt buộc)</span></label>
@@ -142,7 +160,7 @@ export default function ListeningPracticePage({ onBack }) {
             <div className="li-job">
               <div className="li-job-head"><Spinner /> {job.message} <b>{job.progress}%</b></div>
               <div className="li-bar"><span style={{ width: `${Math.max(3, job.progress)}%` }} /></div>
-              <div className="wr-muted-sm">AI viết kịch bản, ra câu hỏi, tự làm thử để loại câu mơ hồ rồi thu âm — đề đầy đủ mất khoảng 2–3 phút.
+              <div className="wr-muted-sm">AI viết kịch bản, ra câu hỏi, tự làm thử để loại câu mơ hồ rồi thu âm — đề đầy đủ mất khoảng 2–4 phút.
                 Có thể rời trang, quay lại sẽ theo dõi tiếp.</div>
             </div>
           ) : (
@@ -164,7 +182,7 @@ export default function ListeningPracticePage({ onBack }) {
                         <span className="wr-tag li-tag">{MODE_LABEL[t.mode] || 'Listening'}</span>
                         <span className="wr-history-text">
                           <strong style={{ textTransform: 'none' }}>{t.title}</strong>
-                          <span>{t.total} câu · {t.topic}</span>
+                          <span>{t.total} câu{t.level ? ` · ${LEVEL_LABEL[t.level] || t.level}` : ''} · {t.topic}</span>
                         </span>
                         <span className="wr-history-meta">
                           {t.lastScore != null ? <><span>{t.lastScore}/{t.total}</span><BandChip band={t.lastBand} size="sm" /></> : <span>Chưa làm</span>}

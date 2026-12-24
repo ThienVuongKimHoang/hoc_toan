@@ -2836,7 +2836,7 @@ def list_listening_tests(user_id, limit: int = 100) -> list:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("""
                 SELECT t.id, t.created_at, t.data->>'title' AS title, t.data->>'topic' AS topic,
-                       t.data->>'mode' AS mode, (t.data->>'total')::int AS total,
+                       t.data->>'mode' AS mode, t.data->>'level' AS level, (t.data->>'total')::int AS total,
                        (SELECT a.result FROM listening_attempts a WHERE a.test_id = t.id
                          ORDER BY a.created_at DESC LIMIT 1) AS last_result
                   FROM listening_tests t WHERE t.user_id = %s
@@ -2844,7 +2844,7 @@ def list_listening_tests(user_id, limit: int = 100) -> list:
             """, (user_id, limit))
             rows = cur.fetchall()
     return [{"id": r["id"], "createdAt": _iso(r["created_at"]), "title": r["title"] or "",
-             "topic": r["topic"] or "", "mode": r["mode"] or "full", "total": r["total"],
+             "topic": r["topic"] or "", "mode": r["mode"] or "full", "level": r["level"], "total": r["total"],
              "lastScore": (r["last_result"] or {}).get("score"),
              "lastBand": (r["last_result"] or {}).get("band")} for r in rows]
 

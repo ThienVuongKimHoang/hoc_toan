@@ -13,8 +13,8 @@ export const listTests = () => call('/api/listening/tests')
 export const getTest = (id) => call(`/api/listening/tests/${id}`)
 export const deleteTest = (id) => call(`/api/listening/tests/${id}`, { method: 'DELETE' })
 // Tạo đề chạy nền 2–3 phút → trả { jobId }, hỏi tiến độ bằng getJob
-export const createTest = (mode, topicHint) =>
-  call('/api/listening/tests', { method: 'POST', body: JSON.stringify({ mode, topicHint }) })
+export const createTest = (mode, topicHint, level) =>
+  call('/api/listening/tests', { method: 'POST', body: JSON.stringify({ mode, topicHint, level }) })
 export const getJob = (jobId) => call(`/api/listening/jobs/${jobId}`)
 export const submitTest = (id, answers) =>
   call(`/api/listening/tests/${id}/submit`, { method: 'POST', body: JSON.stringify({ answers }) })

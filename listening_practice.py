@@ -135,6 +135,50 @@ PARTS = {
     },
 }
 
+# Độ khó: phần chữ dặn AI viết kịch bản/câu hỏi + các ngưỡng CODE kiểm tra (không chỉ tin lời dặn).
+#   rate      cộng thêm vào tốc độ đọc của Part (%)
+#   gaps      khoảng lặng khi đổi người nói / cùng người nói (giây)
+#   maxRepeat số lần tối đa đáp án điền từ được nói trong cả bài (None = không giới hạn)
+#   copy      câu hỏi/dòng ghi chú chép ≥ copy từ liên tiếp của lời thoại → loại
+#   overlap   tỉ lệ từ khoá tối đa của đáp án trắc nghiệm trùng với câu chứa đáp án (đáp án phải được nói khác đi)
+#   extraNotes số câu điền ra dư (mức khó loại nhiều hơn nên ra dư nhiều hơn)
+#   Part 1 là form (nhãn "Date of birth:", "Postcode:") vốn trùng chữ lời thoại → dòng form chỉ xét chép ≥5 từ
+#   mapRels   số mốc kề dùng để tả vị trí một ô; mapArea: có nói góc/cạnh không; decoys: số ô nhiễu
+LEVELS = {
+    "standard": {
+        "label": "Cơ bản · Band 5.5–6.5",
+        "rate": 0, "gaps": (0.55, 0.3), "maxRepeat": None, "copy": 5, "overlap": 1.0,
+        "mapRels": 2, "mapArea": True, "mapEntrance": True, "decoys": 2,
+        "script": """- Key information is said clearly; a detail may be confirmed or repeated once.""",
+        "questions": "",
+    },
+    "hard": {
+        "label": "Chuẩn Cambridge · Band 7–7.5",
+        "rate": 8, "gaps": (0.45, 0.25), "maxRepeat": 2, "copy": 4, "overlap": 0.6, "extraNotes": 6,
+        "mapRels": 1, "mapArea": True, "mapEntrance": False, "decoys": 2,
+        "script": """- Each answer is said ONCE. Staff must NOT read details back, and nobody summarises the information at the end.
+- For most answers, another item of the SAME kind (another date, price, name, place, number) is mentioned nearby and then rejected or corrected.
+- The words of the recording are not the words a candidate would expect: refer to things indirectly and with synonyms
+  (but always say the names of places on a map exactly as given).""",
+        "questions": """- Paraphrase: the question/row/option uses DIFFERENT words from the recording (synonyms, different structure); a candidate cannot just wait for the same words.
+- Multiple choice: the correct option is a paraphrase of what is said; the wrong options use words that ARE heard in the recording.""",
+    },
+    "expert": {
+        "label": "Nâng cao · Band 8+",
+        "rate": 15, "gaps": (0.35, 0.2), "maxRepeat": 2, "copy": 3, "overlap": 0.45, "extraNotes": 8,
+        "mapRels": 1, "mapArea": False, "mapEntrance": False, "decoys": 3,
+        "script": """- Each answer is said exactly ONCE, often in the middle of a longer sentence. No reading back, no summary at the end.
+- Almost every answer is preceded by a distractor of the same kind that is then rejected, corrected or qualified ("not the 14th, that's full — it'll have to be the 16th").
+- Fast, natural speech: speakers occasionally interrupt or finish each other's sentences, use idioms and phrasal verbs, and express opinions indirectly or with hedging ("I'm not entirely convinced", "it's not as if it was a waste of time").
+- Lectures and discussions use dense, lower-frequency academic vocabulary.
+- Always say the names of places on a map exactly as given.""",
+        "questions": """- Paraphrase completely: questions, rows and options share almost no content words with the line that gives the answer.
+- Multiple choice and matching: every wrong option repeats words that ARE heard in the recording but states something the speaker does not mean; the correct option is an abstract paraphrase.
+- Notes rows summarise the idea in different words, never a near-copy of the speaker's sentence.""",
+    },
+}
+DEFAULT_LEVEL = "hard"
+
 GROUP_SPEC = {
     "notes": """{{"type": "notes", "title": "short title of the form/notes", "rows": [
      {{"text": "label or note line with no gap (context)"}},
@@ -176,7 +220,7 @@ BAND_TABLE = [(39, 9.0), (37, 8.5), (35, 8.0), (32, 7.5), (30, 7.0), (26, 6.5), 
 # Giọng đọc: chủ yếu Anh/Úc như đề thật, xen giọng khác
 VOICES = {
     "female": ["en-GB-SoniaNeural", "en-GB-LibbyNeural", "en-GB-MaisieNeural", "en-AU-NatashaNeural",
-               "en-IE-EmilyNeural", "en-NZ-MollyNeural", "en-US-JennyNeural", "en-CA-ClaraNeural"],
+               "en-GB-HollieNeural", "en-NZ-MollyNeural", "en-US-JennyNeural", "en-CA-ClaraNeural"],
     "male": ["en-GB-RyanNeural", "en-GB-ThomasNeural", "en-AU-WilliamNeural", "en-IE-ConnorNeural",
              "en-NZ-MitchellNeural", "en-US-GuyNeural", "en-CA-LiamNeural"],
 }
@@ -300,10 +344,12 @@ def map_text(m: dict) -> str:
 
 # ─── 1. Kịch bản ─────────────────────────────────────────────────────────────
 
-def _gen_script(llm: LLM, part_no: int, context: str) -> dict:
+def _gen_script(llm: LLM, part_no: int, context: str, level: str = DEFAULT_LEVEL) -> dict:
     spec = PARTS[part_no]
+    lv = LEVELS[level]
     needs_map = any(t == "map" for t, _ in spec["groups"])
-    plan = _gen_plan(llm, context, asked_n=PARTS[part_no]["groups"][0][1] + EXTRA["map"]) if needs_map else None
+    plan = (_gen_plan(llm, context, asked_n=PARTS[part_no]["groups"][0][1] + EXTRA["map"], level=level)
+            if needs_map else None)
     map_rules = f"""
 MAP: the students see this plan of the site (the letters are places they must identify):
 {map_text(plan)}
@@ -324,7 +370,9 @@ It must sound like a REAL IELTS recording, not a textbook dialogue:
 - Natural spoken English: contractions, short reactions ("Right.", "Oh, I see."), hesitation ("um", "let me think"), occasional self-correction.
 - Plenty of testable details spread evenly through the script, in a logical order.
 - Distractors exactly like the real test: {spec['traps']}
-- Every key piece of information is said clearly once; when something is corrected, the final version is unmistakable.
+- When something is corrected, the final version is unmistakable.
+Difficulty: {lv['label']}.
+{lv['script']}
 - Write numbers as digits (e.g. 15, 9.30, £45) and spell names letter by letter as "J-A-M-I-E-S-O-N".
 - Split speech into lines of 1-3 sentences; a monologue is split into many lines too.{map_rules}
 
@@ -367,7 +415,7 @@ Return JSON:
 _DIRS = {(-1, 0): "north", (1, 0): "south", (0, 1): "east", (0, -1): "west"}
 
 
-def _gen_plan(llm: LLM, context: str, asked_n: int = 5) -> dict:
+def _gen_plan(llm: LLM, context: str, asked_n: int = 5, level: str = DEFAULT_LEVEL) -> dict:
     """Sơ đồ cho dạng điền nhãn: AI chỉ đặt tên địa điểm; CODE xếp lưới, chọn ô bị hỏi + ô
     gây nhiễu, đánh chữ và tự tính vị trí (góc, cạnh, ô kề, so với lối vào). Model hay tả
     sai vị trí nếu tự vẽ, nên kịch bản chỉ được diễn đạt lại đúng các "facts" này."""
@@ -408,7 +456,7 @@ Return JSON: {{"title": "Plan of <site name>", "places": ["...", "..."]}}"""},
     # mỗi ô bị hỏi phải kề ít nhất 1 địa điểm CÓ ghi tên → tả được vị trí duy nhất, rõ ràng
     for _ in range(300):
         asked = random.sample(names, asked_n)
-        decoys = random.sample([n for n in names if n not in asked], 2)
+        decoys = random.sample([n for n in names if n not in asked], LEVELS[level]["decoys"])
         hidden = set(asked) | set(decoys)
         if all(any(nb not in hidden for _d, nb in nbrs(a)) for a in asked):
             break
@@ -421,6 +469,9 @@ Return JSON: {{"title": "Plan of <site name>", "places": ["...", "..."]}}"""},
                 letter_of[grid[i][j]] = next(letters)
     shown = [[letter_of.get(c, c) for c in row] for row in grid]
 
+    lv = LEVELS[level]
+    rels = {}                                           # chữ cái → [(hướng, mốc)] để code tự kiểm
+
     def where(nm):
         i, j = pos[nm]
         ns = "north" if i == 0 else "south" if i == R - 1 else ""
@@ -429,23 +480,29 @@ Return JSON: {{"title": "Plan of <site name>", "places": ["...", "..."]}}"""},
                 else "in the middle of the site")
         # "nằm ngay phía bắc của X" — X là ô kề ở phía NGƯỢC lại
         opposite = {"north": "south", "south": "north", "east": "west", "west": "east"}
-        rel = [f"directly {opposite[d]} of {nb}" for d, nb in nbrs(nm) if nb not in hidden][:2]
-        side = "straight ahead" if j == C // 2 else ("on the left (west)" if j < C // 2 else "on the right (east)")
-        rel.append(f"{side} as you come in through the entrance (south)")
-        return f"- {nm}: {area}; " + "; ".join(rel)
+        # mức khó hơn: ít mốc hơn → phải nghe đúng một câu chỉ đường, không có thông tin thừa để đoán
+        used = [(opposite[d], nb) for d, nb in nbrs(nm) if nb not in hidden][:lv["mapRels"]]
+        rels[letter_of[nm]] = used
+        rel = [f"directly {d} of {nb}" for d, nb in used]
+        if lv["mapEntrance"]:
+            side = "straight ahead" if j == C // 2 else ("on the left (west)" if j < C // 2 else "on the right (east)")
+            rel.append(f"{side} as you come in through the entrance (south)")
+        return f"- {nm}: " + "; ".join(([area] if lv["mapArea"] else []) + rel)
 
     order = sorted(asked, key=lambda n: pos[n])         # mô tả theo một lộ trình hợp lý
     return {"title": str(data.get("title") or "Plan").strip()[:60], "entrance": "in the middle of the south side",
             "grid": shown, "key": {letter_of[n]: n for n in sorted(hidden, key=lambda n: letter_of[n])},
-            "asked": [letter_of[n] for n in order], "facts": "\n".join(where(n) for n in order)}
+            "asked": [letter_of[n] for n in order], "facts": "\n".join(where(n) for n in order), "rels": rels}
 
 
 # ─── 2. Câu hỏi ──────────────────────────────────────────────────────────────
 
 def _gen_questions(llm: LLM, part: dict) -> list:
     spec = PARTS[part["part"]]
+    lv = LEVELS[part.get("level") or DEFAULT_LEVEL]
     specs = "\n\n".join(
-        f"- {TYPE_LABEL[t]}:\n  " + GROUP_SPEC[t].format(n=n + EXTRA.get(t, 0), limit=spec["limit"] or "")
+        f"- {TYPE_LABEL[t]}:\n  " + GROUP_SPEC[t].format(
+            n=n + (lv.get("extraNotes", EXTRA["notes"]) if t == "notes" else EXTRA.get(t, 0)), limit=spec["limit"] or "")
         for t, n in spec["groups"])
     extra = ""
     if part.get("map"):
@@ -465,19 +522,118 @@ Rules for EVERY question:
 - "line": the number of the line where the answer is said. "evidence": copy character-by-character a part of that line (at least 6 words) that gives the answer.
 - The answer must be the FINAL correct information (after any correction), and the question must be tempting for a candidate who hears the distractor.
 - "explain": in VIETNAMESE, 1-2 sentences: why this is the answer and which distractor is wrong.
-- Do not copy 5 or more consecutive words from the script into a question or option.
+- Do not copy {lv['copy']} or more consecutive words from the script into a question, option or notes row (the answer itself excepted).
+Difficulty: {lv['label']}.
+{lv['questions']}
+{"- Ask only about details said ONCE in the recording; never ask for a word that is repeated (e.g. the name of the venue or the topic itself)." if lv["maxRepeat"] else ""}
 
 Return JSON: {{"groups": [ ...one object per type... ]}}"""},
     ], temperature=0.3, max_tokens=5000)
     return [g for g in data.get("groups") or [] if isinstance(g, dict)]
 
 
+def _times_said(ans: str, script: str) -> int:
+    """Số lần đáp án xuất hiện trong lời thoại (đánh vần J-A-M-I-E không tính là nói lại)."""
+    return len(re.findall(r"(?<![\w'])" + re.escape(_norm(ans)) + r"(?![\w'])", script))
+
+
+def _key_overlap(option: str, line: str) -> float:
+    """Tỉ lệ từ khoá của phương án có mặt nguyên văn trong câu chứa đáp án. Phương án là
+    ngày/số/giá hay chỉ 1 từ khoá thì không diễn đạt khác được → không xét."""
+    ow = {w for w in _words(option) if w not in _STOP and len(w) > 2}
+    if re.search(r"\d", option) or len(ow) < 2:
+        return 0.0
+    return len(ow & set(_words(line))) / len(ow)
+
+
+def _copy_checks(part: dict, lv: dict) -> tuple[Callable[[str], bool], Callable[[str], bool]]:
+    """(chép cho câu hỏi/phương án, chép cho dòng ghi chú). Dòng form Part 1 nới về 5 từ."""
+    sw = _words(" ".join(ln["text"] for ln in part["lines"]))
+
+    def checker(n):
+        grams = {tuple(sw[i:i + n]) for i in range(len(sw) - n + 1)}
+        return lambda t: _copies(t, grams, n)
+    q = checker(lv["copy"])
+    return q, (checker(5) if part["part"] == 1 else q)
+
+
+def _paraphrase(llm: LLM, part: dict, groups: list) -> list:
+    """AI viết câu hỏi hay chép lời thoại (dò chữ là ra) → gom các dòng/câu bị chép, nhờ viết
+    lại bằng từ khác rồi CODE kiểm tra lại. Dòng nào vẫn chép thì _validate loại sau."""
+    lv = LEVELS[part.get("level") or DEFAULT_LEVEL]
+    if lv["overlap"] >= 1.0:
+        return groups
+    lines = part["lines"]
+    n = lv["copy"]
+    copied, row_copied = _copy_checks(part, lv)
+
+    def line_of(q):
+        ln = _find_line(lines, q.get("evidence"), q.get("line") or (q.get("lines") or [None])[0])
+        return lines[ln - 1]["text"] if ln else ""
+
+    todo = []                      # (getter, setter, kind, text, line)
+    for g in groups:
+        t = g.get("type")
+        if t == "notes":
+            for r in g.get("rows") or []:
+                if isinstance(r, dict) and r.get("answer"):
+                    txt = re.sub(r"_{2,}", "______", str(r.get("text") or ""))
+                    if txt.count("______") == 1 and any(row_copied(x) for x in txt.split("______")):
+                        todo.append((r, "text", "notes row (keep exactly one ______ gap, same answer)", txt, line_of(r)))
+        elif t in ("mcq", "multi"):
+            for q in (g.get("questions") or []) if t == "mcq" else [g]:
+                if not isinstance(q, dict):
+                    continue
+                if copied(str(q.get("question") or "")):
+                    todo.append((q, "question", "question", q["question"], line_of(q)))
+                opts = q.get("options") or []
+                answers = [q.get("answer")] if t == "mcq" else (q.get("answers") or [])
+                for a in answers:
+                    k = "ABCDE".find(str(a or "").strip().upper()[:1])
+                    if 0 <= k < len(opts):
+                        o = re.sub(r"^[A-E][.)]\s+", "", str(opts[k]))
+                        if copied(o) or _key_overlap(o, line_of(q)) > lv["overlap"]:
+                            todo.append((opts, k, "correct option (same meaning, different words)", o, line_of(q)))
+    if not todo:
+        return groups
+    todo = todo[:24]
+    items = "\n".join(f"{i}. [{kind}] {txt}\n   recording: \"{ln}\"" for i, (_o, _k, kind, txt, ln) in enumerate(todo))
+    try:
+        data = llm.json([
+            {"role": "system", "content": "You are an IELTS Listening test editor. Return ONLY valid JSON."},
+            {"role": "user", "content": f"""These test items copy the recording word for word, so candidates just wait for the same words.
+Rewrite each one so it keeps EXACTLY the same meaning and answer but uses different vocabulary and structure
+(synonyms, nominalisation, active/passive). Never reuse {n} consecutive words of its recording line.
+Keep names, numbers and technical terms that have no synonym. Keep it short, like a real IELTS item.
+
+{items}
+
+Return JSON: {{"items": {{"0": "rewritten text", "1": "..."}}}}"""},
+        ], temperature=0.3, max_tokens=2500)
+    except Exception as e:
+        log.warning("paraphrase lỗi: %s", e)
+        return groups
+    got = data.get("items") if isinstance(data.get("items"), dict) else {}
+    for i, (obj, key, kind, old, ln) in enumerate(todo):
+        new = re.sub(r"\s+", " ", str(got.get(str(i)) or "")).strip()
+        if not new:
+            continue
+        if kind.startswith("notes"):
+            new = re.sub(r"_{2,}", "______", new)
+            if new.count("______") != 1 or any(row_copied(x) for x in new.split("______")):
+                continue
+        elif copied(new) or (kind.startswith("correct") and _key_overlap(new, ln) > lv["overlap"]):
+            continue
+        obj[key] = new
+    return groups
+
+
 def _validate(groups: list, part: dict) -> list:
     spec = PARTS[part["part"]]
+    lv = LEVELS[part.get("level") or DEFAULT_LEVEL]
     lines = part["lines"]
-    sw = _words(" ".join(ln["text"] for ln in lines))
-    grams = {tuple(sw[i:i + 5]) for i in range(len(sw) - 4)}
-    copied = lambda t: _copies(t, grams, 5)
+    copied, row_copied = _copy_checks(part, lv)
+    script = _norm(" ".join(ln["text"] for ln in lines))
     wanted = [t for t, _ in spec["groups"]]
     out = []
     for g in groups:
@@ -501,6 +657,11 @@ def _validate(groups: list, part: dict) -> list:
                 if text.count("______") != 1 or ln is None or not _within_limit(ans, spec["limit"]):
                     continue
                 if not _answer_spoken(ans, lines[ln - 1]["text"]):
+                    continue
+                # mức khó: dòng ghi chú không được chép lời thoại; đáp án không được nhắc đi nhắc lại
+                if lv["overlap"] < 1.0 and any(row_copied(side) for side in text.split("______")):
+                    continue
+                if lv["maxRepeat"] and _times_said(ans, script) > lv["maxRepeat"]:
                     continue
                 alts = [re.sub(r"\s+", " ", str(a)).strip(" .,") for a in (r.get("alts") or []) if str(a).strip()]
                 alts = [a for a in alts if _within_limit(a, spec["limit"]) and _canon(a) != _canon(ans)][:3]
@@ -533,6 +694,8 @@ def _validate(groups: list, part: dict) -> list:
                         continue
                     if copied(q["question"]) or copied(o["ABC".index(ans)]):
                         continue
+                    if _key_overlap(o["ABC".index(ans)], lines[ln - 1]["text"]) > lv["overlap"]:
+                        continue
                     qs.append({**base(q, ln), "question": str(q["question"]).strip(), "options": o, "answer": ans})
                 else:
                     text = str(q.get("text") or "").strip()
@@ -557,6 +720,8 @@ def _validate(groups: list, part: dict) -> list:
                 continue
             if any(copied(o["ABCDE".index(a)]) for a in ans):
                 continue
+            if any(_key_overlap(o["ABCDE".index(a)], lines[ln - 1]["text"]) > lv["overlap"] for a in ans):
+                continue
             out.append({"type": t, "questions": [{**base(g, ln), "question": str(g["question"]).strip(),
                                                   "options": o, "answers": ans}]})
     out.sort(key=lambda g: wanted.index(g["type"]))
@@ -565,6 +730,28 @@ def _validate(groups: list, part: dict) -> list:
 
 def _questions_of(g: dict) -> list:
     return [r for r in g["rows"] if "answer" in r] if g["type"] == "notes" else g["questions"]
+
+
+_DIR_WORDS = {"north": ("north", "above", "top"), "south": ("south", "below", "bottom"),
+              "east": ("east",), "west": ("west",)}
+
+
+def _map_said(part: dict, letter: str) -> bool:
+    """Sơ đồ do code dựng nên biết chắc vị trí: kịch bản có câu nhắc tên địa điểm cùng đúng
+    mốc kề + hướng (trong câu đó hoặc câu kế) → câu hỏi bản đồ hợp lệ, không cần AI giải."""
+    m = part.get("map") or {}
+    name, rels = (m.get("key") or {}).get(letter), (m.get("rels") or {}).get(letter)
+    if not name or not rels:
+        return False
+    texts = [_norm(ln["text"]) for ln in part["lines"]]
+    for i, t in enumerate(texts):
+        if _norm(name) not in t:
+            continue
+        win = t + " " + (texts[i + 1] if i + 1 < len(texts) else "")
+        for d, nb in rels:
+            if _norm(nb) in win and any(re.search(rf"\b{w}", win) for w in _DIR_WORDS[d]):
+                return True
+    return False
 
 
 def _verify(llm: LLM, part: dict, groups: list) -> list:
@@ -612,7 +799,7 @@ Return JSON: {{"answers": {{"<id>": "<answer>", ...}}}}"""},
             elif g["type"] == "multi":
                 ok = sorted(set(re.findall(r"[A-E]", a.upper()))) == q["answers"]
             else:
-                ok = a.upper()[:1] == q["answer"]
+                ok = a.upper()[:1] == q["answer"] or (g["type"] == "map" and _map_said(part, q["answer"]))
             if ok:
                 keep_ids.add(id(q))
         if g["type"] == "notes":
@@ -627,32 +814,37 @@ Return JSON: {{"answers": {{"<id>": "<answer>", ...}}}}"""},
 
 
 def build_part(llm_factory: Callable[[], LLM], part_no: int, context: str = "",
-               progress: Optional[Callable[[str], None]] = None) -> tuple[dict, list]:
+               progress: Optional[Callable[[str], None]] = None,
+               level: str = DEFAULT_LEVEL) -> tuple[dict, list]:
     """Kịch bản + câu hỏi đã kiểm tra cho 1 Part. Thử lại nếu quá ít câu qua được kiểm tra."""
     spec = PARTS[part_no]
     llm = llm_factory()
-    best, best_n = None, -1
-    for attempt in range(2):
+    best, best_n, last_err = None, -1, None
+    for attempt in range(3):
+        if attempt == 2 and best_n >= 9:       # lượt 3 chỉ khi 2 lượt đầu còn thiếu nhiều câu
+            break
         ctx = context or random.choice(spec["contexts"])
         say = progress or (lambda _m: None)
-        say(f"{spec['label']}: viết kịch bản…")
         try:
-            part = _gen_script(llm, part_no, ctx)
-        except ValueError:
-            if attempt:
-                raise
+            say(f"{spec['label']}: viết kịch bản…")
+            part = _gen_script(llm, part_no, ctx, level)
+            part["level"] = level
+            say(f"{spec['label']}: ra câu hỏi…")
+            groups = _validate(_paraphrase(llm, part, _gen_questions(llm, part)), part)
+            say(f"{spec['label']}: kiểm tra đáp án…")
+            groups = _trim(_verify(llm, part, groups), spec)
+        except Exception as e:                 # GPU trả JSON hỏng / kịch bản lỗi → thử lượt khác
+            log.warning("%s lượt %d lỗi: %s", spec["label"], attempt + 1, e)
+            last_err = e
             continue
-        say(f"{spec['label']}: ra câu hỏi…")
-        groups = _validate(_gen_questions(llm, part), part)
-        say(f"{spec['label']}: kiểm tra đáp án…")
-        groups = _trim(_verify(llm, part, groups), spec)
         n = sum(_marks(g) for g in groups)
         if n > best_n:
             best, best_n = (part, groups), n
         if n >= 10:
             break
     if not best or best_n < 5:
-        raise ValueError(f"{spec['label']}: AI ra câu hỏi chưa đạt yêu cầu, vui lòng tạo lại.")
+        raise ValueError(f"{spec['label']}: AI ra câu hỏi chưa đạt yêu cầu, vui lòng tạo lại."
+                         + (f" ({last_err})" if last_err and not best else ""))
     part, groups = best
     part["model"] = llm.last_model
     return part, groups
@@ -802,14 +994,20 @@ def _chunks(text: str, limit: int = 180) -> list[str]:
     return out + ([cur] if cur else [])
 
 
+# giọng edge-tts vừa hỏng (vd. en-IE-EmilyNeural cuối 2026) → 10 phút tới khỏi thử lại từng câu;
+# có hạn để một lần mạng chập chờn không khoá giọng mãi trong tiến trình server
+_DEAD_VOICES: dict = {}
+
+
 async def _speak(text: str, voice: str, gender: str, rate: str, sem: asyncio.Semaphore) -> array.array:
     async with sem:
-        for i in range(4):
+        for i in range(0 if time.time() - _DEAD_VOICES.get(voice, 0) < 600 else 4):
             try:
                 return _decode(await _edge(text, voice, rate))
             except Exception as e:
                 log.warning("edge-tts lỗi (%s, lần %d): %s — %r", voice, i + 1, e, text[:80])
                 await asyncio.sleep(2 * (i + 1))
+        _DEAD_VOICES[voice] = time.time()
     gv = GROQ_VOICES[gender][hash(voice) % len(GROQ_VOICES[gender])]
     pcm = array.array("h")
     for c in _chunks(text):
@@ -857,7 +1055,9 @@ def _last_q(groups: list) -> int:
 async def _render_part(part: dict, groups: list, sem: asyncio.Semaphore) -> None:
     """Tạo audio cho 1 Part: lời dẫn → hội thoại (mỗi người một giọng) → lời kết.
     Ghi mốc start/end (giây) cho từng dòng."""
-    rate = PARTS[part["part"]]["rate"]
+    lv = LEVELS[part.get("level") or DEFAULT_LEVEL]
+    rate = f"{int(PARTS[part['part']]['rate'].strip('%')) + lv['rate']:+d}%"
+    gap_change, gap_same = lv["gaps"] if part.get("level") else (0.55, 0.3)
     voice = {s["id"]: (s["voice"], s["gender"]) for s in part["speakers"]}
     label = PARTS[part["part"]]["label"]
     intro = (f"{label}. {part['intro']} "
@@ -873,7 +1073,7 @@ async def _render_part(part: dict, groups: list, sem: asyncio.Semaphore) -> None
     for ln, clip in zip(part["lines"], clips[1:-1]):
         # đổi người nói thì nghỉ lâu hơn một chút, như thu âm thật
         if prev is not None:
-            pcm.extend(_silence(0.55 if ln["speaker"] != prev else 0.3))
+            pcm.extend(_silence(gap_change if ln["speaker"] != prev else gap_same))
         ln["start"] = round(len(pcm) / SAMPLE_RATE, 2)
         pcm.extend(clip)
         ln["end"] = round(len(pcm) / SAMPLE_RATE, 2)
@@ -890,10 +1090,11 @@ async def _render_part(part: dict, groups: list, sem: asyncio.Semaphore) -> None
 # ─── 4. Ghép đề ──────────────────────────────────────────────────────────────
 
 def generate(llm_factory: Callable[[], LLM], mode: str = "full", topic_hint: str = "",
-             progress: Optional[Callable[[int, str], None]] = None) -> dict:
+             progress: Optional[Callable[[int, str], None]] = None, level: str = DEFAULT_LEVEL) -> dict:
     """mode: "full" (4 Part, 40 câu) hoặc "1".."4" (luyện 1 Part).
     progress(pct, message) được gọi từ nhiều thread."""
     part_nos = [1, 2, 3, 4] if mode == "full" else [int(mode)]
+    level = level if level in LEVELS else DEFAULT_LEVEL
     hint = (topic_hint or "").strip()[:120]
     say = progress or (lambda _p, _m: None)
     done, t0 = [0], time.time()
@@ -905,7 +1106,7 @@ def generate(llm_factory: Callable[[], LLM], mode: str = "full", topic_hint: str
 
     say(2, "Đang viết kịch bản…")
     with ThreadPoolExecutor(max_workers=len(part_nos)) as ex:
-        futs = [ex.submit(build_part, llm_factory, p, hint if mode != "full" else "", tick) for p in part_nos]
+        futs = [ex.submit(build_part, llm_factory, p, hint if mode != "full" else "", tick, level) for p in part_nos]
         built = [f.result() for f in futs]
 
     # đánh số câu liên tục qua các Part, như đề thật
@@ -932,7 +1133,7 @@ def generate(llm_factory: Callable[[], LLM], mode: str = "full", topic_hint: str
 
     title = parts[0]["title"] if len(parts) == 1 else f"Listening Test — {parts[3]['topic'] if len(parts) == 4 else parts[0]['topic']}"
     return {
-        "mode": mode, "title": title, "topic": " · ".join(p["topic"] for p in parts),
+        "mode": mode, "level": level, "title": title, "topic": " · ".join(p["topic"] for p in parts),
         "parts": parts, "total": n - 1, "readingTime": READING_TIME_SEC,
         "model": next((p.get("model") for p in parts if p.get("model")), None),
         "genSeconds": round(time.time() - t0),
@@ -960,7 +1161,7 @@ def public_view(data: dict) -> dict:
                 groups.append({**g, "questions": [strip_q(q) for q in g["questions"]]})
         m = p.get("map")
         parts.append({"part": p["part"], "title": p["title"], "duration": p.get("duration"),
-                      "map": {k: v for k, v in m.items() if k != "key"} if m else None, "groups": groups})
+                      "map": {k: v for k, v in m.items() if k not in ("key", "rels")} if m else None, "groups": groups})
     return {**data, "parts": parts}
 
 

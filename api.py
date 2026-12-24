@@ -3784,14 +3784,14 @@ def _listening_view(t: dict) -> dict:
     return t if t["attempts"] else {**t, "data": listening_practice.public_view(t["data"])}
 
 
-def _listening_job(job_id: str, user_id, mode: str, topic: str):
+def _listening_job(job_id: str, user_id, mode: str, topic: str, level: str = listening_practice.DEFAULT_LEVEL):
     job = LISTENING_JOBS[job_id]
 
     def progress(pct: int, msg: str):
         job["progress"], job["message"] = pct, msg
 
     try:
-        data = listening_practice.generate(_writing_llm, mode, topic, progress)
+        data = listening_practice.generate(_writing_llm, mode, topic, progress, level)
         job["testId"] = db.create_listening_test(user_id, data)["id"]
         job["status"], job["progress"], job["message"] = "done", 100, "Xong"
     except Exception as e:
@@ -3818,7 +3818,8 @@ async def listening_create(request: Request, caller: dict = Depends(require_ielt
     LISTENING_JOBS[job_id] = {"userId": uid, "status": "running", "progress": 0, "message": "Đang bắt đầu…",
                               "testId": None, "error": None, "created": time.time()}
     threading.Thread(target=_listening_job, daemon=True,
-                     args=(job_id, caller["id"], mode, str(body.get("topicHint") or "")[:120])).start()
+                     args=(job_id, caller["id"], mode, str(body.get("topicHint") or "")[:120],
+                           str(body.get("level") or listening_practice.DEFAULT_LEVEL))).start()
     return {"jobId": job_id}
 
 
