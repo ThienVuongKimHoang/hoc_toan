@@ -169,6 +169,17 @@ ESSAY_TYPES = {
 }
 
 CHART_TYPES = ("bar", "line", "pie", "table")
+# Số đối tượng mỗi dạng, bám đề Cambridge thật. CODE bốc ngẫu nhiên rồi bắt AI theo đúng —
+# để AI tự chọn thì gần như lúc nào cũng ra 3 đường/3 nhóm.
+#   series: số đường (line) / nhóm cột (bar) / số hình tròn (pie) / số cột số liệu (table) — lặp = hay gặp hơn
+#   labels: số mốc thời gian / hạng mục / phần của hình tròn / số hàng
+CHART_SHAPES = {
+    "line": {"series": [2, 3, 3, 4, 4, 5, 5, 6], "labels": (5, 9)},
+    "bar": {"series": [1, 2, 2, 3, 3, 4], "labels": (3, 7)},
+    "pie": {"series": [1, 2, 2, 3], "labels": (4, 7)},
+    "table": {"series": [2, 3, 3, 4, 5], "labels": (3, 7)},
+}
+MAX_SERIES = 6
 
 TOPIC_POOL = [
     "education", "technology", "environment", "health", "work and employment", "transport",
@@ -188,7 +199,7 @@ def _clean_chart(chart: dict) -> dict:
     ctype = chart.get("type") if chart.get("type") in CHART_TYPES else "bar"
     labels = [str(x) for x in (chart.get("labels") or [])][:12]
     series = []
-    for s in (chart.get("series") or [])[:5]:
+    for s in (chart.get("series") or [])[:MAX_SERIES]:
         if not isinstance(s, dict):
             continue
         vals = []
@@ -202,7 +213,7 @@ def _clean_chart(chart: dict) -> dict:
     if not labels or not series:
         raise ValueError("AI sinh biểu đồ thiếu số liệu, vui lòng tạo lại đề.")
     if ctype == "pie":
-        series = series[:2]           # tối đa 2 hình tròn đặt cạnh nhau
+        series = series[:3]           # tối đa 3 hình tròn đặt cạnh nhau
     return {
         "type": ctype,
         "title": str(chart.get("title") or ""),
@@ -305,9 +316,23 @@ def generate_prompt(llm: LLM, task: str, topic_hint: str = "") -> dict:
 
     if task == "task1":
         chart_type = random.choice(CHART_TYPES)
+        shape = CHART_SHAPES[chart_type]
+        n_series = random.choice(shape["series"])
+        n_labels = random.randint(*shape["labels"])
+        if chart_type == "bar" and n_series >= 3:
+            n_labels = min(n_labels, 6)           # ≤ 24 cột cho dễ đọc
+        size = {
+            "line": f"EXACTLY {n_series} lines (series) over EXACTLY {n_labels} time points (labels are years or months)",
+            "bar": f"EXACTLY {n_labels} categories (labels) and EXACTLY {n_series} series"
+                   + (" (one bar per category)" if n_series == 1 else " (grouped bars)"),
+            "pie": f"EXACTLY {n_series} pie chart{'s' if n_series > 1 else ''} (series, e.g. different years or places), "
+                   f"each split into EXACTLY {n_labels} segments (labels); values are percentages summing to 100 in each pie",
+            "table": f"EXACTLY {n_labels} rows (labels) and EXACTLY {n_series} numeric columns (series)",
+        }[chart_type]
         user = f"""Create ONE realistic IELTS Academic Writing Task 1 question about the topic "{topic}".
-Use a {chart_type} chart{" (1 or 2 pie charts, values are percentages summing to ~100 each)" if chart_type == "pie" else ""}.
-The data must be plausible, with clear trends/contrasts so a student can write an overview. 3-7 labels, 1-4 series.
+Use a {chart_type} chart with {size}.
+The data must be plausible, with clear trends/contrasts so a student can write an overview, but not every
+item should behave the same way (some rise, some fall or fluctuate, lines may cross).
 
 Return ONLY JSON:
 {{
@@ -342,10 +367,24 @@ Return ONLY JSON:
 }}
 "hints" must have one key per step: {step_keys}. Each hint is 1 short sentence in VIETNAMESE telling the student what to write for that step (do NOT give the full answer sentence)."""
 
-    data = llm.json([
+    msgs = [
         {"role": "system", "content": "You are an experienced IELTS examiner and question writer. Return ONLY valid JSON."},
         {"role": "user", "content": user},
-    ], temperature=0.8, max_tokens=1800)
+    ]
+    data = llm.json(msgs, temperature=0.8, max_tokens=2600)
+    if task == "task1":
+        # model hay tự rút về 3 series → thử lại 1 lần nếu lệch số đối tượng đã chọn
+        ch = data.get("chart") if isinstance(data.get("chart"), dict) else {}
+        if len(ch.get("series") or []) != n_series or len(ch.get("labels") or []) != n_labels:
+            retry = llm.json(msgs + [
+                {"role": "assistant", "content": json.dumps(data, ensure_ascii=False)},
+                {"role": "user", "content": f"The chart must have {size}. Yours has "
+                                            f"{len(ch.get('series') or [])} series and {len(ch.get('labels') or [])} labels. "
+                                            "Return the corrected full JSON."},
+            ], temperature=0.5, max_tokens=2600)
+            rc = retry.get("chart") if isinstance(retry.get("chart"), dict) else {}
+            if len(rc.get("series") or []) == n_series and len(rc.get("labels") or []) == n_labels:
+                data = retry
 
     hints = data.get("hints") if isinstance(data.get("hints"), dict) else {}
     for s in steps:

@@ -1,7 +1,22 @@
 // Vẽ biểu đồ đề IELTS Task 1 từ số liệu JSON (bar / line / pie / table) bằng SVG thuần.
 // Phong cách in đề thi: nền trắng, chữ đen, lưới xám, màu series dịu.
 
-const SERIES_COLORS = ['#1E3A8A', '#F59E0B', '#10B981', '#DC2626', '#7C3AED']
+// 8 màu đủ cho 6 đường / 7 phần hình tròn mà không lặp; biểu đồ đường còn khác nhau ở hình điểm
+// (như đề in đen trắng) để vẫn phân biệt được khi 2 màu gần nhau.
+const SERIES_COLORS = ['#1E3A8A', '#F59E0B', '#10B981', '#DC2626', '#7C3AED', '#0891B2', '#DB2777', '#78716C']
+const MARKERS = ['circle', 'square', 'triangle', 'diamond', 'down', 'cross']
+
+function Marker({ kind, x, y, color, r = 4.5, children }) {
+  const common = { fill: '#fff', stroke: color, strokeWidth: 2 }
+  switch (kind) {
+    case 'square': return <rect x={x - r} y={y - r} width={r * 2} height={r * 2} {...common}>{children}</rect>
+    case 'triangle': return <polygon points={`${x},${y - r - 1} ${x + r + 1},${y + r} ${x - r - 1},${y + r}`} {...common}>{children}</polygon>
+    case 'down': return <polygon points={`${x},${y + r + 1} ${x + r + 1},${y - r} ${x - r - 1},${y - r}`} {...common}>{children}</polygon>
+    case 'diamond': return <polygon points={`${x},${y - r - 1} ${x + r + 1},${y} ${x},${y + r + 1} ${x - r - 1},${y}`} {...common}>{children}</polygon>
+    case 'cross': return <path d={`M${x - r},${y - r}L${x + r},${y + r}M${x + r},${y - r}L${x - r},${y + r}`} stroke={color} strokeWidth="2.5">{children}</path>
+    default: return <circle cx={x} cy={y} r={r} {...common}>{children}</circle>
+  }
+}
 const fmt = v => (Math.abs(v) >= 100 || Number.isInteger(v) ? Math.round(v).toLocaleString('en-US') : v.toFixed(1))
 
 function niceMax(v) {
@@ -12,12 +27,20 @@ function niceMax(v) {
   return step * p
 }
 
-function Legend({ series }) {
+function Legend({ series, line }) {
   if (series.length < 2) return null
   return (
     <div className="wr-chart-legend">
       {series.map((s, i) => (
-        <span key={i}><i style={{ background: SERIES_COLORS[i % SERIES_COLORS.length] }} />{s.name}</span>
+        <span key={i}>
+          {line ? (
+            <svg width="26" height="14" aria-hidden="true">
+              <line x1="1" x2="25" y1="7" y2="7" stroke={SERIES_COLORS[i % SERIES_COLORS.length]} strokeWidth="2.5" />
+              <Marker kind={MARKERS[i % MARKERS.length]} x={13} y={7} r={3.5} color={SERIES_COLORS[i % SERIES_COLORS.length]} />
+            </svg>
+          ) : <i style={{ background: SERIES_COLORS[i % SERIES_COLORS.length] }} />}
+          {s.name}
+        </span>
       ))}
     </div>
   )
@@ -79,9 +102,9 @@ function LineChart({ chart }) {
         <g key={si}>
           <polyline points={pts.map(p => p.join(',')).join(' ')} fill="none" stroke={color} strokeWidth="2.5" />
           {pts.map(([x, yy], i) => (
-            <circle key={i} cx={x} cy={yy} r="4" fill="#fff" stroke={color} strokeWidth="2">
+            <Marker key={i} kind={MARKERS[si % MARKERS.length]} x={x} y={yy} color={color}>
               <title>{`${s.name ? s.name + ' – ' : ''}${chart.labels[i]}: ${fmt(s.values[i])} ${chart.unit}`}</title>
-            </circle>
+            </Marker>
           ))}
         </g>
       )
@@ -158,7 +181,7 @@ export default function WritingChart({ chart }) {
     <figure className="wr-chart">
       {chart.title && <figcaption className="wr-chart-title">{chart.title}</figcaption>}
       <Body chart={chart} />
-      {chart.type !== 'pie' && chart.type !== 'table' && <Legend series={chart.series} />}
+      {chart.type !== 'pie' && chart.type !== 'table' && <Legend series={chart.series} line={chart.type === 'line'} />}
     </figure>
   )
 }
