@@ -3953,8 +3953,11 @@ async def writing_create_prompt(request: Request, caller: dict = Depends(require
     if task not in ("task1", "task2"):
         raise HTTPException(400, "task phải là task1 hoặc task2")
     topic = str(body.get("topicHint") or "")[:120]
+    chart_type = str(body.get("chartType") or "")
+    if chart_type not in writing_practice.TASK1_TYPES:
+        chart_type = ""        # để trống = ngẫu nhiên theo tỉ lệ đề thật
     try:
-        data = await run_in_threadpool(writing_practice.generate_prompt, _writing_llm(), task, topic)
+        data = await run_in_threadpool(writing_practice.generate_prompt, _writing_llm(), task, topic, chart_type)
     except Exception as e:
         raise HTTPException(502, f"Không sinh được đề: {e}")
     return db.create_writing_prompt(caller["id"], task, data)

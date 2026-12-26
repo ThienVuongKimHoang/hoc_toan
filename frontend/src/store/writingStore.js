@@ -17,8 +17,8 @@ export const listPrompts = () => call('/api/writing/prompts')
 export const getPrompt = (id) => call(`/api/writing/prompts/${id}`)
 export const deletePrompt = (id) => call(`/api/writing/prompts/${id}`, { method: 'DELETE' })
 
-export const createPrompt = (task, topicHint) =>
-  call('/api/writing/prompts', { method: 'POST', body: JSON.stringify({ task, topicHint }) })
+export const createPrompt = (task, topicHint, chartType = '') =>
+  call('/api/writing/prompts', { method: 'POST', body: JSON.stringify({ task, topicHint, chartType }) })
 
 export const gradeSentence = (id, stepKey, text) =>
   call(`/api/writing/prompts/${id}/sentence`, { method: 'POST', body: JSON.stringify({ stepKey, text }) })

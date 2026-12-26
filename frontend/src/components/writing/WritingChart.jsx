@@ -1,4 +1,4 @@
-// Vẽ biểu đồ đề IELTS Task 1 từ số liệu JSON (bar / line / pie / table) bằng SVG thuần.
+// Vẽ đề IELTS Task 1 từ JSON bằng SVG thuần: biểu đồ (bar / line / pie / table), sơ đồ quy trình, bản đồ.
 // Phong cách in đề thi: nền trắng, chữ đen, lưới xám, màu series dịu.
 
 // 8 màu đủ cho 6 đường / 7 phần hình tròn mà không lặp; biểu đồ đường còn khác nhau ở hình điểm
@@ -174,14 +174,161 @@ function TableChart({ chart }) {
   )
 }
 
+// ─── Sơ đồ quy trình & bản đồ ────────────────────────────────────────────────
+
+function wrap(text, max) {
+  const lines = []
+  let cur = ''
+  for (const w of String(text).split(/\s+/)) {
+    if (cur && (cur + ' ' + w).length > max) { lines.push(cur); cur = w } else cur = cur ? cur + ' ' + w : w
+  }
+  if (cur) lines.push(cur)
+  return lines
+}
+
+// điểm trên cạnh hình chữ nhật (tâm c, nửa rộng hw, nửa cao hh) theo hướng (dx, dy)
+function edge(c, hw, hh, dx, dy, pad = 6) {
+  const t = Math.min(dx ? (hw + pad) / Math.abs(dx) : Infinity, dy ? (hh + pad) / Math.abs(dy) : Infinity)
+  return [c[0] + dx * t, c[1] + dy * t]
+}
+
+function ProcessDiagram({ chart }) {
+  const st = chart.stages || []
+  const n = st.length
+  const BW = 150
+  const texts = st.map(s => ({ lines: wrap(s.label, 19).slice(0, 3), note: s.note ? wrap(s.note, 23).slice(0, 2) : [] }))
+  const BH = Math.max(86, ...texts.map(t => t.lines.length * 15 + t.note.length * 13 + 30))
+  let W, H, pos
+  if (chart.cyclical) {
+    const rx = n <= 6 ? 250 : 300, ry = n <= 6 ? 160 : 190
+    W = rx * 2 + BW + 20; H = ry * 2 + BH + 20
+    pos = st.map((_, i) => {
+      const a = -Math.PI / 2 + (i / n) * Math.PI * 2
+      return [W / 2 + rx * Math.cos(a), H / 2 + ry * Math.sin(a)]
+    })
+  } else {
+    // xếp hình rắn: hàng 1 trái → phải, hàng 2 phải → trái…
+    const cols = n <= 6 ? 3 : 4, GX = 48, GY = 46
+    const rows = Math.ceil(n / cols)
+    W = cols * BW + (cols - 1) * GX + 20; H = rows * BH + (rows - 1) * GY + 20
+    pos = st.map((_, i) => {
+      const r = Math.floor(i / cols), c0 = i % cols, c = r % 2 ? cols - 1 - c0 : c0
+      return [10 + c * (BW + GX) + BW / 2, 10 + r * (BH + GY) + BH / 2]
+    })
+  }
+  const links = st.map((_, i) => [i, i + 1]).filter(([, j]) => j < n || chart.cyclical).map(([i, j]) => [i, j % n])
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="wr-chart-svg wr-diagram-svg" role="img" aria-label={chart.title}>
+      <defs>
+        <marker id="wr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#334155" />
+        </marker>
+      </defs>
+      {links.map(([i, j]) => {
+        const a = pos[i], b = pos[j], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1
+        const p0 = edge(a, BW / 2, BH / 2, dx / len, dy / len), p1 = edge(b, BW / 2, BH / 2, -dx / len, -dy / len)
+        return <line key={i} x1={p0[0]} y1={p0[1]} x2={p1[0]} y2={p1[1]} stroke="#334155" strokeWidth="2" markerEnd="url(#wr-arrow)" />
+      })}
+      {st.map((s, i) => {
+        const [cx, cy] = pos[i]
+        const { lines, note } = texts[i]
+        const top = cy - ((lines.length - 1) * 15 + note.length * 13) / 2
+        return (
+          <g key={i}>
+            <rect x={cx - BW / 2} y={cy - BH / 2} width={BW} height={BH} rx="10" fill="#F8FAFC" stroke="#1E3A8A" strokeWidth="1.5" />
+            <circle cx={cx - BW / 2 + 2} cy={cy - BH / 2 + 2} r="12" fill="#1E3A8A" />
+            <text x={cx - BW / 2 + 2} y={cy - BH / 2 + 6.5} textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">{i + 1}</text>
+            {lines.map((l, k) => (
+              <text key={k} x={cx} y={top + k * 15 + 4} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#0F172A">{l}</text>
+            ))}
+            {note.map((l, k) => (
+              <text key={`n${k}`} x={cx} y={top + lines.length * 15 + k * 13 + 3} textAnchor="middle" fontSize="11" fontStyle="italic" fill="#B45309">{l}</text>
+            ))}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+const KIND_STYLE = {
+  building: ['#CBD5E1', '#475569'], housing: ['#FDE68A', '#B45309'], shop: ['#FBCFE8', '#BE185D'],
+  school: ['#DDD6FE', '#6D28D9'], hospital: ['#FECACA', '#B91C1C'], park: ['#BBF7D0', '#15803D'],
+  trees: ['url(#wr-trees)', '#15803D'], farmland: ['url(#wr-farm)', '#A16207'], water: ['url(#wr-water)', '#1D4ED8'],
+  road: ['#A8A29E', '#78716C'], path: ['#E7E5E4', '#A8A29E'], carpark: ['#E5E7EB', '#6B7280'],
+  sports: ['#A7F3D0', '#047857'], beach: ['#FEF9C3', '#CA8A04'],
+}
+
+function MapPanel({ map, grid }) {
+  const [GW, GH] = grid || [10, 7]
+  const C = 42, TOP = 30
+  const W = GW * C, H = GH * C + TOP
+  return (
+    <svg viewBox={`0 0 ${W + 2} ${H + 2}`} className="wr-chart-svg wr-map-svg" role="img" aria-label={map.name}>
+      <defs>
+        <pattern id="wr-trees" width="14" height="14" patternUnits="userSpaceOnUse">
+          <rect width="14" height="14" fill="#DCFCE7" /><circle cx="7" cy="7" r="4.5" fill="#4ADE80" stroke="#15803D" strokeWidth=".8" />
+        </pattern>
+        <pattern id="wr-farm" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="10" height="10" fill="#FEF3C7" /><line x1="0" y1="0" x2="0" y2="10" stroke="#D97706" strokeWidth="1.2" opacity=".55" />
+        </pattern>
+        <pattern id="wr-water" width="24" height="10" patternUnits="userSpaceOnUse">
+          <rect width="24" height="10" fill="#BFDBFE" /><path d="M0,6 q6,-4 12,0 t12,0" fill="none" stroke="#3B82F6" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <text x="2" y="19" fontSize="15" fontWeight="700" fill="#0F172A">{map.name}</text>
+      <g transform={`translate(${W - 18}, 15)`}>
+        <path d="M0,-12 L5,4 L0,1 L-5,4 z" fill="#0F172A" />
+        <text x="0" y="14" textAnchor="middle" fontSize="9" fontWeight="700" fill="#0F172A">N</text>
+      </g>
+      <rect x="1" y={TOP + 1} width={W} height={GH * C} fill="#FAFAF5" stroke="#334155" strokeWidth="1.5" />
+      {map.features.map((f, i) => {
+        const [fill, stroke] = KIND_STYLE[f.kind] || KIND_STYLE.building
+        const x = 1 + f.x * C, y = TOP + 1 + f.y * C, w = f.w * C, h = f.h * C
+        const linear = f.kind === 'road' || f.kind === 'path'
+        const vertical = linear && h > w
+        const fs = Math.min(w, h) < C * 1.5 ? 10 : 11.5
+        const lines = linear ? [f.label] : wrap(f.label, Math.max(5, Math.floor(w / (fs * 0.58)))).slice(0, Math.max(1, Math.floor(h / (fs + 3))))
+        const cx = x + w / 2, cy = y + h / 2
+        return (
+          <g key={i}>
+            <rect x={x + (linear ? 0 : 2)} y={y + (linear ? 0 : 2)} width={w - (linear ? 0 : 4)} height={h - (linear ? 0 : 4)}
+              rx={linear ? 0 : 4} fill={fill} stroke={linear ? 'none' : stroke} strokeWidth="1.2" />
+            {f.kind === 'road' && (vertical
+              ? <line x1={cx} x2={cx} y1={y} y2={y + h} stroke="#fff" strokeWidth="1.5" strokeDasharray="7 6" />
+              : <line x1={x} x2={x + w} y1={cy} y2={cy} stroke="#fff" strokeWidth="1.5" strokeDasharray="7 6" />)}
+            {f.kind === 'path' && <rect x={x} y={y} width={w} height={h} fill="none" stroke={stroke} strokeDasharray="4 3" />}
+            <g transform={vertical ? `rotate(-90 ${cx} ${cy})` : undefined}>
+              {lines.map((l, k) => (
+                <text key={k} x={cx} y={cy + (k - (lines.length - 1) / 2) * (fs + 2) + fs * 0.36} textAnchor="middle"
+                  fontSize={fs} fontWeight="600" fill="#0F172A"
+                  style={{ paintOrder: 'stroke', stroke: linear ? fill : 'rgba(255,255,255,.85)', strokeWidth: 3 }}>{l}</text>
+              ))}
+            </g>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+function MapDiagram({ chart }) {
+  return (
+    <div className="wr-maps">
+      {(chart.maps || []).map((m, i) => <div key={i} className="wr-map"><MapPanel map={m} grid={chart.grid} /></div>)}
+    </div>
+  )
+}
+
 export default function WritingChart({ chart }) {
   if (!chart) return null
-  const Body = { bar: BarChart, line: LineChart, pie: PieChart, table: TableChart }[chart.type] || BarChart
+  const Body = { bar: BarChart, line: LineChart, pie: PieChart, table: TableChart, process: ProcessDiagram, map: MapDiagram }[chart.type] || BarChart
+  const legend = chart.type === 'bar' || chart.type === 'line'
   return (
     <figure className="wr-chart">
       {chart.title && <figcaption className="wr-chart-title">{chart.title}</figcaption>}
       <Body chart={chart} />
-      {chart.type !== 'pie' && chart.type !== 'table' && <Legend series={chart.series} line={chart.type === 'line'} />}
+      {legend && <Legend series={chart.series} line={chart.type === 'line'} />}
     </figure>
   )
 }

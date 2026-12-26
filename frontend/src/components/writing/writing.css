@@ -28,6 +28,8 @@
 
 .wr-topic { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .wr-topic label { font-weight: 600; font-size: 0.9rem; }
+.wr-chart-pick { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: #334155; margin: -4px 0 12px; }
+.wr-chart-pick select { padding: 6px 10px; border: 1px solid #CBD5E1; border-radius: 8px; font: inherit; font-weight: 500; background: #fff; }
 .wr-topic label span { color: #94A3B8; font-weight: 400; }
 .wr-topic input, .wr-compose textarea {
   border: 1.5px solid var(--wr-border); border-radius: 10px; padding: 10px 12px;
@@ -108,6 +110,9 @@
 .wr-pies { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
 .wr-pie { flex: 0 1 260px; }
 .wr-pies:has(> .wr-pie:nth-child(3)) .wr-pie { flex-basis: 210px; }   /* 3 hình tròn vẫn nằm 1 hàng */
+.wr-diagram-svg { max-width: 760px; }
+.wr-maps { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+.wr-map { flex: 1 1 340px; max-width: 440px; }
 .wr-pie-title { text-align: center; font-weight: 600; font-size: 0.85rem; }
 .wr-chart-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; margin-top: 8px; }
 .wr-chart-legend span { display: inline-flex; align-items: center; gap: 6px; }

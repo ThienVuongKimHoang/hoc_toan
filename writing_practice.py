@@ -24,6 +24,7 @@ import httpx
 from dotenv import load_dotenv
 
 import ielts_grading as ielts
+import writing_diagrams as wd
 
 # Docker nạp .env qua env_file; chạy uvicorn trực tiếp thì tự đọc (không ghi đè biến đã có)
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
@@ -180,6 +181,10 @@ CHART_SHAPES = {
     "table": {"series": [2, 3, 3, 4, 5], "labels": (3, 7)},
 }
 MAX_SERIES = 6
+# Tỉ lệ ra từng dạng khi người học để "Ngẫu nhiên" — gần với tần suất đề thật
+# (biểu đồ số liệu nhiều nhất, quy trình và bản đồ mỗi loại khoảng 1/7).
+TASK1_TYPES = CHART_TYPES + wd.DIAGRAM_TYPES
+TASK1_WEIGHTS = {"line": 2, "bar": 2, "pie": 1.5, "table": 1.5, "process": 1.3, "map": 1.2}
 
 TOPIC_POOL = [
     "education", "technology", "environment", "health", "work and employment", "transport",
@@ -188,7 +193,9 @@ TOPIC_POOL = [
 ]
 
 
-def steps_for(task: str) -> list:
+def steps_for(task: str, chart_type: str = "") -> list:
+    if task == "task1" and chart_type in wd.DIAGRAM_TYPES:
+        return wd.steps_for(chart_type)
     return [dict(s) for s in (TASK1_STEPS if task == "task1" else TASK2_STEPS)]
 
 
@@ -234,6 +241,8 @@ def chart_facts(chart: dict) -> str:
     """Các phép tính cơ bản trên số liệu biểu đồ (cao/thấp nhất, thay đổi, gấp mấy lần).
     Model hay tính nhẩm sai ("tăng nhanh nhất", "gấp đôi"), nên tính sẵn bằng code để nó
     đối chiếu thay vì tự cộng trừ."""
+    if chart.get("type") in wd.DIAGRAM_TYPES:
+        return wd.facts(chart)
     labels, series = chart["labels"], chart["series"]
     lines = []
     over_time = chart["type"] == "line" or all(re.search(r"\d{4}", str(l)) for l in labels)
@@ -308,14 +317,19 @@ Return JSON: {{"keyFeatures": ["..."], "hints": {{"<key>": "..."}}, "errors": ["
     return out
 
 
-def generate_prompt(llm: LLM, task: str, topic_hint: str = "") -> dict:
+def generate_prompt(llm: LLM, task: str, topic_hint: str = "", chart_type: str = "") -> dict:
     topic = (topic_hint or "").strip()[:120] or random.choice(TOPIC_POOL)
-    steps = steps_for(task)
+    if task == "task1" and chart_type not in TASK1_TYPES:
+        chart_type = random.choices(TASK1_TYPES, weights=[TASK1_WEIGHTS[t] for t in TASK1_TYPES])[0]
+    diagram = task == "task1" and chart_type in wd.DIAGRAM_TYPES
+    steps = steps_for(task, chart_type)
     step_keys = ", ".join(f'"{s["key"]}"' for s in steps)
     hints_tpl = json.dumps({s["key"]: "..." for s in steps})
 
-    if task == "task1":
-        chart_type = random.choice(CHART_TYPES)
+    if diagram:
+        plan = wd.plan(chart_type)
+        user, size = wd.request(chart_type, plan, topic, hints_tpl, step_keys)
+    elif task == "task1":
         shape = CHART_SHAPES[chart_type]
         n_series = random.choice(shape["series"])
         n_labels = random.randint(*shape["labels"])
@@ -371,8 +385,19 @@ Return ONLY JSON:
         {"role": "system", "content": "You are an experienced IELTS examiner and question writer. Return ONLY valid JSON."},
         {"role": "user", "content": user},
     ]
-    data = llm.json(msgs, temperature=0.8, max_tokens=2600)
-    if task == "task1":
+    data = llm.json(msgs, temperature=0.8, max_tokens=3200 if diagram else 2600)
+    if diagram:
+        ch = data.get("chart") if isinstance(data.get("chart"), dict) else {}
+        ok, got = wd.size_ok(chart_type, plan, ch)
+        if not ok:
+            retry = llm.json(msgs + [
+                {"role": "assistant", "content": json.dumps(data, ensure_ascii=False)},
+                {"role": "user", "content": f"The diagram must have {size}. Yours has {got}. Return the corrected full JSON."},
+            ], temperature=0.5, max_tokens=3200)
+            rc = retry.get("chart") if isinstance(retry.get("chart"), dict) else {}
+            if wd.size_ok(chart_type, plan, rc)[0]:
+                data = retry
+    elif task == "task1":
         # model hay tự rút về 3 series → thử lại 1 lần nếu lệch số đối tượng đã chọn
         ch = data.get("chart") if isinstance(data.get("chart"), dict) else {}
         if len(ch.get("series") or []) != n_series or len(ch.get("labels") or []) != n_labels:
@@ -403,7 +428,8 @@ Return ONLY JSON:
     if not out["question"]:
         raise ValueError("AI không sinh được đề, vui lòng thử lại.")
     if task == "task1":
-        out["chart"] = _clean_chart(data.get("chart") or {})
+        raw = data.get("chart") if isinstance(data.get("chart"), dict) else {}
+        out["chart"] = wd.clean(chart_type, raw, plan) if diagram else _clean_chart(raw)
         out["keyFeatures"] = [str(x) for x in (data.get("keyFeatures") or [])][:5]
         out = _check_task1(llm, out)
     else:
@@ -417,6 +443,8 @@ Return ONLY JSON:
 def chart_to_text(chart: Optional[dict]) -> str:
     if not chart:
         return ""
+    if chart.get("type") in wd.DIAGRAM_TYPES:
+        return wd.to_text(chart)
     lines = [f"{chart.get('type', '')} chart: {chart.get('title', '')} (unit: {chart.get('unit', '')})"]
     labels = chart.get("labels") or []
     for s in chart.get("series") or []:
@@ -487,6 +515,7 @@ The student is practising ONE sentence at a time for IELTS Academic Writing {"Ta
 === TASK ===
 {prompt.get("question", "")}
 {f"=== CHART DATA (ground truth) ==={chr(10)}{chart_txt}" if chart_txt else ""}
+{wd.GRADING_FOCUS.get((prompt.get("chart") or {}).get("type"), "") if is_t1 else ""}
 
 === CURRENT STEP ===
 {step.get("label")}: {step.get("instruction")}

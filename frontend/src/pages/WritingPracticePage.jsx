@@ -11,7 +11,7 @@ import '../components/writing/writing.css'
 // dựng bài rồi mới ghép thành bài hoàn chỉnh để chấm đủ 4 tiêu chí.
 
 const TASK_META = {
-  task1: { part: 'Part 1', name: 'Task 1 – Academic', desc: 'Mô tả biểu đồ, bảng số liệu · tối thiểu 150 từ · 20 phút', minWords: 150 },
+  task1: { part: 'Part 1', name: 'Task 1 – Academic', desc: 'Mô tả biểu đồ, bảng số liệu, quy trình, bản đồ · tối thiểu 150 từ · 20 phút', minWords: 150 },
   task2: { part: 'Part 2', name: 'Task 2 – Essay', desc: 'Viết bài luận nêu quan điểm, thảo luận · tối thiểu 250 từ · 40 phút', minWords: 250 },
 }
 const ESSAY_TYPE_VI = {
@@ -21,7 +21,8 @@ const ESSAY_TYPE_VI = {
   advantages: 'Advantages / Disadvantages – Lợi & hại',
   two_part: 'Two-part question – Câu hỏi kép',
 }
-const CHART_VI = { bar: 'Biểu đồ cột', line: 'Biểu đồ đường', pie: 'Biểu đồ tròn', table: 'Bảng số liệu' }
+const CHART_VI = { bar: 'Biểu đồ cột', line: 'Biểu đồ đường', pie: 'Biểu đồ tròn', table: 'Bảng số liệu', process: 'Quy trình', map: 'Bản đồ' }
+const CHART_CHOICES = ['', 'line', 'bar', 'pie', 'table', 'process', 'map']   // '' = ngẫu nhiên theo tỉ lệ đề thật
 // Ghép các câu đã luyện thành đoạn văn khi chuyển sang "Viết cả bài"
 const PARAGRAPHS = {
   task1: [['intro', 'overview'], ['detail1'], ['detail2', 'compare']],
@@ -64,6 +65,7 @@ export default function WritingPracticePage({ onBack }) {
   const [openId, setOpenId] = useState(null)
   const [creating, setCreating] = useState(null)       // 'task1' | 'task2' | null
   const [topicHint, setTopicHint] = useState('')
+  const [chartType, setChartType] = useState('')
   const [error, setError] = useState('')
 
   const reloadList = useCallback(() => {
@@ -76,7 +78,7 @@ export default function WritingPracticePage({ onBack }) {
   const create = async (task) => {
     setCreating(task); setError('')
     try {
-      const p = await ws.createPrompt(task, topicHint.trim())
+      const p = await ws.createPrompt(task, topicHint.trim(), task === 'task1' ? chartType : '')
       setTopicHint('')
       setOpenId(p.id)
       reloadList()
@@ -121,6 +123,13 @@ export default function WritingPracticePage({ onBack }) {
               <div className="wr-task-part">{TASK_META[t].part}</div>
               <h2>{TASK_META[t].name}</h2>
               <p>{TASK_META[t].desc}</p>
+              {t === 'task1' && (
+                <label className="wr-chart-pick">Dạng đề
+                  <select value={chartType} disabled={!!creating} onChange={e => setChartType(e.target.value)}>
+                    {CHART_CHOICES.map(c => <option key={c} value={c}>{c ? CHART_VI[c] : 'Ngẫu nhiên'}</option>)}
+                  </select>
+                </label>
+              )}
               <button className="wr-btn wr-btn--primary" disabled={!!creating} onClick={() => create(t)}>
                 {creating === t ? <><Spinner /> Đang ra đề…</> : <>{I.spark(16)} Tạo đề mới</>}
               </button>
