@@ -68,6 +68,7 @@ import vocab_ai
 import writing_practice
 import reading_practice
 import listening_practice
+import vocab_context
 import threading
 import traceback
 from starlette.concurrency import run_in_threadpool
@@ -3587,6 +3588,63 @@ async def record_vocab_result_endpoint(request: Request, caller: dict = Depends(
     if word_id < 1 or not db.user_owns_vocab(caller["id"], word_id):
         raise HTTPException(404, "Không tìm thấy từ")
     return db.record_vocab_result(caller["id"], word_id, correct)
+
+
+@app.post("/api/vocab-progress/review")
+async def review_vocab_endpoint(request: Request, caller: dict = Depends(require_vocab_beta_user)):
+    """Một lần ôn trong lịch chống quên: grade 1 Quên · 2 Khó · 3 Nhớ · 4 Dễ."""
+    body = await request.json()
+    try:
+        word_id, grade = int(body.get("wordId")), int(body.get("grade"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Thiếu wordId/grade")
+    if word_id < 1 or grade not in (1, 2, 3, 4) or not db.user_owns_vocab(caller["id"], word_id):
+        raise HTTPException(404, "Không tìm thấy từ")
+    return db.review_vocab(caller["id"], word_id, grade, str(body.get("mode") or "")[:20])
+
+
+@app.get("/api/vocab/today")
+async def vocab_today_endpoint(caller: dict = Depends(require_vocab_beta_user)):
+    return db.vocab_today(caller["id"])
+
+
+@app.post("/api/vocab/context")
+async def vocab_context_create(request: Request, caller: dict = Depends(require_vocab_beta_user)):
+    """AI viết đoạn văn mới lồng các từ đang ôn (mỗi lần một thể loại khác)."""
+    body = await request.json()
+    words = []
+    for w in (body.get("words") or [])[:8]:
+        try:
+            wid = int(w.get("id"))
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if wid >= 1 and str(w.get("word") or "").strip() and db.user_owns_vocab(caller["id"], wid):
+            words.append({"id": wid, "word": str(w["word"]).strip()[:80], "pos": str(w.get("pos") or "")[:12],
+                          "vietnamese": str(w.get("vietnamese") or "")[:160]})
+    if len(words) < 2:
+        raise HTTPException(400, "Cần ít nhất 2 từ để viết đoạn văn.")
+    recent = db.vocab_context_genres(caller["id"], [w["id"] for w in words])
+    try:
+        data = await run_in_threadpool(vocab_context.generate, _writing_llm(), words, recent)
+    except ValueError as e:
+        raise HTTPException(502, str(e))
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, f"Không tạo được đoạn văn: {e}")
+    return db.add_vocab_context(caller["id"], data["wordIds"], data)
+
+
+@app.get("/api/vocab/contexts")
+async def vocab_context_list(wordId: Optional[int] = None, caller: dict = Depends(require_vocab_beta_user)):
+    return db.list_vocab_contexts(caller["id"], wordId)
+
+
+@app.get("/api/vocab/contexts/{cid}")
+async def vocab_context_get(cid: int, caller: dict = Depends(require_vocab_beta_user)):
+    c = db.get_vocab_context(caller["id"], cid)
+    if not c:
+        raise HTTPException(404, "Không tìm thấy đoạn văn")
+    return c
 
 
 @app.post("/api/vocab-progress/clear-queue")

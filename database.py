@@ -17,6 +17,8 @@ from typing import Optional
 
 import psycopg2
 import psycopg2.pool
+
+import vocab_srs
 from psycopg2.extras import RealDictCursor
 
 # ── Connection ─────────────────────────────────────────────────────────────────
@@ -363,6 +365,28 @@ CREATE TABLE IF NOT EXISTS user_vocab (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_user_vocab_word ON user_vocab(user_id, lower(word));
 
+-- Nhật ký từng lần ôn từ (lịch ôn chống quên): tính chuỗi ngày học, số từ ôn hôm nay, từ mới đã học hôm nay.
+CREATE TABLE IF NOT EXISTS vocab_reviews (
+    id          BIGSERIAL   PRIMARY KEY,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word_id     INT         NOT NULL,
+    grade       SMALLINT    NOT NULL CHECK (grade BETWEEN 1 AND 4),
+    mode        TEXT,
+    was_new     BOOLEAN     NOT NULL DEFAULT FALSE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_vocab_reviews_user ON vocab_reviews(user_id, created_at DESC);
+
+-- Đoạn văn AI viết lồng các từ đang ôn ("Gặp lại trong ngữ cảnh") — để xem lại, đếm số ngữ cảnh mỗi từ đã gặp.
+CREATE TABLE IF NOT EXISTS vocab_contexts (
+    id          SERIAL      PRIMARY KEY,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word_ids    INT[]       NOT NULL,
+    data        JSONB       NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_vocab_contexts_user ON vocab_contexts(user_id, created_at DESC);
+
 -- Luyện Reading IELTS: mỗi bài đọc AI sinh ra (data = bài + câu hỏi + đáp án) và các lần nộp.
 CREATE TABLE IF NOT EXISTS reading_passages (
     id          SERIAL      PRIMARY KEY,
@@ -474,6 +498,7 @@ def init_db():
     _migrate_exam_class_id()
     _migrate_seed_topics()
     _migrate_vocab_word_id_range()
+    _migrate_vocab_srs()
     _ensure_super_admin()
 
 
@@ -483,6 +508,27 @@ def _migrate_vocab_word_id_range() -> None:
         with conn.cursor() as cur:
             cur.execute("ALTER TABLE vocab_progress DROP CONSTRAINT IF EXISTS vocab_progress_word_id_check")
             cur.execute("ALTER TABLE vocab_progress ADD CONSTRAINT vocab_progress_word_id_check CHECK (word_id >= 1)")
+        conn.commit()
+
+
+def _migrate_vocab_srs() -> None:
+    """Cột lịch ôn cho vocab_progress. Từ đã luyện trước khi có lịch: coi như đã học,
+    từ "thuộc" theo cách đếm cũ (đúng ≥ 3 và đúng > sai) hẹn 3 ngày, còn lại đến hạn ngay."""
+    with _C() as conn:
+        with conn.cursor() as cur:
+            for col in ("interval_days REAL NOT NULL DEFAULT 0", "ease REAL NOT NULL DEFAULT 2.5",
+                        "due_at TIMESTAMPTZ", "lapses INT NOT NULL DEFAULT 0",
+                        "introduced_at TIMESTAMPTZ", "contexts_seen INT NOT NULL DEFAULT 0"):
+                cur.execute(f"ALTER TABLE vocab_progress ADD COLUMN IF NOT EXISTS {col}")
+            cur.execute("""
+                UPDATE vocab_progress
+                   SET introduced_at = COALESCE(last_practiced_at, updated_at),
+                       interval_days = CASE WHEN correct_count >= 3 AND correct_count > wrong_count THEN 3 ELSE 0 END,
+                       due_at = CASE WHEN correct_count >= 3 AND correct_count > wrong_count
+                                     THEN COALESCE(last_practiced_at, updated_at) + INTERVAL '3 days' ELSE NOW() END
+                 WHERE introduced_at IS NULL AND correct_count + wrong_count > 0
+            """)
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_vocab_progress_due ON vocab_progress(user_id, due_at) WHERE in_queue")
         conn.commit()
 
 
@@ -2520,6 +2566,13 @@ def _vocab_progress_from_row(row: dict) -> dict:
         "wrongCount":     r["wrong_count"],
         "lastPracticedAt": r["last_practiced_at"].isoformat() if r.get("last_practiced_at") else None,
         "updatedAt":      r["updated_at"].isoformat() if r.get("updated_at") else None,
+        "intervalDays":   float(r.get("interval_days") or 0),
+        "ease":           float(r.get("ease") or vocab_srs.EASE_START),
+        "dueAt":          r["due_at"].isoformat() if r.get("due_at") else None,
+        "lapses":         r.get("lapses") or 0,
+        "introducedAt":   r["introduced_at"].isoformat() if r.get("introduced_at") else None,
+        "contextsSeen":   r.get("contexts_seen") or 0,
+        "stage":          vocab_srs.stage_of(r.get("interval_days"), r.get("introduced_at") is not None),
     }
 
 
@@ -2546,21 +2599,144 @@ def upsert_vocab_queue(user_id, word_id: int, in_queue: bool) -> dict:
     return _vocab_progress_from_row(dict(row))
 
 
-def record_vocab_result(user_id, word_id: int, correct: bool) -> dict:
+def review_vocab(user_id, word_id: int, grade: int, mode: str = "") -> dict:
+    """Một lần ôn: tính lịch mới (vocab_srs), cộng đúng/sai, ghi nhật ký. Khoá dòng để hai
+    tab ôn cùng lúc không ghi đè lịch của nhau."""
+    grade = min(4, max(1, int(grade)))
     with _C() as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""INSERT INTO vocab_progress(user_id, word_id) VALUES(%s, %s)
+                           ON CONFLICT (user_id, word_id) DO NOTHING""", (user_id, word_id))
+            cur.execute("SELECT * FROM vocab_progress WHERE user_id=%s AND word_id=%s FOR UPDATE",
+                        (user_id, word_id))
+            cur_row = cur.fetchone()
+            was_new = cur_row["introduced_at"] is None
+            nxt = vocab_srs.schedule({
+                "interval_days": cur_row["interval_days"], "ease": cur_row["ease"],
+                "lapses": cur_row["lapses"], "introduced_at": cur_row["introduced_at"],
+                "last_reviewed_at": cur_row["last_practiced_at"], "due_at": cur_row["due_at"],
+            }, grade)
             cur.execute("""
-                INSERT INTO vocab_progress(user_id, word_id, correct_count, wrong_count, last_practiced_at, updated_at)
-                VALUES(%s, %s, %s, %s, NOW(), NOW())
-                ON CONFLICT (user_id, word_id) DO UPDATE
-                    SET correct_count = vocab_progress.correct_count + EXCLUDED.correct_count,
-                        wrong_count   = vocab_progress.wrong_count + EXCLUDED.wrong_count,
-                        last_practiced_at = NOW(), updated_at = NOW()
-                RETURNING *
-            """, (user_id, word_id, 1 if correct else 0, 0 if correct else 1))
+                UPDATE vocab_progress
+                   SET interval_days=%s, ease=%s, lapses=%s, introduced_at=%s, due_at=%s,
+                       correct_count = correct_count + %s, wrong_count = wrong_count + %s,
+                       contexts_seen = contexts_seen + %s,
+                       last_practiced_at = NOW(), updated_at = NOW()
+                 WHERE user_id=%s AND word_id=%s
+             RETURNING *
+            """, (nxt["interval_days"], nxt["ease"], nxt["lapses"], nxt["introduced_at"], nxt["due_at"],
+                  1 if grade >= 2 else 0, 0 if grade >= 2 else 1, 1 if mode == "context" else 0,
+                  user_id, word_id))
             row = cur.fetchone()
+            cur.execute("INSERT INTO vocab_reviews(user_id, word_id, grade, mode, was_new) VALUES(%s,%s,%s,%s,%s)",
+                        (user_id, word_id, grade, (mode or "")[:20], was_new))
         conn.commit()
     return _vocab_progress_from_row(dict(row))
+
+
+def record_vocab_result(user_id, word_id: int, correct: bool, mode: str = "") -> dict:
+    """Bài trắc nghiệm/điền/đặt câu: đúng = điểm 3 (Nhớ), sai = 1 (Quên) trong lịch ôn."""
+    return review_vocab(user_id, word_id, 3 if correct else 1, mode)
+
+
+def vocab_today(user_id) -> dict:
+    """Phiên "Ôn hôm nay": từ đến hạn + từ mới (≤ NEW_PER_DAY mỗi ngày theo giờ VN) trong hàng ôn,
+    kèm chuỗi ngày học, dự báo 7 ngày và phân bố giai đoạn."""
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""SELECT word_id FROM vocab_progress
+                            WHERE user_id=%s AND in_queue AND introduced_at IS NOT NULL AND due_at <= NOW()
+                            ORDER BY due_at""", (user_id,))
+            due = [r["word_id"] for r in cur.fetchall()]
+            cur.execute("""SELECT COUNT(DISTINCT word_id) AS n FROM vocab_reviews
+                            WHERE user_id=%s AND was_new
+                              AND (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                                  = (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date""", (user_id,))
+            new_today = cur.fetchone()["n"]
+            limit = max(0, vocab_srs.NEW_PER_DAY - new_today)
+            cur.execute("""SELECT word_id FROM vocab_progress
+                            WHERE user_id=%s AND in_queue AND introduced_at IS NULL
+                            ORDER BY queued_at NULLS LAST, id LIMIT %s""", (user_id, limit))
+            new = [r["word_id"] for r in cur.fetchall()]
+            cur.execute("""SELECT COUNT(*) FILTER (WHERE introduced_at IS NULL) AS waiting
+                             FROM vocab_progress WHERE user_id=%s AND in_queue""", (user_id,))
+            waiting = cur.fetchone()["waiting"]
+            cur.execute("""SELECT DISTINCT (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS d
+                             FROM vocab_reviews WHERE user_id=%s ORDER BY d DESC LIMIT 400""", (user_id,))
+            days = [r["d"] for r in cur.fetchall()]
+            cur.execute("""SELECT COUNT(*) AS n, COUNT(DISTINCT word_id) AS w FROM vocab_reviews
+                            WHERE user_id=%s AND (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                                  = (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date""", (user_id,))
+            today_row = cur.fetchone()
+            cur.execute("""SELECT ((due_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                                   - (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) AS dd, COUNT(*) AS n
+                             FROM vocab_progress
+                            WHERE user_id=%s AND in_queue AND introduced_at IS NOT NULL
+                              AND due_at < NOW() + INTERVAL '8 days'
+                            GROUP BY 1""", (user_id,))
+            fc = {int(r["dd"]): r["n"] for r in cur.fetchall()}
+            cur.execute("""SELECT interval_days, introduced_at IS NOT NULL AS intro FROM vocab_progress
+                            WHERE user_id=%s AND in_queue""", (user_id,))
+            stages = {k: 0 for k, _ in vocab_srs.STAGES}
+            for r in cur.fetchall():
+                stages[vocab_srs.stage_of(r["interval_days"], r["intro"])] += 1
+    today = datetime.now(vocab_srs.VN_TZ).date()
+    streak, d = 0, today if (days and days[0] == today) else today - timedelta(days=1)
+    for x in days:
+        if x == d:
+            streak += 1
+            d -= timedelta(days=1)
+        elif x < d:
+            break
+    # dự báo: hôm nay gồm cả từ quá hạn; các ngày sau đếm theo ngày đến hạn
+    forecast = [sum(n for k, n in fc.items() if k <= 0)] + [fc.get(i, 0) for i in range(1, 7)]
+    return {"due": due, "new": new, "newToday": new_today, "newLimit": vocab_srs.NEW_PER_DAY,
+            "newWaiting": waiting, "streak": streak, "reviewedToday": today_row["w"],
+            "reviewsToday": today_row["n"], "forecast": forecast, "stages": stages}
+
+
+def add_vocab_context(user_id, word_ids: list, data: dict) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("INSERT INTO vocab_contexts(user_id, word_ids, data) VALUES(%s,%s,%s) RETURNING id, created_at",
+                        (user_id, [int(w) for w in word_ids], json.dumps(data, ensure_ascii=False)))
+            r = cur.fetchone()
+        conn.commit()
+    return {"id": r["id"], "createdAt": _iso(r["created_at"]), **data}
+
+
+def list_vocab_contexts(user_id, word_id: Optional[int] = None, limit: int = 50) -> list:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            if word_id:
+                cur.execute("""SELECT id, created_at, data->>'title' AS title, data->>'genre' AS genre, word_ids
+                                 FROM vocab_contexts WHERE user_id=%s AND %s = ANY(word_ids)
+                                ORDER BY created_at DESC LIMIT %s""", (user_id, int(word_id), limit))
+            else:
+                cur.execute("""SELECT id, created_at, data->>'title' AS title, data->>'genre' AS genre, word_ids
+                                 FROM vocab_contexts WHERE user_id=%s ORDER BY created_at DESC LIMIT %s""",
+                            (user_id, limit))
+            rows = cur.fetchall()
+    return [{"id": r["id"], "createdAt": _iso(r["created_at"]), "title": r["title"] or "",
+             "genre": r["genre"] or "", "wordIds": list(r["word_ids"] or [])} for r in rows]
+
+
+def get_vocab_context(user_id, context_id: int) -> Optional[dict]:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM vocab_contexts WHERE id=%s AND user_id=%s", (context_id, user_id))
+            r = cur.fetchone()
+    return {"id": r["id"], "createdAt": _iso(r["created_at"]), **r["data"]} if r else None
+
+
+def vocab_context_genres(user_id, word_ids: list) -> list:
+    """Các thể loại những từ này đã gặp gần đây — để lần sau chọn thể loại khác."""
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT data->>'genreId' FROM vocab_contexts
+                            WHERE user_id=%s AND word_ids && %s ORDER BY created_at DESC LIMIT 20""",
+                        (user_id, [int(w) for w in word_ids]))
+            return [r[0] for r in cur.fetchall() if r[0]]
 
 
 def clear_vocab_queue(user_id) -> None:

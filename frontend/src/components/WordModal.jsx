@@ -1,17 +1,12 @@
 import { useState, useEffect } from 'react'
-import { generateExamples } from '../store/vocabStore.js'
+import { generateExamples, listContexts } from '../store/vocabStore.js'
+import { STAGE_BY_ID, stageOf, fmtDue } from '../utils/vocabReview.js'
 import { tokenizeIpa } from '../utils/ipa.js'
 import { IconX, IconSpeaker, IconBookmark, IconBookmarkFilled, IconRobot, IconRefresh, IconEye, IconLoader, IconPencil, IconTrash } from './VocabIcons.jsx'
 import { categoryLabel } from '../utils/vocabCategories.js'
 import BandBadge from './vocab/BandBadge.jsx'
+import { speak } from '../utils/speak.js'
 
-function speak(text) {
-  window.speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = 'en-US'
-  u.rate = 0.85
-  window.speechSynthesis.speak(u)
-}
 
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -22,7 +17,14 @@ export function highlightWord(sentence, word, family = []) {
   return sentence.split(re).map((part, i) => (i % 2 === 1 ? <strong key={i} className="vp-hl">{part}</strong> : part))
 }
 
-export default function WordModal({ word, inQueue, progress, onToggleQueue, onPractice, onDelete, onClose }) {
+export default function WordModal({ word, inQueue, progress, onToggleQueue, onPractice, onDelete, onClose, onOpenContext }) {
+  const [contexts, setContexts] = useState([])
+  useEffect(() => {
+    if (!progress?.contextsSeen) return setContexts([])
+    let alive = true
+    listContexts(word.id).then(r => { if (alive) setContexts(r) }).catch(() => {})
+    return () => { alive = false }
+  }, [word.id, progress?.contextsSeen])
   const [examples, setExamples] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -93,7 +95,26 @@ export default function WordModal({ word, inQueue, progress, onToggleQueue, onPr
           {progress && progress.correctCount + progress.wrongCount > 0 && (
             <span className="vp-chip vp-chip--soft">Đúng {progress.correctCount} · Sai {progress.wrongCount}</span>
           )}
+          {progress?.introducedAt && (
+            <span className="vp-stage-pill" style={{ '--c': STAGE_BY_ID[stageOf(progress)].color }}
+              title={`Khoảng ôn hiện tại: ${Math.round(progress.intervalDays)} ngày`}>
+              {STAGE_BY_ID[stageOf(progress)].label}{inQueue && progress.dueAt ? ` · ôn lại ${fmtDue(progress.dueAt)}` : ''}
+              {progress.lapses > 0 ? ` · quên ${progress.lapses} lần` : ''}
+            </span>
+          )}
         </div>
+        {contexts.length > 0 && (
+          <div className="vp-modal-block">
+            <span className="vp-modal-label">Đã gặp trong {contexts.length} đoạn văn</span>
+            <div className="vp-ctx-list">
+              {contexts.slice(0, 6).map(c => (
+                <button key={c.id} className="vp-coll vp-coll--btn" onClick={() => onOpenContext?.(c.id)} disabled={!onOpenContext}>
+                  <small>{c.genre}</small> {c.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {word.collocations?.length > 0 && (
           <div className="vp-modal-block">
@@ -110,7 +131,7 @@ export default function WordModal({ word, inQueue, progress, onToggleQueue, onPr
 
         {word.source === 'mine' && (
           <div className="vp-mine-row">
-            <span>Từ bạn đã lưu{word.savedFrom === 'reading' ? ' khi luyện Reading' : word.savedFrom === 'writing' ? ' khi luyện Writing' : ''}</span>
+            <span>Từ bạn đã lưu{word.savedFrom === 'reading' ? ' khi luyện Reading' : word.savedFrom === 'writing' ? ' khi luyện Writing' : word.savedFrom === 'context' ? ' khi đọc đoạn văn ôn từ' : word.savedFrom === 'listening' ? ' khi luyện Listening' : ''}</span>
             {onDelete && <button className="vp-btn vp-btn--sm vp-btn--ghost" onClick={() => onDelete(word)}><IconTrash size={13} /> Xoá khỏi kho</button>}
           </div>
         )}

@@ -26,6 +26,23 @@ export async function recordResult(wordId, correct) {
   return res.json()
 }
 
+// Một lần ôn trong lịch chống quên: grade 1 Quên · 2 Khó · 3 Nhớ · 4 Dễ → trả tiến độ mới
+export async function review(wordId, grade, mode) {
+  const res = await fetch('/api/vocab-progress/review', {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ wordId, grade, mode }),
+  })
+  if (!res.ok) return null
+  return res.json()
+}
+
+export async function getToday() {
+  const res = await fetch('/api/vocab/today', { headers: authHeaders() })
+  if (!res.ok) return null
+  return res.json()
+}
+
 export async function clearQueue() {
   await fetch('/api/vocab-progress/clear-queue', {
     method: 'POST',
@@ -70,3 +87,9 @@ export const lookupWord = (text, context) =>
 export const saveMine = (entry, source) =>
   jsonCall('/api/vocab/mine', { method: 'POST', body: JSON.stringify({ entry, source }) })
 export const deleteMine = (id) => jsonCall(`/api/vocab/mine/${id}`, { method: 'DELETE' })
+
+// ─── Đoạn văn ngữ cảnh (AI viết lồng các từ đang ôn) ───
+export const createContext = (words) =>
+  jsonCall('/api/vocab/context', { method: 'POST', body: JSON.stringify({ words: words.map(w => ({ id: w.id, word: w.word, pos: w.pos, vietnamese: w.vietnamese })) }) })
+export const listContexts = (wordId) => jsonCall(`/api/vocab/contexts${wordId ? `?wordId=${wordId}` : ''}`)
+export const getContext = (id) => jsonCall(`/api/vocab/contexts/${id}`)

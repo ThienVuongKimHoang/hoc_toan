@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { vocabulary, categories } from '../data/vocabulary.js'
 import * as vocabStore from '../store/vocabStore.js'
 import WordCard from '../components/WordCard.jsx'
@@ -6,9 +6,15 @@ import WordModal from '../components/WordModal.jsx'
 import QuizMode from '../components/QuizMode.jsx'
 import FillBlankPractice from '../components/FillBlankPractice.jsx'
 import SentencePractice from '../components/vocab/SentencePractice.jsx'
+import FlashcardMode, { IconCards } from '../components/vocab/FlashcardMode.jsx'
+import MatchingPuzzle, { IconPuzzle } from '../components/vocab/MatchingPuzzle.jsx'
+import ContextReading from '../components/vocab/ContextReading.jsx'
+import DailySession from '../components/vocab/DailySession.jsx'
+import TodayPanel from '../components/vocab/TodayPanel.jsx'
+import { isMature, isDue, buildToday } from '../utils/vocabReview.js'
 import {
   IconArrowLeft, IconSearch, IconX, IconTarget, IconPencil, IconRobot,
-  IconBookmark, IconTrash, IconList, IconGrid,
+  IconBookmark, IconTrash, IconList, IconGrid, IconDocument,
 } from '../components/VocabIcons.jsx'
 import WordRow from '../components/vocab/WordRow.jsx'
 import { BANDS, bandOf, bandRank } from '../utils/vocabBand.js'
@@ -41,7 +47,8 @@ const STATUS = [
   { id: 'all', label: 'Tất cả' },
   { id: 'new', label: 'Chưa học' },
   { id: 'queue', label: 'Đang ôn' },
-  { id: 'learned', label: 'Đã thuộc' },
+  { id: 'due', label: 'Đến hạn' },
+  { id: 'learned', label: 'Thuộc lâu' },
 ]
 
 const SORTS = [
@@ -74,8 +81,8 @@ function matchScore(w, qEn, qVi) {
   return -1
 }
 
-// "Đã thuộc" = trả lời đúng ≥ 3 lần và đúng nhiều hơn sai
-export const isLearned = p => !!p && p.correctCount >= 3 && p.correctCount > p.wrongCount
+// "Thuộc lâu" = khoảng ôn trong lịch chống quên ≥ 21 ngày (trước đây: đúng ≥ 3 lần)
+const isLearned = isMature
 const isToday = iso => iso && new Date(iso).toDateString() === new Date().toDateString()
 
 export default function VocabPage({ onBack }) {
@@ -89,7 +96,8 @@ export default function VocabPage({ onBack }) {
   const [page, setPage] = useState(1)
   const [selectedWord, setSelectedWord] = useState(null)
   const [progress, setProgress] = useState({})
-  const [practice, setPractice] = useState(null)       // { kind: 'quiz'|'fill'|'sentence', words }
+  const [practice, setPractice] = useState(null)       // { kind: 'session'|'flash'|'match'|'context'|'quiz'|'fill'|'sentence', words }
+  const [today, setToday] = useState(null)             // lịch "Ôn hôm nay" từ server
   const [showQueuePanel, setShowQueuePanel] = useState(false)
   const [toast, setToast] = useState(null)
   const [mine, setMine] = useState([])          // kho từ riêng (bôi đen khi đọc/viết)
@@ -103,7 +111,15 @@ export default function VocabPage({ onBack }) {
       setProgress(map)
     })
     vocabStore.listMine().then(rows => { if (alive) setMine(rows) }).catch(() => {})
+    vocabStore.getToday().then(t => { if (alive) setToday(t) })
     return () => { alive = false }
+  }, [])
+
+  // Lịch hôm nay đổi khi thêm/bớt từ ôn hoặc vừa ôn xong → tải lại (gộp nhiều thay đổi liền nhau)
+  const todayTimer = useRef(null)
+  const refreshToday = useCallback(() => {
+    clearTimeout(todayTimer.current)
+    todayTimer.current = setTimeout(() => vocabStore.getToday().then(t => t && setToday(t)), 700)
   }, [])
 
   // Bộ từ tĩnh + từ tự lưu (id ≥ 100000, category 'mine')
@@ -163,6 +179,7 @@ export default function VocabPage({ onBack }) {
     const p = progress[w.id]
     if (status === 'new') return !p || (!p.inQueue && p.correctCount + p.wrongCount === 0)
     if (status === 'queue') return !!p?.inQueue
+    if (status === 'due') return isDue(p)
     if (status === 'learned') return isLearned(p)
     return true
   }, [progress, status])
@@ -238,15 +255,23 @@ export default function VocabPage({ onBack }) {
       const cur = prev[word.id] || { wordId: word.id, correctCount: 0, wrongCount: 0 }
       return { ...prev, [word.id]: { ...cur, inQueue: next } }
     })
-    vocabStore.setQueueMembership(word.id, next)
-  }, [queueIds])
+    vocabStore.setQueueMembership(word.id, next).then(refreshToday)
+  }, [queueIds, refreshToday])
 
+  // Mọi bài luyện đều cập nhật lịch ôn ở server (đúng = Nhớ, sai = Quên) → lấy lại tiến độ server trả về
   const recordResult = useCallback((wordId, correct) => {
     setProgress(prev => {
       const cur = prev[wordId] || { wordId, inQueue: false, correctCount: 0, wrongCount: 0 }
       return { ...prev, [wordId]: { ...cur, correctCount: cur.correctCount + (correct ? 1 : 0), wrongCount: cur.wrongCount + (correct ? 0 : 1), lastPracticedAt: new Date().toISOString() } }
     })
-    vocabStore.recordResult(wordId, correct)
+    vocabStore.recordResult(wordId, correct).then(p => p && setProgress(prev => ({ ...prev, [p.wordId]: p })))
+  }, [])
+
+  // Một lần ôn trong lịch chống quên (Flashcard / Ghép cặp / Đoạn văn): grade 1–4
+  const review = useCallback(async (wordId, grade, mode) => {
+    const p = await vocabStore.review(wordId, grade, mode)
+    if (p) setProgress(prev => ({ ...prev, [p.wordId]: p }))
+    return p
   }, [])
 
   // Kết quả server trả về sau khi AI chấm câu (server đã tự ghi tiến độ)
@@ -260,7 +285,7 @@ export default function VocabPage({ onBack }) {
       for (const w of add) next[w.id] = { ...(prev[w.id] || { wordId: w.id, correctCount: 0, wrongCount: 0 }), inQueue: true }
       return next
     })
-    add.forEach(w => vocabStore.setQueueMembership(w.id, true))
+    Promise.all(add.map(w => vocabStore.setQueueMembership(w.id, true))).then(refreshToday)
     showToast(`Đã thêm ${add.length} từ vào hàng ôn.`)
   }
 
@@ -279,16 +304,31 @@ export default function VocabPage({ onBack }) {
 
   function removeFromQueue(wordId) {
     setProgress(prev => prev[wordId] ? { ...prev, [wordId]: { ...prev[wordId], inQueue: false } } : prev)
-    vocabStore.setQueueMembership(wordId, false)
+    vocabStore.setQueueMembership(wordId, false).then(refreshToday)
   }
 
   function clearQueue() {
     setProgress(prev => Object.fromEntries(Object.entries(prev).map(([id, p]) => [id, { ...p, inQueue: false }])))
-    vocabStore.clearQueue()
+    vocabStore.clearQueue().then(refreshToday)
+  }
+
+  // Từ của phiên hôm nay (đến hạn + mới); các nút ôn lẻ dùng bộ này, hôm nay ôn xong thì dùng cả hàng ôn
+  // tính lại mỗi phút: từ vừa "Quên" đến hạn lại sau 10 phút thì thẻ tự hiện ra
+  const [minuteTick, setMinuteTick] = useState(0)
+  useEffect(() => { const t = setInterval(() => setMinuteTick(x => x + 1), 60000); return () => clearInterval(t) }, [])
+  const todayView = useMemo(() => buildToday(today, queueWords, progress), [today, queueWords, progress, minuteTick])   // eslint-disable-line react-hooks/exhaustive-deps
+  const todayWords = useMemo(
+    () => (todayView ? [...todayView.due, ...todayView.new].map(id => byId.get(id)).filter(Boolean) : []), [todayView, byId])
+  const pool = todayWords.length ? todayWords : queueWords
+
+  function closePractice() {
+    setPractice(null)
+    refreshToday()
   }
 
   function startPractice(kind, words) {
-    if (kind === 'quiz' && words.length < 2) return showToast('Cần ít nhất 2 từ để làm bài kiểm tra!', 'error')
+    if ((kind === 'quiz' || kind === 'context') && words.length < 2) return showToast('Cần ít nhất 2 từ cho bài này!', 'error')
+    if (kind === 'match' && words.length < 3) return showToast('Cần ít nhất 3 từ để ghép cặp!', 'error')
     if (!words.length) return showToast('Chưa có từ nào để luyện.', 'error')
     const pool = kind === 'sentence' ? [...words].sort(() => Math.random() - 0.5).slice(0, SENTENCE_BATCH) : words
     setPractice({ kind, words: pool })
@@ -316,25 +356,40 @@ export default function VocabPage({ onBack }) {
               </div>
               <div className="vp-hero-stats">
                 <div><b>{vocabulary.length.toLocaleString('vi-VN')}</b><span>Từ trong bộ</span></div>
-                <div><b>{stats.learned}</b><span>Đã thuộc</span></div>
+                <div><b>{stats.learned}</b><span>Thuộc lâu</span></div>
                 <div><b>{queueWords.length}</b><span>Đang ôn</span></div>
                 <div><b>{stats.today}</b><span>Luyện hôm nay</span></div>
               </div>
             </header>
+
+            <TodayPanel today={todayView} queueCount={queueWords.length}
+              onStart={() => todayWords.length && setPractice({ kind: 'session', words: todayWords })} />
 
             <div className="vp-practice-bar">
               <button className={`vp-btn vp-btn--ghost${queueWords.length ? ' has-badge' : ''}`} onClick={() => setShowQueuePanel(v => !v)}>
                 <IconBookmark size={15} /> Hàng ôn tập
                 {queueWords.length > 0 && <span className="vp-badge">{queueWords.length}</span>}
               </button>
-              <button className="vp-btn vp-btn--primary" onClick={() => startPractice('sentence', queueWords)} disabled={!queueWords.length}>
-                <IconRobot size={15} /> Đặt câu (AI chấm)
+              <span className="vp-practice-sep" title={todayWords.length ? 'Các bài dưới đây dùng từ của phiên hôm nay' : 'Hôm nay đã ôn xong — luyện thêm với cả hàng ôn'}>
+                {todayWords.length ? `Ôn lẻ ${todayWords.length} từ hôm nay:` : 'Luyện thêm cả hàng ôn:'}
+              </span>
+              <button className="vp-btn vp-btn--ghost" onClick={() => startPractice('flash', pool)} disabled={!pool.length}>
+                <IconCards size={15} /> Flashcard
               </button>
-              <button className="vp-btn vp-btn--ghost" onClick={() => startPractice('fill', queueWords)} disabled={!queueWords.length}>
+              <button className="vp-btn vp-btn--ghost" onClick={() => startPractice('match', pool)} disabled={pool.length < 3}>
+                <IconPuzzle size={15} /> Ghép cặp
+              </button>
+              <button className="vp-btn vp-btn--ghost" onClick={() => startPractice('context', pool)} disabled={pool.length < 2}>
+                <IconDocument size={15} /> Đọc trong ngữ cảnh
+              </button>
+              <button className="vp-btn vp-btn--ghost" onClick={() => startPractice('quiz', pool)} disabled={pool.length < 2}>
+                <IconTarget size={15} /> Trắc nghiệm
+              </button>
+              <button className="vp-btn vp-btn--ghost" onClick={() => startPractice('fill', pool)} disabled={!pool.length}>
                 <IconPencil size={15} /> Điền từ
               </button>
-              <button className="vp-btn vp-btn--ghost" onClick={() => startPractice('quiz', queueWords)} disabled={queueWords.length < 2}>
-                <IconTarget size={15} /> Trắc nghiệm
+              <button className="vp-btn vp-btn--ghost" onClick={() => startPractice('sentence', pool)} disabled={!pool.length}>
+                <IconRobot size={15} /> Đặt câu (AI chấm)
               </button>
             </div>
 
@@ -414,7 +469,7 @@ export default function VocabPage({ onBack }) {
                   return (
                     <button key={c.id} className={`vp-cchip${category === c.id ? ' active' : ''}`}
                       onClick={() => setCategory(category === c.id ? null : c.id)}
-                      title={`${st.total} từ · đã thuộc ${st.learned}`}>
+                      title={`${st.total} từ · thuộc lâu ${st.learned}`}>
                       {title ? c.label.split(' · ').pop() : c.label}
                       <span className="vp-cchip-n">{catCounts[c.id] || 0}</span>
                       <i className="vp-cchip-bar" style={{ width: `${pct}%` }} />
@@ -509,19 +564,32 @@ export default function VocabPage({ onBack }) {
           progress={progress[selectedWord.id]}
           onToggleQueue={toggleQueue}
           onPractice={w => { setSelectedWord(null); setPractice({ kind: 'sentence', words: [w] }) }}
+          onOpenContext={id => { setSelectedWord(null); setPractice({ kind: 'context', words: queueWords, contextId: id }) }}
           onDelete={selectedWord.source === 'mine' ? deleteMineWord : undefined}
           onClose={() => setSelectedWord(null)}
         />
       )}
 
+      {practice?.kind === 'session' && (
+        <DailySession words={practice.words} progress={progress} onReview={review} onClose={closePractice} />
+      )}
+      {practice?.kind === 'flash' && (
+        <FlashcardMode words={practice.words} progress={progress} onReview={review} onClose={closePractice} />
+      )}
+      {practice?.kind === 'match' && (
+        <MatchingPuzzle words={practice.words} progress={progress} onReview={review} onClose={closePractice} />
+      )}
+      {practice?.kind === 'context' && (
+        <ContextReading words={practice.words} progress={progress} onReview={review} onClose={closePractice} contextId={practice.contextId} />
+      )}
       {practice?.kind === 'quiz' && (
-        <QuizMode queueWords={practice.words} allWords={allWords} onClose={() => setPractice(null)} onRecordResult={recordResult} />
+        <QuizMode queueWords={practice.words} allWords={allWords} onClose={closePractice} onRecordResult={recordResult} />
       )}
       {practice?.kind === 'fill' && (
-        <FillBlankPractice words={practice.words} onClose={() => setPractice(null)} onRecordResult={recordResult} />
+        <FillBlankPractice words={practice.words} onClose={closePractice} onRecordResult={recordResult} />
       )}
       {practice?.kind === 'sentence' && (
-        <SentencePractice words={practice.words} onClose={() => setPractice(null)} onProgress={applyServerProgress} />
+        <SentencePractice words={practice.words} onClose={closePractice} onProgress={applyServerProgress} />
       )}
 
       {toast && <div className={`vp-toast vp-toast--${toast.type}`}>{toast.msg}</div>}
