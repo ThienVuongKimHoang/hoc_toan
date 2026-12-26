@@ -26,7 +26,7 @@ function Passage({ segments, render }) {
 export default function ContextReading({ words, progress, onReview, onDone, onClose, session, contextId }) {
   const [ctx, setCtx] = useState(null)
   const [error, setError] = useState(null)
-  const [phase, setPhase] = useState('loading')   // loading → read → cloze → result
+  const [phase, setPhase] = useState('loading')   // loading → cloze → result (làm trước, đọc sau)
   const [peek, setPeek] = useState(null)          // wordId đang xem nghĩa
   const [showVi, setShowVi] = useState(false)
   const [answers, setAnswers] = useState({})
@@ -46,7 +46,7 @@ export default function ContextReading({ words, progress, onReview, onDone, onCl
           pick.forEach(w => used.current.add(w.id))
           return vocabStore.createContext(pick)
         })())
-    job.then(c => { if (alive) { setCtx(c); setPhase('read') } })
+    job.then(c => { if (alive) { setCtx(c); setPhase('cloze') } })
       .catch(e => { if (alive) { setError(e.message); setPhase('error') } })
     return () => { alive = false }
   }, [round])   // eslint-disable-line react-hooks/exhaustive-deps
@@ -80,39 +80,22 @@ export default function ContextReading({ words, progress, onReview, onDone, onCl
         </div>
       )}
 
-      {phase === 'read' && ctx && (
-        <>
-          {head}
-          <p className="vp-ctx-guide">Đọc để gặp lại các từ đang ôn trong một văn bản mới. Bấm vào từ tô đậm để xem nghĩa; bôi đen từ lạ để lưu.</p>
-          <Passage segments={ctx.segments} render={(s, i) => (
-            <span key={i} className="vp-ctx-target-wrap">
-              <button className={`vp-ctx-target${peek === s.wordId ? ' is-open' : ''}`} onClick={() => setPeek(peek === s.wordId ? null : s.wordId)}>{s.text}</button>
-              {peek === s.wordId && <span className="vp-ctx-peek"><b>{meta(s.wordId).word}</b> — {meta(s.wordId).vietnamese}</span>}
-            </span>
-          )} />
-          {ctx.vietnamese && (
-            <div className="vp-ctx-vi">
-              <button className="vp-btn vp-btn--sm vp-btn--ghost" onClick={() => setShowVi(v => !v)}><IconEye size={13} /> {showVi ? 'Ẩn bản dịch' : 'Xem bản dịch'}</button>
-              {showVi && <p>{ctx.vietnamese}</p>}
-            </div>
-          )}
-          <div className="vp-result-actions">
-            <button className="vp-btn vp-btn--primary" onClick={() => setPhase('cloze')}>Đã đọc xong — điền lại từ</button>
-          </div>
-        </>
-      )}
-
       {(phase === 'cloze' || phase === 'result') && ctx && (
         <>
           {head}
-          <p className="vp-ctx-guide">{phase === 'cloze' ? 'Chọn từ phù hợp cho mỗi chỗ trống (chọn dạng gốc của từ).' : `Đúng ${nCorrect}/${targets.length} từ.`}</p>
+          <p className="vp-ctx-guide">{phase === 'cloze'
+            ? 'Các từ đang ôn đã được ẩn đi. Đọc đoạn văn và chọn từ phù hợp cho mỗi chỗ trống (chọn dạng gốc của từ).'
+            : `Đúng ${nCorrect}/${targets.length} từ. Đọc lại cả đoạn: bấm vào từ để xem nghĩa, bôi đen từ lạ để lưu.`}</p>
           <Passage segments={ctx.segments} render={(s, i) => {
             const pick = answers[s.wordId]
             if (phase === 'result') {
               const ok = pick === s.wordId
               return (
-                <span key={i} className={`vp-ctx-ans ${ok ? 'ok' : 'bad'}`} title={meta(s.wordId).vietnamese}>
-                  {s.text}{!ok && pick != null && <s> {meta(pick).word}</s>}
+                <span key={i} className="vp-ctx-target-wrap">
+                  <button className={`vp-ctx-ans ${ok ? 'ok' : 'bad'}`} onClick={() => setPeek(peek === s.wordId ? null : s.wordId)}>
+                    {s.text}{!ok && pick != null && <s> {meta(pick).word}</s>}
+                  </button>
+                  {peek === s.wordId && <span className="vp-ctx-peek"><b>{meta(s.wordId).word}</b> — {meta(s.wordId).vietnamese}</span>}
                 </span>
               )
             }
@@ -124,10 +107,15 @@ export default function ContextReading({ words, progress, onReview, onDone, onCl
               </select>
             )
           }} />
+          {phase === 'result' && ctx.vietnamese && (
+            <div className="vp-ctx-vi">
+              <button className="vp-btn vp-btn--sm vp-btn--ghost" onClick={() => setShowVi(v => !v)}><IconEye size={13} /> {showVi ? 'Ẩn bản dịch' : 'Xem bản dịch'}</button>
+              {showVi && <p>{ctx.vietnamese}</p>}
+            </div>
+          )}
           <div className="vp-result-actions">
             {phase === 'cloze' ? (
               <>
-                <button className="vp-btn vp-btn--ghost" onClick={() => setPhase('read')}>Đọc lại</button>
                 <button className="vp-btn vp-btn--primary" onClick={check}
                   disabled={targets.some(s => answers[s.wordId] == null)}><IconCheck size={15} /> Kiểm tra</button>
               </>
