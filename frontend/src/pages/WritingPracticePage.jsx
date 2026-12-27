@@ -4,6 +4,7 @@ import WritingChart from '../components/writing/WritingChart.jsx'
 import { AnnotatedEssay, BandChip, CRITERIA_META, ANNOT_TYPES } from '../components/IeltsGrade.jsx'
 import { blockReload } from '../realtime/reloadGuard.js'
 import VocabSelectPopover from '../components/vocab/VocabSelectPopover.jsx'
+import { SentenceDrillCard, SentenceSetList, SentenceSetView } from '../components/writing/SentenceDrill.jsx'
 import '../components/writing/writing.css'
 
 // Luyện Writing IELTS — thử nghiệm riêng tư (cùng tài khoản với "Ôn luyện IELTS").
@@ -63,6 +64,9 @@ const Spinner = () => <span className="wr-spinner" aria-hidden="true" />
 export default function WritingPracticePage({ onBack }) {
   const [list, setList] = useState(null)
   const [openId, setOpenId] = useState(null)
+  const [sets, setSets] = useState(null)               // bộ luyện viết câu
+  const [openSet, setOpenSet] = useState(null)
+  const [setBusy, setSetBusy] = useState(false)
   const [creating, setCreating] = useState(null)       // 'task1' | 'task2' | null
   const [topicHint, setTopicHint] = useState('')
   const [chartType, setChartType] = useState('')
@@ -70,10 +74,11 @@ export default function WritingPracticePage({ onBack }) {
 
   const reloadList = useCallback(() => {
     ws.listPrompts().then(setList).catch(e => { setList([]); setError(e.message) })
+    ws.listSentenceSets().then(setSets).catch(() => setSets([]))
   }, [])
   useEffect(() => { reloadList() }, [reloadList])
 
-  useEffect(() => (creating ? blockReload('writing-generate') : undefined), [creating])
+  useEffect(() => (creating || setBusy ? blockReload('writing-generate') : undefined), [creating, setBusy])
 
   const create = async (task) => {
     setCreating(task); setError('')
@@ -94,6 +99,14 @@ export default function WritingPracticePage({ onBack }) {
     try { await ws.deletePrompt(id); reloadList() } catch (e) { setError(e.message) }
   }
 
+  const removeSet = async (id) => {
+    if (!window.confirm('Xoá bộ câu này cùng toàn bộ bài đã làm?')) return
+    try { await ws.deleteSentenceSet(id); reloadList() } catch (e) { setError(e.message) }
+  }
+
+  if (openSet) {
+    return <SentenceSetView id={openSet} onClose={() => { setOpenSet(null); reloadList() }} />
+  }
   if (openId) {
     return <PromptView id={openId} onClose={() => { setOpenId(null); reloadList() }} />
   }
@@ -130,14 +143,18 @@ export default function WritingPracticePage({ onBack }) {
                   </select>
                 </label>
               )}
-              <button className="wr-btn wr-btn--primary" disabled={!!creating} onClick={() => create(t)}>
+              <button className="wr-btn wr-btn--primary" disabled={!!creating || setBusy} onClick={() => create(t)}>
                 {creating === t ? <><Spinner /> Đang ra đề…</> : <>{I.spark(16)} Tạo đề mới</>}
               </button>
             </div>
           ))}
+          <SentenceDrillCard topicHint={topicHint.trim()} disabled={!!creating} onBusy={setSetBusy} onError={setError}
+            onCreated={s => { setTopicHint(''); setOpenSet(s.id) }} />
         </div>
 
         {error && <div className="wr-error">{error}</div>}
+
+        <SentenceSetList list={sets} onOpen={setOpenSet} onDelete={removeSet} />
 
         <section className="wr-history">
           <h3>Đề đã làm</h3>

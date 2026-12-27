@@ -448,6 +448,26 @@ CREATE TABLE IF NOT EXISTS writing_attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_writing_attempts_prompt ON writing_attempts(prompt_id, created_at);
 
+-- Luyện viết câu (paraphrase, viết theo ngữ cảnh, nâng cấp, nối câu, dịch): 1 bộ ~8 câu do AI ra,
+-- mỗi lần chấm 1 câu là 1 dòng sentence_attempts.
+CREATE TABLE IF NOT EXISTS sentence_sets (
+    id          SERIAL      PRIMARY KEY,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    data        JSONB       NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_sentence_sets_user ON sentence_sets(user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS sentence_attempts (
+    id          SERIAL      PRIMARY KEY,
+    set_id      INT         NOT NULL REFERENCES sentence_sets(id) ON DELETE CASCADE,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_id     INT         NOT NULL,
+    text        TEXT        NOT NULL,
+    result      JSONB       NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_sentence_attempts_set ON sentence_attempts(set_id, created_at);
+
 -- Session đăng nhập: token ngẫu nhiên phát khi login/register/google, xác minh
 -- danh tính người gọi ở mọi request thay vì tin ID client tự khai.
 CREATE TABLE IF NOT EXISTS sessions (
@@ -2850,6 +2870,81 @@ def delete_writing_prompt(user_id, prompt_id: int) -> bool:
     with _C() as conn:
         with conn.cursor() as cur:
             cur.execute("DELETE FROM writing_prompts WHERE id=%s AND user_id=%s", (prompt_id, user_id))
+            n = cur.rowcount
+        conn.commit()
+    return n > 0
+
+
+# ── Luyện viết câu ──────────────────────────────────────────────────────────────
+
+def _sentence_attempt_from_row(r: dict) -> dict:
+    return {"id": r["id"], "setId": r["set_id"], "itemId": r["item_id"], "text": r["text"],
+            "result": r["result"], "createdAt": _iso(r.get("created_at"))}
+
+
+def create_sentence_set(user_id, data: dict) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("INSERT INTO sentence_sets(user_id, data) VALUES(%s, %s) RETURNING *",
+                        (user_id, json.dumps(data, ensure_ascii=False)))
+            row = dict(cur.fetchone())
+        conn.commit()
+    return {"id": row["id"], "data": row["data"], "createdAt": _iso(row["created_at"]), "attempts": []}
+
+
+def list_sentence_sets(user_id, limit: int = 100) -> list:
+    """Danh sách bộ câu + số câu đã làm + band trung bình (lần chấm mới nhất của từng câu)."""
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                SELECT s.id, s.created_at, s.data->'types' AS types, s.data->>'topic' AS topic,
+                       jsonb_array_length(COALESCE(s.data->'items', '[]'::jsonb)) AS item_count,
+                       (SELECT COUNT(DISTINCT a.item_id) FROM sentence_attempts a WHERE a.set_id = s.id) AS done,
+                       (SELECT AVG((l.result->>'band')::numeric) FROM (
+                            SELECT DISTINCT ON (a.item_id) a.result FROM sentence_attempts a
+                             WHERE a.set_id = s.id ORDER BY a.item_id, a.created_at DESC) l) AS avg_band
+                  FROM sentence_sets s
+                 WHERE s.user_id = %s
+                 ORDER BY s.created_at DESC
+                 LIMIT %s
+            """, (user_id, limit))
+            rows = cur.fetchall()
+    return [{"id": r["id"], "createdAt": _iso(r["created_at"]), "types": r["types"] or [], "topic": r["topic"] or "",
+             "itemCount": r["item_count"], "done": r["done"],
+             "avgBand": round(float(r["avg_band"]) * 2) / 2 if r["avg_band"] is not None else None} for r in rows]
+
+
+def get_sentence_set(user_id, set_id: int) -> Optional[dict]:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM sentence_sets WHERE id=%s AND user_id=%s", (set_id, user_id))
+            row = cur.fetchone()
+            if not row:
+                return None
+            cur.execute("SELECT * FROM sentence_attempts WHERE set_id=%s AND user_id=%s ORDER BY created_at",
+                        (set_id, user_id))
+            attempts = cur.fetchall()
+    row = dict(row)
+    return {"id": row["id"], "data": row["data"], "createdAt": _iso(row["created_at"]),
+            "attempts": [_sentence_attempt_from_row(dict(a)) for a in attempts]}
+
+
+def add_sentence_attempt(user_id, set_id: int, item_id: int, text: str, result: dict) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                INSERT INTO sentence_attempts(set_id, user_id, item_id, text, result)
+                VALUES(%s, %s, %s, %s, %s) RETURNING *
+            """, (set_id, user_id, item_id, text, json.dumps(result, ensure_ascii=False)))
+            row = dict(cur.fetchone())
+        conn.commit()
+    return _sentence_attempt_from_row(row)
+
+
+def delete_sentence_set(user_id, set_id: int) -> bool:
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM sentence_sets WHERE id=%s AND user_id=%s", (set_id, user_id))
             n = cur.rowcount
         conn.commit()
     return n > 0

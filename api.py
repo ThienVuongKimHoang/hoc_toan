@@ -66,6 +66,7 @@ import listening_grading as listening
 import speaking_grading as speaking
 import vocab_ai
 import writing_practice
+import sentence_practice
 import reading_practice
 import listening_practice
 import vocab_context
@@ -4014,6 +4015,94 @@ async def writing_grade_sentence(prompt_id: int, request: Request, caller: dict 
         except Exception as e:
             raise HTTPException(502, f"Không chấm được câu: {e}")
     return db.add_writing_attempt(caller["id"], prompt_id, "sentence", step_key, text, result, result.get("model"))
+
+
+# ─── Luyện viết câu ───────────────────────────────────────────────────────────
+
+@app.get("/api/writing/sentence-sets")
+async def sentence_list_sets(caller: dict = Depends(require_writing_beta_user)):
+    return db.list_sentence_sets(caller["id"])
+
+
+@app.post("/api/writing/sentence-sets")
+async def sentence_create_set(request: Request, caller: dict = Depends(require_writing_beta_user)):
+    """Bộ ~8 câu. words = từ đang ôn (frontend chọn), lồng vào một số câu làm từ bắt buộc."""
+    body = await request.json()
+    types = [t for t in (body.get("types") or []) if t in sentence_practice.TYPES]
+    words = []
+    for w in (body.get("words") or [])[:sentence_practice.MAX_WORDS]:
+        try:
+            wid = int(w.get("id"))
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if wid >= 1 and str(w.get("word") or "").strip() and db.user_owns_vocab(caller["id"], wid):
+            words.append({"id": wid, "word": str(w["word"]).strip()[:80], "vietnamese": str(w.get("vietnamese") or "")[:160]})
+    try:
+        data = await run_in_threadpool(sentence_practice.generate_set, _writing_llm(), types,
+                                       str(body.get("topicHint") or "")[:120], words)
+    except ValueError as e:
+        raise HTTPException(502, str(e))
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, f"Không tạo được bộ câu: {e}")
+    return db.create_sentence_set(caller["id"], data)
+
+
+def _sentence_set_or_404(caller: dict, set_id: int) -> dict:
+    s = db.get_sentence_set(caller["id"], set_id)
+    if not s:
+        raise HTTPException(404, "Không tìm thấy bộ câu.")
+    return s
+
+
+@app.get("/api/writing/sentence-sets/{set_id}")
+async def sentence_get_set(set_id: int, caller: dict = Depends(require_writing_beta_user)):
+    return _sentence_set_or_404(caller, set_id)
+
+
+@app.delete("/api/writing/sentence-sets/{set_id}")
+async def sentence_delete_set(set_id: int, caller: dict = Depends(require_writing_beta_user)):
+    if not db.delete_sentence_set(caller["id"], set_id):
+        raise HTTPException(404, "Không tìm thấy bộ câu.")
+    return {"ok": True}
+
+
+@app.post("/api/writing/sentence-sets/{set_id}/attempt")
+async def sentence_grade(set_id: int, request: Request, caller: dict = Depends(require_writing_beta_user)):
+    body = await request.json()
+    text = str(body.get("text") or "").strip()
+    if not text:
+        raise HTTPException(400, "Bạn chưa viết câu nào.")
+    if len(text) > 800:
+        raise HTTPException(400, "Câu quá dài — mỗi bài chỉ viết 1 câu.")
+    s = _sentence_set_or_404(caller, set_id)
+    try:
+        item_id = int(body.get("itemId"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Câu không hợp lệ.")
+    item = next((i for i in s["data"].get("items") or [] if i.get("id") == item_id), None)
+    if not item:
+        raise HTTPException(400, "Câu không hợp lệ.")
+    # nộp lại đúng câu cũ → trả kết quả cũ (cùng một câu không nhận hai band khác nhau)
+    norm = lambda t: " ".join(t.split()).lower()
+    same = next((a for a in reversed(s["attempts"]) if a["itemId"] == item_id and norm(a["text"]) == norm(text)), None)
+    if same:
+        result = dict(same["result"], repeated=True)
+    else:
+        try:
+            result = await run_in_threadpool(sentence_practice.grade, _writing_llm(), item, text)
+        except Exception as e:
+            traceback.print_exc()
+            raise HTTPException(502, f"Không chấm được câu: {e}")
+        # dùng đúng từ đang ôn (code thấy có từ + model chấm đúng nghĩa) → tính 1 lần ôn "Nhớ"
+        wid = item.get("wordId")
+        if wid and result.get("wordUsed") and result["checks"].get("taskFit", 0) >= 2 \
+                and not any(e.get("severity") == "major" for e in result.get("errors") or []):
+            try:
+                result["vocabProgress"] = db.review_vocab(caller["id"], int(wid), 3, "sentence")
+            except Exception:
+                traceback.print_exc()
+    return db.add_sentence_attempt(caller["id"], set_id, item_id, text, result)
 
 
 @app.post("/api/writing/prompts/{prompt_id}/essay")
