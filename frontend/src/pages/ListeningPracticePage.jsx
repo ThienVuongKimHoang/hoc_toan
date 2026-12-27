@@ -3,6 +3,7 @@ import * as ls from '../store/listeningStore.js'
 import { BandChip } from '../components/IeltsGrade.jsx'
 import VocabSelectPopover from '../components/vocab/VocabSelectPopover.jsx'
 import { blockReload } from '../realtime/reloadGuard.js'
+import { DictationCard, DictationList, DictationView } from '../components/listening/Dictation.jsx'
 import '../components/writing/writing.css'
 import '../components/reading/reading.css'
 import '../components/listening/listening.css'
@@ -61,9 +62,12 @@ export default function ListeningPracticePage({ onBack }) {
   const [topic, setTopic] = useState('')
   const [job, setJob] = useState(null)          // { id, progress, message }
   const [error, setError] = useState('')
+  const [dictList, setDictList] = useState(null)
+  const [dict, setDict] = useState(null)          // { id, initial? } bộ chép chính tả đang mở
 
   const reload = useCallback(() => {
     ls.listTests().then(setList).catch(e => { setList([]); setError(e.message) })
+    ls.listDictation().then(setDictList).catch(() => setDictList([]))
   }, [])
   useEffect(() => { reload() }, [reload])
 
@@ -113,6 +117,12 @@ export default function ListeningPracticePage({ onBack }) {
     try { await ls.deleteTest(id); reload() } catch (e) { setError(e.message) }
   }
 
+  const removeDict = async (id) => {
+    if (!window.confirm('Xoá bộ chép chính tả này?')) return
+    try { await ls.deleteDictation(id); reload() } catch (e) { setError(e.message) }
+  }
+
+  if (dict) return <DictationView id={dict.id} initial={dict.initial} onClose={() => { setDict(null); reload() }} />
   if (openId) return <TestView id={openId} onClose={() => { setOpenId(null); reload() }} />
 
   return (
@@ -169,6 +179,9 @@ export default function ListeningPracticePage({ onBack }) {
         </div>
 
         {error && <div className="wr-error">{error}</div>}
+
+        <DictationCard disabled={!!job} onCreated={s => setDict({ id: s.id, initial: s })} />
+        <DictationList list={dictList} onOpen={id => setDict({ id })} onDelete={removeDict} />
 
         <section className="wr-history">
           <h3>Đề đã tạo</h3>

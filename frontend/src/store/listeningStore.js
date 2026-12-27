@@ -26,3 +26,17 @@ export async function fetchAudio(id, part) {
   if (!res.ok) throw new Error(`Không tải được audio Part ${part} (lỗi ${res.status})`)
   return URL.createObjectURL(await res.blob())
 }
+
+// Bé luyện chép chính tả — tạo bộ mất ~30 giây (chạy thẳng, không qua job)
+export const listDictation = () => call('/api/listening/dictation')
+export const getDictation = (id) => call(`/api/listening/dictation/${id}`)
+export const deleteDictation = (id) => call(`/api/listening/dictation/${id}`, { method: 'DELETE' })
+export const createDictation = (level) =>
+  call('/api/listening/dictation', { method: 'POST', body: JSON.stringify({ level }) })
+export const checkDictation = (id, itemId, text, plays) =>
+  call(`/api/listening/dictation/${id}/check`, { method: 'POST', body: JSON.stringify({ itemId, text, plays }) })
+export async function fetchDictationAudio(id, itemId) {
+  const res = await fetch(`/api/listening/dictation/${id}/audio/${itemId}`, { headers: authHeaders() })
+  if (!res.ok) throw new Error(`Không tải được câu nghe (lỗi ${res.status})`)
+  return URL.createObjectURL(await res.blob())
+}

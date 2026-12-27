@@ -67,6 +67,7 @@ import speaking_grading as speaking
 import vocab_ai
 import writing_practice
 import sentence_practice
+import dictation_practice
 import reading_practice
 import listening_practice
 import vocab_context
@@ -3924,6 +3925,88 @@ async def listening_submit(tid: int, request: Request, caller: dict = Depends(re
     t = _listening_or_404(caller, tid)
     db.add_listening_attempt(caller["id"], tid, answers, listening_practice.grade(t["data"], answers))
     return _listening_or_404(caller, tid)      # đã nộp → trả bản đầy đủ đáp án + lời thoại
+
+
+# ─── Bé luyện chép chính tả (trang Listening) ────────────────────────────────
+
+def _dictation_or_404(caller: dict, set_id: int) -> dict:
+    s = db.get_dictation_set(caller["id"], set_id)
+    if not s:
+        raise HTTPException(404, "Không tìm thấy bộ chép chính tả.")
+    return s
+
+
+def _dictation_view(s: dict) -> dict:
+    done = {a["itemId"] for a in s["attempts"]}
+    return {**s, "data": dictation_practice.public_view(s["data"], done)}
+
+
+@app.get("/api/listening/dictation")
+async def dictation_list(caller: dict = Depends(require_ielts_beta_user)):
+    return db.list_dictation_sets(caller["id"])
+
+
+@app.post("/api/listening/dictation")
+async def dictation_create(request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    body = await request.json()
+    level = str(body.get("level") or dictation_practice.DEFAULT_LEVEL)
+    try:
+        data = await run_in_threadpool(dictation_practice.generate, _writing_llm(), level,
+                                       str(body.get("topicHint") or "")[:120])
+    except ValueError as e:
+        raise HTTPException(502, str(e))
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, f"Không tạo được bộ câu: {e}")
+    return _dictation_view(_dictation_or_404(caller, db.create_dictation_set(caller["id"], data)["id"]))
+
+
+@app.get("/api/listening/dictation/{set_id}")
+async def dictation_get(set_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    return _dictation_view(_dictation_or_404(caller, set_id))
+
+
+@app.get("/api/listening/dictation/{set_id}/audio/{item_id}")
+async def dictation_audio(set_id: int, item_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    s = _dictation_or_404(caller, set_id)
+    it = next((x for x in s["data"].get("items") or [] if x.get("id") == item_id), None)
+    path = dictation_practice.audio_path(it or {})
+    if not it or not path.is_file():
+        raise HTTPException(404, "Không tìm thấy file nghe.")
+    return FileResponse(str(path), media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.post("/api/listening/dictation/{set_id}/check")
+async def dictation_check(set_id: int, request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    """Chấm bằng code. Câu đã nộp rồi thì lần sau vẫn chấm (để luyện lại) nhưng giữ lần đầu làm điểm."""
+    body = await request.json()
+    text = str(body.get("text") or "").strip()[:600]
+    try:
+        item_id = int(body.get("itemId"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Câu không hợp lệ.")
+    s = _dictation_or_404(caller, set_id)
+    it = next((x for x in s["data"].get("items") or [] if x.get("id") == item_id), None)
+    if not it:
+        raise HTTPException(400, "Câu không hợp lệ.")
+    try:
+        plays = max(0, min(20, int(body.get("plays") or 0)))
+    except (TypeError, ValueError):
+        plays = 0
+    result = dictation_practice.check(it["text"], text)
+    result["plays"] = plays
+    db.add_dictation_attempt(caller["id"], set_id, item_id, text, result)
+    return _dictation_view(_dictation_or_404(caller, set_id))
+
+
+@app.delete("/api/listening/dictation/{set_id}")
+async def dictation_delete(set_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    data = db.delete_dictation_set(caller["id"], set_id)
+    if data is None:
+        raise HTTPException(404, "Không tìm thấy bộ chép chính tả.")
+    for f in dictation_practice.audio_files(data):
+        f.unlink(missing_ok=True)
+    return {"ok": True}
 
 
 # ─── Luyện Writing IELTS — thử nghiệm riêng tư (cùng tài khoản "Ôn luyện IELTS") ──

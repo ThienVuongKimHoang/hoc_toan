@@ -468,6 +468,25 @@ CREATE TABLE IF NOT EXISTS sentence_attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_sentence_attempts_set ON sentence_attempts(set_id, created_at);
 
+-- Bé luyện chép chính tả (trang Listening): 1 bộ 10 câu kèm audio từng câu, mỗi lần nộp 1 câu là 1 dòng attempts.
+CREATE TABLE IF NOT EXISTS dictation_sets (
+    id          SERIAL      PRIMARY KEY,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    data        JSONB       NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_dictation_sets_user ON dictation_sets(user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS dictation_attempts (
+    id          SERIAL      PRIMARY KEY,
+    set_id      INT         NOT NULL REFERENCES dictation_sets(id) ON DELETE CASCADE,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_id     INT         NOT NULL,
+    text        TEXT        NOT NULL,
+    result      JSONB       NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_dictation_attempts_set ON dictation_attempts(set_id, created_at);
+
 -- Session đăng nhập: token ngẫu nhiên phát khi login/register/google, xác minh
 -- danh tính người gọi ở mọi request thay vì tin ID client tự khai.
 CREATE TABLE IF NOT EXISTS sessions (
@@ -2948,6 +2967,78 @@ def delete_sentence_set(user_id, set_id: int) -> bool:
             n = cur.rowcount
         conn.commit()
     return n > 0
+
+
+# ── Bé luyện chép chính tả ────────────────────────────────────────────────────
+
+def create_dictation_set(user_id, data: dict) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("INSERT INTO dictation_sets(user_id, data) VALUES(%s, %s) RETURNING id, created_at",
+                        (user_id, json.dumps(data, ensure_ascii=False)))
+            row = dict(cur.fetchone())
+        conn.commit()
+    return {"id": row["id"], "createdAt": _iso(row["created_at"])}
+
+
+def list_dictation_sets(user_id, limit: int = 100) -> list:
+    """Danh sách bộ câu + số câu đã nộp + độ chính xác trung bình (lần nộp đầu của từng câu)."""
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                SELECT s.id, s.created_at, s.data->>'level' AS level, s.data->>'topic' AS topic,
+                       jsonb_array_length(COALESCE(s.data->'items', '[]'::jsonb)) AS item_count,
+                       (SELECT COUNT(DISTINCT a.item_id) FROM dictation_attempts a WHERE a.set_id = s.id) AS done,
+                       (SELECT AVG((f.result->>'accuracy')::numeric) FROM (
+                            SELECT DISTINCT ON (a.item_id) a.result FROM dictation_attempts a
+                             WHERE a.set_id = s.id ORDER BY a.item_id, a.created_at) f) AS accuracy
+                  FROM dictation_sets s
+                 WHERE s.user_id = %s
+                 ORDER BY s.created_at DESC
+                 LIMIT %s
+            """, (user_id, limit))
+            rows = cur.fetchall()
+    return [{"id": r["id"], "createdAt": _iso(r["created_at"]), "level": r["level"], "topic": r["topic"] or "",
+             "itemCount": r["item_count"], "done": r["done"],
+             "accuracy": round(float(r["accuracy"])) if r["accuracy"] is not None else None} for r in rows]
+
+
+def get_dictation_set(user_id, set_id: int) -> Optional[dict]:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM dictation_sets WHERE id=%s AND user_id=%s", (set_id, user_id))
+            row = cur.fetchone()
+            if not row:
+                return None
+            cur.execute("SELECT * FROM dictation_attempts WHERE set_id=%s AND user_id=%s ORDER BY created_at",
+                        (set_id, user_id))
+            attempts = cur.fetchall()
+    row = dict(row)
+    return {"id": row["id"], "data": row["data"], "createdAt": _iso(row["created_at"]),
+            "attempts": [{"id": a["id"], "itemId": a["item_id"], "text": a["text"], "result": a["result"],
+                          "createdAt": _iso(a["created_at"])} for a in attempts]}
+
+
+def add_dictation_attempt(user_id, set_id: int, item_id: int, text: str, result: dict) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                INSERT INTO dictation_attempts(set_id, user_id, item_id, text, result)
+                VALUES(%s, %s, %s, %s, %s) RETURNING *
+            """, (set_id, user_id, item_id, text, json.dumps(result, ensure_ascii=False)))
+            a = dict(cur.fetchone())
+        conn.commit()
+    return {"id": a["id"], "itemId": a["item_id"], "text": a["text"], "result": a["result"], "createdAt": _iso(a["created_at"])}
+
+
+def delete_dictation_set(user_id, set_id: int) -> Optional[dict]:
+    """Xoá → trả data để route xoá file audio."""
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("DELETE FROM dictation_sets WHERE id=%s AND user_id=%s RETURNING data", (set_id, user_id))
+            row = cur.fetchone()
+        conn.commit()
+    return dict(row)["data"] if row else None
 
 
 # ── Kho từ riêng (từ bôi đen khi đọc/viết) ───────────────────────────────────────

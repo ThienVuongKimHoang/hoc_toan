@@ -84,3 +84,43 @@
 .li-map-gate text { fill: #B45309; font-size: 12px; font-weight: 700; }
 .li-map-north path { stroke: #334155; stroke-width: 2; fill: none; }
 .li-map-north text { fill: #334155; font-size: 12px; font-weight: 800; }
+
+/* ─── Bé luyện chép chính tả ─── */
+.dc-card { background: #fff; border: 1px solid var(--wr-border); border-radius: 16px; padding: 20px 22px; margin-top: 20px;
+  display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+.dc-card-head { display: flex; gap: 14px; align-items: flex-start; }
+.dc-card-head h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.dc-card-head p { margin: 0; color: var(--wr-sub); font-size: 0.9rem; line-height: 1.55; }
+.dc-card-icon { width: 44px; height: 44px; border-radius: 12px; background: #FCE7F3; color: #BE185D; display: grid; place-items: center; flex-shrink: 0; }
+.dc-card > .wr-btn { align-self: flex-start; }
+.dc-levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.dc-level { display: flex; flex-direction: column; gap: 3px; text-align: left; border: 1.5px solid var(--wr-border); background: #fff;
+  border-radius: 12px; padding: 10px 12px; font: inherit; cursor: pointer; color: var(--wr-ink); }
+.dc-level b { font-size: 0.92rem; }
+.dc-level small { font-size: 0.76rem; color: var(--wr-sub); line-height: 1.4; }
+.dc-level:hover:not(:disabled) { border-color: #F9A8D4; }
+.dc-level.on { border-color: #BE185D; background: #FDF2F8; }
+.dc-tag { background: #FCE7F3; color: #BE185D; }
+.dc-acc { font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.dc-acc--hi { background: #D1FAE5; color: #047857; }
+.dc-acc--mid { background: #FEF3C7; color: #B45309; }
+.dc-acc--lo { background: #FEE2E2; color: #B91C1C; }
+.dc-big { font-size: 1.35rem; font-weight: 800; border-radius: 14px; padding: 10px 14px; font-variant-numeric: tabular-nums; }
+.dc-player { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #0F172A; color: #fff; border-radius: 14px; padding: 12px 14px; }
+.dc-play { display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 999px; padding: 10px 18px;
+  background: var(--wr-gold); color: #0F172A; font: inherit; font-weight: 800; cursor: pointer; }
+.dc-play:disabled { opacity: .5; cursor: not-allowed; }
+.dc-player .wr-btn--ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); padding: 8px 12px; }
+.dc-left { margin-left: auto; font-size: 0.85rem; font-weight: 600; color: #CBD5E1; }
+.dc-left.warn { color: #FCA5A5; }
+.dc-diff { display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.05rem; line-height: 1.5; }
+.dc-w { display: inline-flex; flex-direction: column; align-items: center; padding: 1px 5px; border-radius: 6px; }
+.dc-w.ok { background: #ECFDF5; color: #065F46; }
+.dc-w.bad { background: #FEF2F2; }
+.dc-w.bad s { color: #B91C1C; font-size: 0.9em; }
+.dc-w.bad b { color: #047857; }
+.dc-w small { font-family: system-ui, sans-serif; font-size: 0.62rem; color: #B91C1C; }
+.dc-w.miss { background: #FFF7ED; border: 1px dashed #FB923C; }
+.dc-w.miss b { color: #C2410C; }
+.dc-w.extra s { color: #94A3B8; }
+.dc-vi { color: var(--wr-sub) !important; font-family: inherit !important; font-size: 0.92rem !important; margin-top: 6px !important; }
