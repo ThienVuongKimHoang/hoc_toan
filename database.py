@@ -487,6 +487,30 @@ CREATE TABLE IF NOT EXISTS dictation_attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_dictation_attempts_set ON dictation_attempts(set_id, created_at);
 
+-- Luyện Speaking IELTS: 1 đề (thi thử 3 part hoặc luyện lẻ 1 part), mỗi lần nói 1 câu là 1 dòng answers.
+CREATE TABLE IF NOT EXISTS speaking_sets (
+    id          SERIAL      PRIMARY KEY,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    mode        VARCHAR(10) NOT NULL DEFAULT 'test',
+    part        SMALLINT    NOT NULL DEFAULT 0,
+    data        JSONB       NOT NULL,
+    result      JSONB,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_speaking_sets_user ON speaking_sets(user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS speaking_answers (
+    id          SERIAL      PRIMARY KEY,
+    set_id      INT         NOT NULL REFERENCES speaking_sets(id) ON DELETE CASCADE,
+    user_id     BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    q_id        INT         NOT NULL,
+    transcript  TEXT        NOT NULL DEFAULT '',
+    metrics     JSONB       NOT NULL DEFAULT '{}'::jsonb,
+    result      JSONB,
+    audio       VARCHAR(80),
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_speaking_answers_set ON speaking_answers(set_id, created_at);
+
 -- Session đăng nhập: token ngẫu nhiên phát khi login/register/google, xác minh
 -- danh tính người gọi ở mọi request thay vì tin ID client tự khai.
 CREATE TABLE IF NOT EXISTS sessions (
@@ -3036,6 +3060,113 @@ def delete_dictation_set(user_id, set_id: int) -> Optional[dict]:
     with _C() as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("DELETE FROM dictation_sets WHERE id=%s AND user_id=%s RETURNING data", (set_id, user_id))
+            row = cur.fetchone()
+        conn.commit()
+    return dict(row)["data"] if row else None
+
+
+# ── Luyện Speaking IELTS ─────────────────────────────────────────────────────
+
+def _speaking_answer_from_row(a: dict) -> dict:
+    return {"id": a["id"], "qId": a["q_id"], "transcript": a["transcript"], "metrics": a["metrics"],
+            "result": a["result"], "hasAudio": bool(a.get("audio")), "createdAt": _iso(a["created_at"])}
+
+
+def create_speaking_set(user_id, data: dict) -> int:
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("INSERT INTO speaking_sets(user_id, mode, part, data) VALUES(%s, %s, %s, %s) RETURNING id",
+                        (user_id, data.get("mode", "test"), int(data.get("part") or 0), json.dumps(data, ensure_ascii=False)))
+            sid = cur.fetchone()[0]
+        conn.commit()
+    return sid
+
+
+def list_speaking_sets(user_id, limit: int = 100) -> list:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                SELECT s.id, s.mode, s.part, s.created_at, s.data->>'theme' AS theme, s.data->'p1Topics' AS p1_topics,
+                       jsonb_array_length(COALESCE(s.data->'questions', '[]'::jsonb)) AS q_count,
+                       s.result->>'band' AS band,
+                       (SELECT COUNT(DISTINCT a.q_id) FROM speaking_answers a WHERE a.set_id = s.id AND a.result IS NOT NULL) AS done,
+                       (SELECT AVG((f.result->>'band')::numeric) FROM (
+                            SELECT DISTINCT ON (a.q_id) a.result FROM speaking_answers a
+                             WHERE a.set_id = s.id AND a.result IS NOT NULL ORDER BY a.q_id, a.created_at DESC) f) AS avg_band
+                  FROM speaking_sets s
+                 WHERE s.user_id = %s
+                 ORDER BY s.created_at DESC
+                 LIMIT %s
+            """, (user_id, limit))
+            rows = cur.fetchall()
+    return [{"id": r["id"], "mode": r["mode"], "part": r["part"], "createdAt": _iso(r["created_at"]),
+             "theme": r["theme"] or "", "p1Topics": r["p1_topics"] or [], "qCount": r["q_count"], "done": r["done"],
+             "band": float(r["band"]) if r["band"] is not None else None,
+             "avgBand": round(float(r["avg_band"]) * 2) / 2 if r["avg_band"] is not None else None} for r in rows]
+
+
+def recent_speaking_themes(user_id, limit: int = 15) -> list:
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT data->>'theme' FROM speaking_sets WHERE user_id=%s ORDER BY created_at DESC LIMIT %s",
+                        (user_id, limit))
+            return [r[0] for r in cur.fetchall() if r[0]]
+
+
+def get_speaking_set(user_id, set_id: int) -> Optional[dict]:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM speaking_sets WHERE id=%s AND user_id=%s", (set_id, user_id))
+            row = cur.fetchone()
+            if not row:
+                return None
+            cur.execute("SELECT * FROM speaking_answers WHERE set_id=%s AND user_id=%s ORDER BY created_at, id",
+                        (set_id, user_id))
+            answers = cur.fetchall()
+    row = dict(row)
+    return {"id": row["id"], "mode": row["mode"], "part": row["part"], "data": row["data"], "result": row["result"],
+            "createdAt": _iso(row["created_at"]), "answers": [_speaking_answer_from_row(dict(a)) for a in answers]}
+
+
+def get_speaking_answer(user_id, set_id: int, answer_id: int) -> Optional[dict]:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM speaking_answers WHERE id=%s AND set_id=%s AND user_id=%s",
+                        (answer_id, set_id, user_id))
+            a = cur.fetchone()
+    if not a:
+        return None
+    a = dict(a)
+    return {**_speaking_answer_from_row(a), "audio": a.get("audio")}
+
+
+def add_speaking_answer(user_id, set_id: int, q_id: int, transcript: str, metrics: dict, result: Optional[dict],
+                        audio: Optional[str]) -> dict:
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                INSERT INTO speaking_answers(set_id, user_id, q_id, transcript, metrics, result, audio)
+                VALUES(%s, %s, %s, %s, %s, %s, %s) RETURNING *
+            """, (set_id, user_id, q_id, transcript, json.dumps(metrics, ensure_ascii=False),
+                  json.dumps(result, ensure_ascii=False) if result is not None else None, audio))
+            a = dict(cur.fetchone())
+        conn.commit()
+    return _speaking_answer_from_row(a)
+
+
+def set_speaking_result(user_id, set_id: int, result: dict) -> None:
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE speaking_sets SET result=%s WHERE id=%s AND user_id=%s",
+                        (json.dumps(result, ensure_ascii=False), set_id, user_id))
+        conn.commit()
+
+
+def delete_speaking_set(user_id, set_id: int) -> Optional[dict]:
+    """Xoá → trả data để route xoá thư mục audio."""
+    with _C() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("DELETE FROM speaking_sets WHERE id=%s AND user_id=%s RETURNING data", (set_id, user_id))
             row = cur.fetchone()
         conn.commit()
     return dict(row)["data"] if row else None

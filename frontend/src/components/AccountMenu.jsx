@@ -49,6 +49,11 @@ const IC = {
       <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>
     </svg>
   ),
+  mic: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/>
+    </svg>
+  ),
   listen: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
@@ -85,6 +90,7 @@ function buildMenu(user, actions) {
     items.push({ icon: IC.pen, label: 'Luyện Writing IELTS', action: actions.onGoWriting })
     items.push({ icon: IC.read, label: 'Luyện Reading IELTS', action: actions.onGoReading })
     items.push({ icon: IC.listen, label: 'Luyện Listening IELTS', action: actions.onGoListening })
+    items.push({ icon: IC.mic, label: 'Luyện Speaking IELTS', action: actions.onGoSpeaking })
   }
 
   if (role === ROLES.STUDENT) {
@@ -116,7 +122,7 @@ function buildMenu(user, actions) {
   return items
 }
 
-export default function AccountMenu({ user, onLogout, onGoProfile, onGoAdmin, onGoClasses, onGoMyClasses, onGoTools, onGoHistory, onGoSettings, onGoVocab, onGoWriting, onGoReading, onGoListening, onGoImageConvert }) {
+export default function AccountMenu({ user, onLogout, onGoProfile, onGoAdmin, onGoClasses, onGoMyClasses, onGoTools, onGoHistory, onGoSettings, onGoVocab, onGoWriting, onGoReading, onGoListening, onGoSpeaking, onGoImageConvert }) {
   const [open, setOpen] = useState(false)
   const ref  = useRef(null)
   const meta = ROLE_META[user.role]
@@ -128,7 +134,7 @@ export default function AccountMenu({ user, onLogout, onGoProfile, onGoAdmin, on
   }, [])
 
   const close = () => setOpen(false)
-  const menuItems = buildMenu(user, { onGoProfile, onGoAdmin, onGoClasses, onGoMyClasses, onGoTools, onGoHistory, onGoSettings, onGoVocab, onGoWriting, onGoReading, onGoListening, onGoImageConvert })
+  const menuItems = buildMenu(user, { onGoProfile, onGoAdmin, onGoClasses, onGoMyClasses, onGoTools, onGoHistory, onGoSettings, onGoVocab, onGoWriting, onGoReading, onGoListening, onGoSpeaking, onGoImageConvert })
 
   return (
     <div className="acct-wrap" ref={ref}>

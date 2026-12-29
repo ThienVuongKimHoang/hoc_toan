@@ -68,6 +68,7 @@ import vocab_ai
 import writing_practice
 import sentence_practice
 import dictation_practice
+import speaking_practice
 import reading_practice
 import listening_practice
 import vocab_context
@@ -4007,6 +4008,144 @@ async def dictation_delete(set_id: int, caller: dict = Depends(require_ielts_bet
     for f in dictation_practice.audio_files(data):
         f.unlink(missing_ok=True)
     return {"ok": True}
+
+
+# ─── Luyện Speaking IELTS ─────────────────────────────────────────────────────
+# Ghi âm → Groq Whisper (timestamp từng từ) → chỉ số do code tính → LLM chấm ngôn ngữ.
+# Đều chạy trong threadpool: một lần chấm mất 10-20 s.
+
+def _speaking_or_404(caller: dict, set_id: int) -> dict:
+    s = db.get_speaking_set(caller["id"], set_id)
+    if not s:
+        raise HTTPException(404, "Không tìm thấy đề Speaking.")
+    return {**s, "data": speaking_practice.public_view(s["data"])}
+
+
+@app.get("/api/speaking/sets")
+async def speaking_list(caller: dict = Depends(require_ielts_beta_user)):
+    return db.list_speaking_sets(caller["id"])
+
+
+@app.post("/api/speaking/sets")
+async def speaking_create(request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    body = await request.json()
+    mode = "drill" if body.get("mode") == "drill" else "test"
+    try:
+        part = int(body.get("part") or 1)
+    except (TypeError, ValueError):
+        part = 1
+    try:
+        data = await run_in_threadpool(speaking_practice.generate, _writing_llm(), mode, part,
+                                       str(body.get("topicHint") or "")[:120], db.recent_speaking_themes(caller["id"]))
+    except ValueError as e:
+        raise HTTPException(502, str(e))
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, f"Không tạo được đề Speaking: {e}")
+    return _speaking_or_404(caller, db.create_speaking_set(caller["id"], data))
+
+
+@app.get("/api/speaking/sets/{set_id}")
+async def speaking_get(set_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    return _speaking_or_404(caller, set_id)
+
+
+@app.delete("/api/speaking/sets/{set_id}")
+async def speaking_delete(set_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    data = db.delete_speaking_set(caller["id"], set_id)
+    if data is None:
+        raise HTTPException(404, "Không tìm thấy đề Speaking.")
+    speaking_practice.remove_files(data)
+    return {"ok": True}
+
+
+@app.get("/api/speaking/sets/{set_id}/audio/{q_id}")
+async def speaking_question_audio(set_id: int, q_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    s = db.get_speaking_set(caller["id"], set_id)
+    path = speaking_practice.question_audio(s["data"], q_id) if s else None
+    if not path or not path.is_file():
+        raise HTTPException(404, "Không tìm thấy file nghe.")
+    return FileResponse(str(path), media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.post("/api/speaking/sets/{set_id}/answer")
+async def speaking_answer(set_id: int, qId: int = Form(...), audio: UploadFile = File(...),
+                          silences: str = Form(""), caller: dict = Depends(require_ielts_beta_user)):
+    s = db.get_speaking_set(caller["id"], set_id)
+    if not s:
+        raise HTTPException(404, "Không tìm thấy đề Speaking.")
+    q = next((x for x in s["data"].get("questions") or [] if x.get("id") == qId), None)
+    if not q:
+        raise HTTPException(400, "Câu hỏi không hợp lệ.")
+    raw = await audio.read(speaking_practice.MAX_UPLOAD + 1)
+    if len(raw) > speaking_practice.MAX_UPLOAD:
+        raise HTTPException(413, "File ghi âm quá lớn (tối đa 10 MB).")
+    if len(raw) < 2000:
+        raise HTTPException(422, "Bản ghi âm trống — kiểm tra lại micro.")
+    ext = ".ogg" if "ogg" in (audio.content_type or "") else (".mp4" if "mp4" in (audio.content_type or "") else ".webm")
+    try:
+        stt = await run_in_threadpool(speaking_practice.transcribe, raw, "answer" + ext)
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, str(e))
+    try:
+        sil = speaking_practice.clean_silences(json.loads(silences) if silences else [], float(stt.get("duration") or 0))
+    except (ValueError, TypeError):
+        sil = []
+    m = speaking_practice.speech_metrics(stt, q["kind"], sil)
+    transcript = " ".join(str(stt.get("text") or "").split())
+    if m.get("empty") or m["words"] < 3:
+        raise HTTPException(422, "Không nghe rõ câu trả lời (quá ngắn hoặc chỉ có tiếng ồn). Hãy nói lại gần micro hơn.")
+    cue = next((x.get("cue") for x in s["data"]["questions"] if x.get("cue")), None) if q["kind"] in ("p2", "p2f") else None
+    try:
+        result = await run_in_threadpool(speaking_practice.grade_answer, _writing_llm(), q, transcript, m, cue)
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, f"Không chấm được câu trả lời: {e}")
+    name = f"a{uuid.uuid4().hex}{ext}"
+    path = speaking_practice.answer_audio(s["data"], name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+    return db.add_speaking_answer(caller["id"], set_id, qId, transcript, m, result, name)
+
+
+@app.get("/api/speaking/sets/{set_id}/answers/{answer_id}/audio")
+async def speaking_answer_audio(set_id: int, answer_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    s = db.get_speaking_set(caller["id"], set_id)
+    a = db.get_speaking_answer(caller["id"], set_id, answer_id)
+    path = speaking_practice.answer_audio(s["data"], a["audio"]) if s and a and a.get("audio") else None
+    if not path or not path.is_file():
+        raise HTTPException(404, "Không tìm thấy bản ghi âm.")
+    mt = {".ogg": "audio/ogg", ".mp4": "audio/mp4"}.get(path.suffix, "audio/webm")
+    return FileResponse(str(path), media_type=mt, headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.get("/api/speaking/sets/{set_id}/answers/{answer_id}/model-audio")
+async def speaking_model_audio(set_id: int, answer_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    s = db.get_speaking_set(caller["id"], set_id)
+    a = db.get_speaking_answer(caller["id"], set_id, answer_id)
+    text = ((a or {}).get("result") or {}).get("model") if s else ""
+    if not text:
+        raise HTTPException(404, "Không có câu mẫu.")
+    try:
+        path = await run_in_threadpool(speaking_practice.render_model, s["data"], answer_id, text)
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, f"Không tạo được audio mẫu: {e}")
+    return FileResponse(str(path), media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.post("/api/speaking/sets/{set_id}/finish")
+async def speaking_finish(set_id: int, caller: dict = Depends(require_ielts_beta_user)):
+    s = db.get_speaking_set(caller["id"], set_id)
+    if not s:
+        raise HTTPException(404, "Không tìm thấy đề Speaking.")
+    try:
+        result = await run_in_threadpool(speaking_practice.grade_test, _writing_llm(), s["data"], s["answers"])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    db.set_speaking_result(caller["id"], set_id, result)
+    return _speaking_or_404(caller, set_id)
 
 
 # ─── Luyện Writing IELTS — thử nghiệm riêng tư (cùng tài khoản "Ôn luyện IELTS") ──
