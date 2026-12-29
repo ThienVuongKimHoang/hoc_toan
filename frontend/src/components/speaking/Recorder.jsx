@@ -39,7 +39,7 @@ export async function measureSilences(blob) {
   }
 }
 
-export default function Recorder({ limit = 60, autoStart = false, disabled = false, minHint = 0, onDone, label = 'Bắt đầu nói' }) {
+export default function Recorder({ limit = 60, autoStart = false, disabled = false, minHint = 0, onDone, onStart, label = 'Bắt đầu nói' }) {
   const [state, setState] = useState('idle')        // idle | rec | busy
   const [sec, setSec] = useState(0)
   const [level, setLevel] = useState(0)
@@ -108,6 +108,7 @@ export default function Recorder({ limit = 60, autoStart = false, disabled = fal
     }, 200)
     rec.start(1000)
     setState('rec')
+    onStart?.()
   }
   const stop = () => { if (r.current.rec?.state === 'recording') r.current.rec.stop() }
 

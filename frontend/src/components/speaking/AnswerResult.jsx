@@ -63,7 +63,7 @@ export function AudioButton({ load, label, className = '' }) {
   )
 }
 
-function Transcript({ tokens }) {
+export function Transcript({ tokens }) {
   return (
     <p className="sp-trans">
       {tokens.map((t, i) => (
@@ -77,7 +77,7 @@ function Transcript({ tokens }) {
   )
 }
 
-function Metrics({ m, why }) {
+export function Metrics({ m, why }) {
   const [lo, hi] = m.goodLen || [0, 0]
   const lenCls = m.speech < lo ? 'lo' : m.speech > hi + 5 ? 'mid' : 'hi'
   const wpmCls = m.wpm < 95 ? 'lo' : m.wpm < 115 || m.wpm > 210 ? 'mid' : 'hi'

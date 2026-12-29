@@ -16,6 +16,9 @@ export const deleteSet = (id) => call(`/api/speaking/sets/${id}`, { method: 'DEL
 // Sinh đề + thu giọng giám khảo ~10-20 giây (chạy thẳng, không qua job)
 export const createSet = (mode, part, topicHint) =>
   call('/api/speaking/sets', { method: 'POST', body: JSON.stringify({ mode, part, topicHint }) })
+// Luyện phản xạ / tốc độ nói: mode quick | minute | translate | pace
+export const createReflex = ({ mode, level, topicHint, targetWpm }) =>
+  call('/api/speaking/reflex', { method: 'POST', body: JSON.stringify({ mode, level, topicHint, targetWpm }) })
 export const finishTest = (id) => call(`/api/speaking/sets/${id}/finish`, { method: 'POST' })
 
 // Nộp 1 câu trả lời: file ghi âm + các đoạn lặng trình duyệt đo được. Server chuyển thành chữ rồi chấm (~10-20 s).

@@ -31,7 +31,9 @@ _GENDER = {v: g for g, vs in lp.VOICES.items() for v in vs}
 
 # giới hạn ghi âm (giây) và độ dài "đủ" của câu trả lời theo từng loại câu
 LIMITS = {"p1": 60, "p2": 125, "p2f": 45, "p3": 90}
-GOOD_LEN = {"p1": (15, 45), "p2": (90, 125), "p2f": (8, 30), "p3": (30, 75)}
+GOOD_LEN = {"p1": (15, 45), "p2": (90, 125), "p2f": (8, 30), "p3": (30, 75),
+            # luyện phản xạ (speaking_reflex.py)
+            "quick": (8, 20), "minute": (50, 60), "translate": (1, 12), "pace": (10, 600)}
 PART_OF = {"p1": 1, "p2": 2, "p2f": 2, "p3": 3}
 
 PART1_TOPICS = [

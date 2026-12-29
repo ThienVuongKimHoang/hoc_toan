@@ -5,7 +5,7 @@ export const PART_LABEL = { 1: 'Part 1', 2: 'Part 2', 3: 'Part 3' }
 export const KIND_LABEL = { p1: 'Part 1', p2: 'Part 2 · Cue card', p2f: 'Part 2 · Câu hỏi thêm', p3: 'Part 3' }
 
 // Giám khảo đọc câu hỏi. autoPlay: phát ngay khi tải xong; onEnded: báo để bắt đầu ghi âm.
-export function QuestionAudio({ setId, qId, autoPlay = false, onEnded, compact = false }) {
+export function QuestionAudio({ setId, qId, autoPlay = false, onEnded, compact = false, label = 'Nghe câu hỏi', playingLabel = 'Giám khảo đang hỏi…' }) {
   const [url, setUrl] = useState(null)
   const [playing, setPlaying] = useState(false)
   const [err, setErr] = useState('')
@@ -39,7 +39,7 @@ export function QuestionAudio({ setId, qId, autoPlay = false, onEnded, compact =
   return (
     <div className={`sp-qaudio${compact ? ' compact' : ''}`}>
       <button type="button" className="sp-chip-btn" onClick={toggle} disabled={!url}>
-        {!url ? <span className="wr-spinner" /> : playing ? '❚❚' : '▶'} {playing ? 'Giám khảo đang hỏi…' : 'Nghe câu hỏi'}
+        {!url ? <span className="wr-spinner" /> : playing ? '❚❚' : '▶'} {playing ? playingLabel : label}
       </button>
       {playing && <span className="sp-wave"><i /><i /><i /><i /></span>}
       {err && <small className="sp-err-sm">{err}</small>}

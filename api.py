@@ -69,6 +69,7 @@ import writing_practice
 import sentence_practice
 import dictation_practice
 import speaking_practice
+import speaking_reflex
 import reading_practice
 import listening_practice
 import vocab_context
@@ -4083,6 +4084,28 @@ async def speaking_create(request: Request, caller: dict = Depends(require_ielts
     return _speaking_or_404(caller, db.create_speaking_set(caller["id"], data))
 
 
+@app.post("/api/speaking/reflex")
+async def speaking_reflex_create(request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    """Luyện phản xạ / tốc độ nói: quick | minute | translate | pace (xem speaking_reflex.py)."""
+    body = await request.json()
+    mode = str(body.get("mode") or "")
+    if mode not in speaking_reflex.MODES:
+        raise HTTPException(400, "Chế độ không hợp lệ.")
+    try:
+        wpm = int(body.get("targetWpm") or 140)
+    except (TypeError, ValueError):
+        wpm = 140
+    try:
+        data = await run_in_threadpool(speaking_reflex.generate, _writing_llm(), mode, str(body.get("level") or "medium"),
+                                       str(body.get("topicHint") or "")[:120], wpm)
+    except ValueError as e:
+        raise HTTPException(502, str(e))
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, f"Không tạo được bài luyện: {e}")
+    return _speaking_or_404(caller, db.create_speaking_set(caller["id"], data))
+
+
 @app.get("/api/speaking/sets/{set_id}")
 async def speaking_get(set_id: int, caller: dict = Depends(require_ielts_beta_user)):
     return _speaking_or_404(caller, set_id)
@@ -4130,8 +4153,21 @@ async def speaking_answer(set_id: int, qId: int = Form(...), audio: UploadFile =
         sil = speaking_practice.clean_silences(json.loads(silences) if silences else [], float(stt.get("duration") or 0))
     except (ValueError, TypeError):
         sil = []
-    m = speaking_practice.speech_metrics(stt, q["kind"], sil)
     transcript = " ".join(str(stt.get("text") or "").split())
+    if q["kind"] in speaking_reflex.MODES:          # luyện phản xạ / tốc độ: chấm theo kiểu riêng
+        try:
+            m, result = await run_in_threadpool(speaking_reflex.evaluate, _writing_llm(), s["data"], q, stt, sil)
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        except Exception as e:
+            traceback.print_exc()
+            raise HTTPException(502, f"Không chấm được: {e}")
+        name = f"a{uuid.uuid4().hex}{ext}"
+        path = speaking_practice.answer_audio(s["data"], name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        return db.add_speaking_answer(caller["id"], set_id, qId, transcript, m, result, name)
+    m = speaking_practice.speech_metrics(stt, q["kind"], sil)
     if m.get("empty") or m["words"] < 3:
         raise HTTPException(422, "Không nghe rõ câu trả lời (quá ngắn hoặc chỉ có tiếng ồn). Hãy nói lại gần micro hơn.")
     cue = next((x.get("cue") for x in s["data"]["questions"] if x.get("cue")), None) if q["kind"] in ("p2", "p2f") else None
@@ -4178,10 +4214,14 @@ async def speaking_finish(set_id: int, caller: dict = Depends(require_ielts_beta
     s = db.get_speaking_set(caller["id"], set_id)
     if not s:
         raise HTTPException(404, "Không tìm thấy đề Speaking.")
+    grader = speaking_reflex.grade_set if s["data"].get("mode") in speaking_reflex.MODES else speaking_practice.grade_test
     try:
-        result = await run_in_threadpool(speaking_practice.grade_test, _writing_llm(), s["data"], s["answers"])
+        result = await run_in_threadpool(grader, _writing_llm(), s["data"], s["answers"])
     except ValueError as e:
         raise HTTPException(400, str(e))
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, f"Không tổng hợp được kết quả: {e}")
     db.set_speaking_result(caller["id"], set_id, result)
     return _speaking_or_404(caller, set_id)
 
