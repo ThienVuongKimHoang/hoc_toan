@@ -16,12 +16,14 @@ import random
 import re
 from typing import Optional
 
+import label_diagram as ld
 from writing_practice import LLM
 
 QUESTION_TYPES = {
     "tfng": "TRUE / FALSE / NOT GIVEN",
     "ynng": "YES / NO / NOT GIVEN",
     "mcq": "Multiple choice",
+    "multi": "Multiple choice (choose TWO)",
     "headings": "Matching headings",
     "info": "Matching information",
     "features": "Matching features",
@@ -33,6 +35,7 @@ QUESTION_TYPES = {
     "table": "Table completion",
     "flow": "Flow-chart completion",
     "short": "Short-answer questions",
+    "diagram": "Diagram label completion",
 }
 TFNG = ("TRUE", "FALSE", "NOT GIVEN")
 YNNG = ("YES", "NO", "NOT GIVEN")
@@ -183,6 +186,8 @@ _SPEC = {
   {n} statements about the WRITER'S VIEWS AND CLAIMS (what the writer believes, argues or doubts), mixing all three answers (at least 1 NO and 1 NOT GIVEN). YES = agrees with the writer's claims; NO = contradicts them; NOT GIVEN = impossible to say what the writer thinks about this.""",
     "mcq": """{{"type": "mcq", "questions": [{{"question": "...", "options": ["...", "...", "...", "..."], "answer": "A|B|C|D", "evidence": "exact quote", "explain": "..."}}]}}
   {n} questions, 4 options each, exactly one correct; distractors must be plausible and mention things from the passage.""",
+    "multi": """{{"type": "multi", "questions": [{{"question": "Which TWO ... ?", "options": ["...", "...", "...", "...", "..."], "answers": ["B", "D"], "evidence": "exact quote proving the answers", "explain": "..."}}]}}
+  Choose TWO letters: {n} item(s), each with 5 options (A-E) and exactly TWO correct answers ("answers", two different letters). The 3 wrong options mention things from the passage but are not true / not the ones asked about. Each item is worth 2 marks.""",
     "headings": """{{"type": "headings", "headings": ["heading 1", "heading 2", ...], "questions": [{{"paragraph": "B", "answer": 3, "evidence": "exact quote", "explain": "..."}}]}}
   Ask about {n} of the paragraphs (one question per paragraph, each paragraph at most once). The "headings" list MUST be longer than the number of questions. Provide exactly ({n} + 3) headings: one correct heading per question, plus 3 DISTRACTORS. A distractor reuses key words or a minor detail from the passage but is NOT the main idea of ANY paragraph — including the paragraphs you do not ask about. "answer" is the 1-based index of the correct heading in "headings". Each heading used at most once.""",
     "info": """{{"type": "info", "questions": [{{"statement": "a reference to ... / an explanation of ... / an example of ...", "answer": "C", "evidence": "exact quote from paragraph C", "explain": "..."}}]}}
@@ -203,16 +208,21 @@ _SPEC = {
   Table completion: 3 columns with SPECIFIC headings (e.g. "Type | Main feature | Drawback"); {n} rows, each a DIFFERENT item, each row has exactly 3 short cells and exactly ONE gap "______" (gaps in different columns across rows), rows in passage order. The answer must not appear in the other cells of its row. Word limit: {limit} taken from the passage.""",
     "flow": """{{"type": "flow", "title": "short title of the process", "questions": [{{"sentence": "one stage of the process with ONE gap ______", "answer": "word(s)", "evidence": "exact quote", "explain": "..."}}]}}
   Flow-chart completion: {n} consecutive stages of a process or sequence described in the passage, in the order they happen. Each box is a short note. Word limit: {limit} taken from the passage.""",
+    "diagram": """{{"type": "diagram", "title": "what the diagram shows", "parts": [{{"label": "...", "r": 0, "c": 1, "shape": "box"}}], "links": [[0, 1]], "questions": [{{"part": 2, "answer": "word(s)", "evidence": "exact quote", "explain": "..."}}]}}
+  Diagram label completion: the passage describes a device, building or structure. """ + ld.PARTS_SPEC.replace("{", "{{").replace("}", "}}") + """
+  Exactly {n} parts have a gap "______" in their label; each has one question ("part" = index of that part in "parts"), in the order the parts are described in the passage. The other parts are labelled normally. Word limit: {limit} taken from the passage.""",
     "short": """{{"type": "short", "questions": [{{"question": "What / Which / Where … ?", "answer": "word(s)", "evidence": "exact quote", "explain": "..."}}]}}
   Short-answer questions: {n} wh-questions about specific facts, in passage order. Word limit: NO MORE THAN THREE WORDS taken from the passage.""",
 }
-FILL_TYPES = ("completion", "summary", "notes", "table", "flow", "short")
+FILL_TYPES = ("completion", "summary", "notes", "table", "flow", "short", "diagram")
 LETTER_TYPES = ("info", "features", "endings", "summary_box")
 # Cần thêm gì trong bài đọc để ra được dạng câu hỏi đó
 PASSAGE_NEEDS = {
     "features": "Name 4-5 researchers, experts or theories and attribute a distinct view or finding to each, spread over several paragraphs.",
     "ynng": "The writer states their own opinions, claims and doubts clearly in several places.",
     "flow": "One or two paragraphs describe a process or sequence of stages step by step.",
+    "diagram": "One or two paragraphs describe the physical parts of a device, building or structure and how they are connected (top, bottom, inside, next to).",
+    "multi": "Include lists of several reasons, benefits or features where only some are confirmed.",
     "table": "Describe 3-4 comparable items (types, methods, periods, places) with parallel details (features, uses, drawbacks).",
     "info": "Paragraphs contain specific details of different kinds: an example, a reason, a comparison, a prediction, a definition, a problem.",
     "notes": "Include many concrete facts: materials, purposes, places, uses, results.",
@@ -220,23 +230,27 @@ PASSAGE_NEEDS = {
     "short": "Include many concrete facts: names of things, places, materials, purposes.",
 }
 # Thêm vài câu dự phòng để còn đủ sau khi loại câu lỗi
-EXTRA = {"tfng": 2, "ynng": 2, "mcq": 1, "headings": 1, "info": 1, "features": 1, "endings": 1, "summary_box": 1,
+EXTRA = {"tfng": 2, "ynng": 2, "mcq": 1, "multi": 1, "diagram": 1, "headings": 1, "info": 1, "features": 1, "endings": 1, "summary_box": 1,
          "completion": 2, "summary": 2, "notes": 2, "table": 1, "flow": 2, "short": 2}
-MIN_KEEP = {"headings": 3}
+MIN_KEEP = {"headings": 3, "multi": 1, "diagram": 3}
 
 # Cấu trúc 1 passage như đề thật: 2–3 dạng, 13–14 câu. Passage 1 thiên về chi tiết, Passage 3 thiên về ý kiến tác giả.
 LAYOUTS = {
     "medium": [[("tfng", 6), ("notes", 7)], [("tfng", 5), ("table", 8)], [("info", 4), ("summary", 5), ("tfng", 4)],
                [("flow", 6), ("tfng", 7)], [("tfng", 7), ("short", 6)], [("table", 6), ("tfng", 7)],
-               [("notes", 6), ("tfng", 4), ("short", 3)], [("tfng", 5), ("completion", 4), ("short", 4)]],
+               [("notes", 6), ("tfng", 4), ("short", 3)], [("tfng", 5), ("completion", 4), ("short", 4)],
+               [("tfng", 6), ("diagram", 4), ("short", 3)], [("diagram", 5), ("tfng", 8)]],
     "hard": [[("headings", 6), ("tfng", 4), ("summary", 3)], [("info", 5), ("features", 4), ("summary", 4)],
              [("headings", 5), ("mcq", 4), ("completion", 4)], [("info", 4), ("endings", 4), ("short", 5)],
              [("features", 5), ("tfng", 4), ("summary_box", 4)], [("headings", 6), ("completion", 4), ("mcq", 3)],
-             [("info", 4), ("features", 5), ("table", 4)], [("headings", 5), ("tfng", 5), ("flow", 3)]],
+             [("info", 4), ("features", 5), ("table", 4)], [("headings", 5), ("tfng", 5), ("flow", 3)],
+             [("headings", 5), ("multi", 4), ("summary", 4)], [("info", 5), ("diagram", 4), ("tfng", 4)],
+             [("features", 5), ("multi", 4), ("completion", 4)]],
     "expert": [[("mcq", 5), ("ynng", 5), ("summary_box", 4)], [("ynng", 6), ("endings", 5), ("mcq", 3)],
                [("mcq", 4), ("features", 5), ("ynng", 5)], [("summary_box", 5), ("mcq", 4), ("ynng", 5)],
                [("mcq", 6), ("ynng", 4), ("endings", 4)], [("headings", 5), ("ynng", 5), ("summary_box", 4)],
-               [("info", 4), ("mcq", 5), ("ynng", 5)]],
+               [("info", 4), ("mcq", 5), ("ynng", 5)], [("ynng", 6), ("multi", 4), ("summary_box", 4)],
+               [("mcq", 4), ("multi", 4), ("ynng", 6)]],
 }
 FALLBACK = {"medium": ["short", "completion", "tfng"], "hard": ["tfng", "completion", "short"],
             "expert": ["ynng", "mcq", "summary"]}
@@ -262,7 +276,8 @@ def _limit_words(t: str) -> int:
 
 def _gen_groups(llm: LLM, p: dict, layout: list, level: str, limits: dict) -> list:
     specs = "\n\n".join(
-        f"- {QUESTION_TYPES[t]}:\n  " + _SPEC[t].format(n=n + EXTRA.get(t, 0), limit=LIMIT_TEXT[limits.get(t, 2)])
+        f"- {QUESTION_TYPES[t]}:\n  " + _SPEC[t].format(n=(n // 2 if t == "multi" else n) + EXTRA.get(t, 0),
+                                                       limit=LIMIT_TEXT[limits.get(t, 2)])
         for t, n in layout)
     data = llm.json([
         {"role": "system", "content": "You are an IELTS Academic Reading test writer. Return ONLY valid JSON."},
@@ -360,7 +375,17 @@ def _validate_group(g: dict, t: str, p: dict, level: str, limits: dict) -> Optio
         if not (2 <= len(cols) <= 4):
             return None
         out["columns"] = cols
-    if t in ("summary", "summary_box", "notes", "table", "flow"):
+    elif t == "diagram":
+        parts, links, nr, nc = ld.clean(g.get("parts"), g.get("links"))
+        if len(parts) < 4:
+            return None
+        raw_list = [x for x in g.get("parts") or [] if isinstance(x, dict)]
+        pid = {id(x["src"]): i for i, x in enumerate(parts)}
+        raw2new = {k: pid[id(x)] for k, x in enumerate(raw_list) if id(x) in pid}
+        for x in parts:
+            x.pop("src", None)
+        out.update({"parts": parts, "links": links, "rows": nr, "cols": nc})
+    if t in ("summary", "summary_box", "notes", "table", "flow", "diagram"):
         out["title"] = str(g.get("title") or "").strip()[:100]
     lw = limits.get(t, 2)
     if t in FILL_TYPES:
@@ -379,6 +404,15 @@ def _validate_group(g: dict, t: str, p: dict, level: str, limits: dict) -> Optio
             if ans not in choices or not st or (ans != "NOT GIVEN" and not ev_ok) or copied(st):
                 continue
             qs.append({**base, "statement": st, "answer": ans})
+        elif t == "multi":
+            o = [re.sub(r"^[A-E][.)]\s+", "", str(x).strip()) for x in q.get("options") or []]
+            ans = sorted({str(a).strip().upper()[:1] for a in q.get("answers") or []} & set("ABCDE"))
+            qq = str(q.get("question") or "").strip()
+            if len(o) != 5 or len(set(map(_norm, o))) != 5 or len(ans) != 2 or not qq or not ev_ok or copied(qq):
+                continue
+            if any(copied(o["ABCDE".index(a)]) for a in ans):
+                continue
+            qs.append({**base, "question": qq, "options": o, "answers": ans, "answer": ", ".join(ans)})
         elif t == "mcq":
             o = [re.sub(r"^[A-D][.)]\s+", "", str(x).strip()) for x in q.get("options") or []]
             ans = str(q.get("answer") or "").strip().upper()[:1]
@@ -427,6 +461,17 @@ def _validate_group(g: dict, t: str, p: dict, level: str, limits: dict) -> Optio
                 if not qq or copied(qq):
                     continue
                 item["question"] = qq
+            elif t == "diagram":
+                try:
+                    k = raw2new[int(q.get("part"))]
+                except (TypeError, ValueError, KeyError):
+                    continue
+                lab = out["parts"][k]["label"]
+                if lab.count(ld.GAP) != 1 or k in used or _norm(ans) in _norm(lab.replace(ld.GAP, " ")):
+                    continue
+                used.add(k)
+                out["parts"][k]["_answer"] = ans
+                item["part"] = k
             elif t == "table":
                 cells = [re.sub(r"_{2,}", "______", str(c).strip()) for c in q.get("cells") or []]
                 if len(cells) != len(out["columns"]) or sum("______" in c for c in cells) != 1 \
@@ -446,6 +491,10 @@ def _validate_group(g: dict, t: str, p: dict, level: str, limits: dict) -> Optio
                     item["heading"] = str(q.get("heading") or "").strip()[:80]
             seen_ans.add(_norm(ans))
             qs.append(item)
+    if t == "diagram":            # ô trống không có câu hỏi hợp lệ → bỏ chỗ trống (nhãn còn lại phần chữ)
+        for x in out["parts"]:
+            if ld.GAP in x["label"] and "_answer" not in x:
+                x["label"] = x["label"].replace(ld.GAP, "").strip(" -,:")
     if t == "headings":
         qs.sort(key=lambda q: q["paragraph"])
         # AI hay đưa thiếu tiêu đề bẫy → bớt câu (giữ ≥ 2 tiêu đề thừa) thay vì bỏ cả nhóm
@@ -472,6 +521,27 @@ def _validate(groups: list, p: dict, layout: list, level: str, limits: dict) -> 
     return out
 
 
+def _marks(g: Optional[dict]) -> int:
+    if not g:
+        return 0
+    return 2 * len(g["questions"]) if g["type"] == "multi" else len(g["questions"])
+
+
+def _fix_diagram(g: dict) -> dict:
+    """Sau khi bỏ câu (kiểm tra / cắt bớt): nhãn của câu bị bỏ điền sẵn đáp án; xoá đáp án ẩn khỏi sơ đồ."""
+    if g["type"] != "diagram":
+        return g
+    kept = {q["part"] for q in g["questions"]}
+    parts = []
+    for i, x in enumerate(g["parts"]):
+        x = dict(x)
+        ans = x.pop("_answer", "")
+        if ld.GAP in x["label"] and i not in kept:
+            x["label"] = x["label"].replace(ld.GAP, ans).strip()
+        parts.append(x)
+    return {**g, "parts": parts}
+
+
 def _opt_list(g: dict) -> list:
     return g.get("headings") or g.get("options") or g.get("endings") or g.get("box") or []
 
@@ -484,6 +554,8 @@ def _q_line(g: dict, q: dict) -> str:
         return f"[YES/NO/NOT GIVEN — does it agree with the WRITER'S claims?] {q['statement']}"
     if t == "mcq":
         return f"[A/B/C/D] {q['question']} " + " ".join(f"{'ABCD'[i]}. {o}" for i, o in enumerate(q["options"]))
+    if t == "multi":
+        return f"[TWO letters, e.g. \"B,D\"] {q['question']} " + " ".join(f"{'ABCDE'[i]}. {o}" for i, o in enumerate(q["options"]))
     if t == "headings":
         return f"[heading number i-{ROMAN[len(g['headings']) - 1]}] Paragraph {q['paragraph']}"
     if t == "info":
@@ -497,6 +569,8 @@ def _q_line(g: dict, q: dict) -> str:
     lim = f"[{LIMIT_TEXT[g.get('limit', 2)]} from the passage]"
     if t == "short":
         return f"{lim} {q['question']}"
+    if t == "diagram":
+        return f"{lim} {g.get('title') or 'Diagram'} — part {q['part']}: {g['parts'][q['part']]['label']}"
     if t == "table":
         return f"{lim} {g['title']} — " + " | ".join(f"{c}: {v}" for c, v in zip(g["columns"], q["cells"]))
     return f"{lim} {g.get('title') or ''} {q.get('heading') or ''} {q['sentence']}".strip()
@@ -510,6 +584,8 @@ def _verify(llm: LLM, p: dict, groups: list) -> list:
         t = g["type"]
         if t == "headings":
             lines.append("List of headings: " + "; ".join(f"{ROMAN[i]}. {h}" for i, h in enumerate(g["headings"])))
+        elif t == "diagram":
+            lines.append(ld.to_text(g.get("title") or "Diagram", g["parts"], g["links"]))
         elif t in ("features", "endings", "summary_box"):
             name = {"features": g.get("optionsTitle") or "Options", "endings": "Sentence endings",
                     "summary_box": "Box of words"}[t]
@@ -546,6 +622,8 @@ Return JSON: {{"answers": {{"<id>": "<answer>", ...}}}}"""},
             a = str(got.get(f"{gi}-{qi}") or "").strip()
             if g["type"] in FILL_TYPES:
                 ok = _completion_ok(a, q["answer"])
+            elif g["type"] == "multi":
+                ok = sorted(set(re.findall(r"[A-E]", a.upper()))) == q["answers"]
             elif g["type"] == "headings":
                 ok = a.lower() == q["answer"]
             else:
@@ -582,13 +660,15 @@ def _rebuild_headings(g: dict, keep: list, gi: int, got: dict) -> Optional[dict]
     return {**g, "headings": headings, "questions": qs}
 
 
-IN_ORDER = {"tfng", "ynng", "mcq", "endings", "summary_box"} | set(FILL_TYPES)
+IN_ORDER = {"tfng", "ynng", "mcq", "multi", "endings", "summary_box"} | set(FILL_TYPES)
 
 
 def _trim(g: dict, n: int, p: dict) -> dict:
     """Bỏ câu dư (giữ trải đều bài đọc), xếp theo thứ tự bài như đề thật."""
     pn = _norm(passage_text(p))
     qs = g["questions"]
+    if g["type"] == "multi":
+        n = max(1, n // 2)
     if g["type"] in IN_ORDER:
         qs = sorted(qs, key=lambda q: pn.find(_norm(q["evidence"])) if q.get("evidence") else 0)
     if len(qs) > n:
@@ -604,8 +684,11 @@ def _instructions(g: dict, p: dict) -> str:
         lim = LIMIT_TEXT[g.get("limit", 2)]
         what = {"completion": "Complete the sentences below.", "summary": "Complete the summary below.",
                 "notes": "Complete the notes below.", "table": "Complete the table below.",
-                "flow": "Complete the flow-chart below.", "short": "Answer the questions below."}[t]
+                "flow": "Complete the flow-chart below.", "short": "Answer the questions below.",
+                "diagram": "Label the diagram below."}[t]
         return f"{what} Choose {lim} from the passage for each answer."
+    if t == "multi":
+        return "Choose TWO letters, A–E."
     if t == "info":
         n = len(p["paragraphs"])
         return (f"The passage has {n} paragraphs, A–{L(n)}. Which paragraph contains the following information? "
@@ -637,15 +720,15 @@ def build_passage(llm: LLM, topic: str, level: str, types: Optional[list] = None
     limits = {t: _limit_words(t) for t, _ in layout}
     best: dict = {}
     for attempt in range(3):          # sinh lại riêng những dạng còn thiếu câu
-        need = [(t, n) for t, n in layout if len(best.get(t, {}).get("questions", [])) < n]
+        need = [(t, n) for t, n in layout if _marks(best.get(t)) < n]
         if not need:
             break
         got = _validate(_gen_groups(llm, p, need, level, limits), p, need, level, limits)
         for g in _verify(llm, p, list(got.values())):
-            if len(g["questions"]) > len(best.get(g["type"], {}).get("questions", [])):
+            if _marks(g) > _marks(best.get(g["type"])):
                 best[g["type"]] = g
     # Dạng nào hỏng hẳn (hay gặp ở Matching headings: bẫy không đạt) → bù bằng dạng khác cho đủ câu
-    deficit = sum(n for t, n in layout) - sum(min(n, len(best[t]["questions"])) for t, n in layout if t in best)
+    deficit = sum(n for t, n in layout) - sum(min(n, _marks(best[t])) for t, n in layout if t in best)
     if deficit >= 3:
         sub = next((t for t in FALLBACK[level] if t not in dict(layout)), None)
         if sub:
@@ -658,8 +741,8 @@ def build_passage(llm: LLM, topic: str, level: str, types: Optional[list] = None
                     layout[missing] = (sub, deficit)
                 else:
                     layout.append((sub, deficit))
-    groups = [_trim(best[t], n, p) for t, n in layout if t in best]
-    if sum(len(g["questions"]) for g in groups) < 6:
+    groups = [_fix_diagram(_trim(best[t], n, p)) for t, n in layout if t in best]
+    if sum(_marks(g) for g in groups) < 6:
         raise ValueError("AI ra câu hỏi chưa đạt yêu cầu, vui lòng tạo lại.")
     for g in groups:
         g["instructions"] = _instructions(g, p)
@@ -673,7 +756,10 @@ def _number(passages: list) -> list:
             for q in g["questions"]:
                 q["n"] = n
                 n += 1
-    return [q["n"] for p in passages for g in p["groups"] for q in g["questions"]]
+                if g["type"] == "multi":     # chọn 2 đáp án = 2 câu (2 điểm), vd. Questions 14–15
+                    q["n2"] = n
+                    n += 1
+    return [m for p in passages for g in p["groups"] for q in g["questions"] for m in (q["n"], q.get("n2")) if m]
 
 
 def generate(llm: LLM, topic_hint: str = "", types: Optional[list] = None, level: str = DEFAULT_LEVEL) -> dict:
@@ -726,7 +812,7 @@ def all_groups(data: dict) -> list:
 
 def public_view(data: dict) -> dict:
     """Bản gửi cho học sinh khi chưa nộp bài: bỏ đáp án, trích dẫn, giải thích."""
-    hidden = ("answer", "evidence", "explain")
+    hidden = ("answer", "answers", "evidence", "explain")
 
     def strip(p):
         return {**p, "groups": [
@@ -762,6 +848,14 @@ def grade(data: dict, answers: dict) -> dict:
     items, score = [], 0
     for g in all_groups(data):
         for q in g["questions"]:
+            if g["type"] == "multi":     # 2 ô, đúng thứ tự nào cũng được, mỗi đáp án đúng 1 điểm
+                got = [str(answers.get(str(m)) or "").strip().upper()[:1] for m in (q["n"], q["n2"])]
+                hits = len({x for x in got if x} & set(q["answers"]))
+                for i, m in enumerate((q["n"], q["n2"])):
+                    ok = hits > i
+                    score += ok
+                    items.append({"n": m, "type": "multi", "given": got[i], "correct": ok})
+                continue
             given = str(answers.get(str(q["n"])) or "").strip()
             if g["type"] in FILL_TYPES:
                 ok = _completion_ok(given, q["answer"])

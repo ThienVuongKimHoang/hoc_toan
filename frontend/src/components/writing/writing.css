@@ -285,3 +285,8 @@
 .wr-sd-better p { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1rem; line-height: 1.6; }
 .wr-sd-better span { display: block; font-size: 0.82rem; color: var(--wr-sub); margin-top: 2px; }
 .wr-sd-refs { background: #fff; border: 1px dashed var(--wr-border); border-radius: 12px; padding: 12px 14px; }
+
+/* Sơ đồ dán nhãn (components/LabelDiagram.jsx) — dùng chung Reading / Listening */
+.ldg { margin: 4px 0 10px; border: 1px solid var(--wr-border); border-radius: 10px; padding: 10px; background: #fff; }
+.ldg-title { text-align: center; font-weight: 800; font-size: 0.92rem; margin-bottom: 6px; }
+.ldg-svg { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }

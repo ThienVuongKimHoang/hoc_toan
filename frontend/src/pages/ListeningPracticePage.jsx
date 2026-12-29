@@ -5,6 +5,7 @@ import VocabSelectPopover from '../components/vocab/VocabSelectPopover.jsx'
 import { blockReload } from '../realtime/reloadGuard.js'
 import { DictationCard, DictationList, DictationView } from '../components/listening/Dictation.jsx'
 import '../components/writing/writing.css'
+import LabelDiagram from '../components/LabelDiagram.jsx'
 import '../components/reading/reading.css'
 import '../components/listening/listening.css'
 
@@ -15,9 +16,9 @@ import '../components/listening/listening.css'
 
 const MODES = [
   ['full', 'Đề đầy đủ', '4 Part · 40 câu · ~30 phút'],
-  ['1', 'Part 1', 'Hội thoại đời thường · form, ghi chú, bảng, trắc nghiệm'],
-  ['2', 'Part 2', 'Độc thoại · bản đồ, trắc nghiệm, chọn 2, ghép nối, bảng'],
-  ['3', 'Part 3', 'Thảo luận học thuật · trắc nghiệm, ghép nối, bảng, sơ đồ quy trình'],
+  ['1', 'Part 1', 'Hội thoại đời thường · form, ghi chú, bảng, trắc nghiệm, trả lời ngắn'],
+  ['2', 'Part 2', 'Độc thoại · bản đồ, sơ đồ, trắc nghiệm, chọn 2, ghép nối, bảng'],
+  ['3', 'Part 3', 'Thảo luận học thuật · trắc nghiệm, ghép nối, bảng, sơ đồ quy trình, trả lời ngắn'],
   ['4', 'Part 4', 'Bài giảng · ghi chú, bảng, sơ đồ quy trình, hoàn thành câu'],
 ]
 const MODE_LABEL = Object.fromEntries(MODES.map(([id, label]) => [id, label]))
@@ -30,7 +31,7 @@ const LEVELS = [
 const LEVEL_LABEL = Object.fromEntries(LEVELS.map(([id, label]) => [id, label]))
 const TYPE_LABEL = {
   notes: 'Điền ghi chú', form: 'Điền form', table: 'Điền bảng', flow: 'Điền sơ đồ quy trình', sentence: 'Hoàn thành câu', mcq: 'Trắc nghiệm A–C', multi: 'Chọn 2 đáp án',
-  matching: 'Ghép nối', map: 'Điền nhãn bản đồ',
+  matching: 'Ghép nối', map: 'Điền nhãn bản đồ', short: 'Trả lời ngắn', diagram: 'Điền nhãn sơ đồ',
 }
 const LETTERS = 'ABCDEFGHIJ'
 const JOB_KEY = 'listening_job'
@@ -566,6 +567,16 @@ function FillGroup({ g, review, valueOf, set, resultByN, fb }) {
             ))}
           </tbody>
         </table>
+      </div>
+    )
+  }
+  if (g.format === 'diagram') {
+    const ans = review ? Object.fromEntries(g.rows.filter(r => r.n != null).map(r => [r.n, r.answer])) : {}
+    return (
+      <div className="li-diagram">
+        <LabelDiagram title={g.title} links={g.links} review={review} answers={ans}
+          parts={g.rows.map((r, i) => ({ id: r.pid ?? i, r: r.r, c: r.c, shape: r.shape, label: r.text, n: r.n }))} />
+        <div className="li-diagram-answers">{g.rows.map((r, i) => (r.n != null ? cell(r, i, 'li-note-row li-diagram-ans') : null))}</div>
       </div>
     )
   }

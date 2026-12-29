@@ -35,6 +35,7 @@ import logging
 
 import httpx
 
+import label_diagram as ld
 from writing_practice import LLM
 
 log = logging.getLogger("listening")
@@ -211,6 +212,13 @@ GROUP_SPEC = {
   A label must never contain the answer of its own step.""",
     "sentence": """{{"type": "sentence", "rows": [{{"text": "a complete sentence with ONE gap ______", "answer": "word", "alts": [], "line": <line number>, "evidence": "exact quote", "explain": "..."}}]}}
   Exactly {n} sentences, each with one gap, in the order of the recording. Word limit: {limit}. "ONE WORD ONLY" means no numbers at all; the answer is a word the speaker SAYS, said only once in the recording. Each sentence paraphrases the recording.""",
+    "short": """{{"type": "short", "rows": [{{"text": "a short question, e.g. What will the students take to the museum? ______", "answer": "word(s)", "alts": [], "line": <line number>, "evidence": "exact quote", "explain": "..."}}]}}
+  Short-answer questions: exactly {n} wh-questions (What / Which / Where / How many…), each ending with ONE gap ______, in the order of the recording. Word limit: {limit}. The answer is words the speaker SAYS. Paraphrase — do not copy the recording.""",
+    "diagram": """{{"type": "diagram", "title": "what the diagram shows", "links": [[0, 1]], "rows": [
+     {{"text": "part name", "r": 0, "c": 1, "shape": "box"}},
+     {{"text": "part name with ONE gap ______", "r": 1, "c": 1, "shape": "tank", "answer": "word", "alts": [], "line": <line number>, "evidence": "exact quote", "explain": "..."}}]}}
+  Diagram labelling: the speaker describes a device, machine or structure part by part. "rows" are its parts. """ + ld.PARTS_SPEC.replace('"parts"', '"rows"').replace('"label"', '"text"').replace("{", "{{").replace("}", "}}") + """
+  Exactly {n} parts have a gap ______ (one per part) with its answer, numbered in the order they are described in the recording. Word limit: {limit}. "ONE WORD ONLY" means no numbers at all; the answer is a word the speaker SAYS.""",
     "mcq": """{{"type": "mcq", "questions": [{{"question": "...", "options": ["...", "...", "..."], "answer": "A|B|C", "line": <line number>, "evidence": "exact quote", "explain": "..."}}]}}
   Exactly {n} questions, 3 options each (A-C), exactly one correct. All three options must be mentioned or suggested in the recording; the two wrong ones are ruled out. Paraphrase — do not copy phrases from the recording.""",
     "multi": """{{"type": "multi", "question": "Which TWO ... ?", "options": ["...", "...", "...", "...", "..."], "answers": ["B", "D"], "lines": [<line>, <line>], "evidence": "exact quote for the first answer", "explain": "..."}}
@@ -225,25 +233,29 @@ GROUP_SPEC = {
 # Code bốc 1 cấu trúc cho mỗi đề; kịch bản được viết thành từng đoạn theo đúng thứ tự các nhóm.
 LAYOUTS = {
     1: [([("form", 10)], 0.3), ([("notes", 10)], 0.25), ([("notes", 5), ("table", 5)], 0.2),
-        ([("form", 6), ("mcq", 4)], 0.25)],
+        ([("form", 6), ("mcq", 4)], 0.2), ([("form", 6), ("short", 4)], 0.1)],
     2: [([("mcq", 5), ("map", 5)], 0.2), ([("map", 5), ("mcq", 5)], 0.1), ([("mcq", 4), ("matching", 6)], 0.15),
         ([("multi", 2), ("mcq", 3), ("matching", 5)], 0.15), ([("multi", 2), ("mcq", 4), ("map", 4)], 0.15),
-        ([("mcq", 4), ("table", 6)], 0.1), ([("notes", 6), ("mcq", 4)], 0.15)],
+        ([("mcq", 4), ("table", 6)], 0.1), ([("notes", 6), ("mcq", 4)], 0.15), ([("mcq", 5), ("diagram", 5)], 0.1),
+        ([("mcq", 4), ("short", 6)], 0.07)],
     3: [([("mcq", 4), ("multi", 2), ("matching", 4)], 0.15), ([("multi", 2), ("mcq", 3), ("matching", 5)], 0.1),
         ([("mcq", 5), ("notes", 5)], 0.15), ([("mcq", 4), ("table", 6)], 0.15), ([("mcq", 4), ("flow", 6)], 0.15),
         ([("multi", 2), ("matching", 4), ("sentence", 4)], 0.1), ([("mcq", 5), ("matching", 5)], 0.1),
-        ([("matching", 5), ("flow", 5)], 0.1)],
+        ([("matching", 5), ("flow", 5)], 0.1), ([("mcq", 5), ("diagram", 5)], 0.07), ([("mcq", 5), ("short", 5)], 0.07)],
     4: [([("notes", 10)], 0.55), ([("mcq", 4), ("notes", 6)], 0.15), ([("flow", 5), ("notes", 5)], 0.1),
         ([("table", 5), ("notes", 5)], 0.1), ([("sentence", 5), ("notes", 5)], 0.1)],
 }
 # các dạng điền từ — đều lưu thành nhóm type "notes" với "format" khác nhau
-FILL_KINDS = ("form", "notes", "table", "flow", "sentence")
+FILL_KINDS = ("form", "notes", "table", "flow", "sentence", "short", "diagram")
 SECTION_PURPOSE = {
     "form": "personal and booking details for form completion (names, numbers, dates, prices, addresses)",
     "notes": "factual details organised under 2-4 sub-topics, for note completion (features, causes, examples, numbers)",
     "table": "information about 3-5 parallel items (options, tests, places, periods), each with 2-3 attributes, for table completion",
     "flow": "a process or plan described step by step in order (stages of a project, a procedure, a historical development)",
     "sentence": "key facts and conclusions stated one after another, for sentence completion",
+    "short": "specific facts (what to bring, which places, how many, who to contact) asked as short-answer questions",
+    "diagram": "a description of a device, machine or structure, going through its parts one by one in a clear "
+               "order (top to bottom, or following the flow of water/air/energy), saying where each part is",
     "mcq": "details and opinions for multiple-choice questions — for each, three possibilities are mentioned or "
            "suggested and two are ruled out",
     "multi": "a passage where FIVE things of one kind are mentioned (activities, problems, features, benefits…) and "
@@ -272,8 +284,10 @@ INSTRUCTIONS = {
 }
 TYPE_LABEL = {"notes": "Note completion", "form": "Form completion", "table": "Table completion",
               "flow": "Flow-chart completion", "sentence": "Sentence completion", "mcq": "Multiple choice",
-              "multi": "Choose TWO", "matching": "Matching", "map": "Map/plan labelling"}
-FILL_WORD = {"form": "form", "notes": "notes", "table": "table", "flow": "flow-chart", "sentence": "sentences"}
+              "multi": "Choose TWO", "matching": "Matching", "map": "Map/plan labelling",
+              "short": "Short-answer questions", "diagram": "Diagram labelling"}
+FILL_WORD = {"form": "form", "notes": "notes", "table": "table", "flow": "flow-chart", "sentence": "sentences",
+             "diagram": "diagram"}
 NOTES_STYLE = {
     "form": "A FORM: rows are 'Label: value' lines (e.g. 'Name: Sarah ______', 'Date of arrival: ______'). No headings.",
     "notes": "NOTES with 2-4 sub-headings (rows with \"heading\": true, e.g. 'Equipment', 'Resources'); under each "
@@ -288,7 +302,7 @@ def _kind(g: dict) -> str:
 
 def _demote(r: dict) -> dict:
     """Câu điền bị loại → thành dòng ngữ cảnh (điền sẵn đáp án) để bảng/sơ đồ không bị thủng ô."""
-    keep = {k: r[k] for k in ("r", "c", "box", "heading", "label") if k in r}
+    keep = {k: r[k] for k in ("r", "c", "box", "heading", "label", "shape", "pid") if k in r}
     if "answer" in r:
         return {**keep, "text": r["text"].replace("______", r["answer"])}
     return {**keep, "text": r["text"]}
@@ -697,7 +711,7 @@ def _paraphrase(llm: LLM, part: dict, groups: list) -> list:
         if t in FILL_KINDS:
             src = g.get("steps") if t == "flow" else g.get("rows")
             for r in src or []:
-                if isinstance(r, dict) and r.get("answer") and t == "table":
+                if isinstance(r, dict) and r.get("answer") and t in ("table", "diagram"):
                     continue            # ô bảng: chữ nằm trong cells, để _validate kiểm tra
                 if isinstance(r, dict) and r.get("answer"):
                     txt = re.sub(r"_{2,}", "______", str(r.get("text") or ""))
@@ -785,6 +799,14 @@ def _validate(groups: list, part: dict) -> list:
                     flat.append({"text": str(st["label"]).strip().rstrip(":") + ":", "box": i, "label": True})
                 flat.append({**{k: st[k] for k in ("text", "answer", "alts", "line", "evidence", "explain") if k in st}, "box": i})
             g = {**g, "rows": flat}
+        elif t == "diagram":        # sơ đồ → mỗi bộ phận 1 hàng có ô lưới r, c, hình; pid cố định để nối dây
+            parts, links, nr, nc = ld.clean(g.get("rows"), g.get("links"))
+            flat = []
+            for i, x in enumerate(parts):
+                src = x["src"]
+                flat.append({**{k: src[k] for k in ("answer", "alts", "line", "evidence", "explain") if k in src},
+                             "text": x["label"], "r": x["r"], "c": x["c"], "shape": x["shape"], "pid": i})
+            g = {**g, "rows": flat, "links": links, "grid": [nr, nc]}
         base = lambda q, ln: {"line": ln, "evidence": str(q.get("evidence") or "").strip(),
                               "explain": str(q.get("explain") or "").strip()}
         if t in FILL_KINDS:
@@ -792,7 +814,7 @@ def _validate(groups: list, part: dict) -> list:
             for r in g.get("rows") or []:
                 if not isinstance(r, dict) or not str(r.get("text") or "").strip():
                     continue
-                pos = {k: r[k] for k in ("r", "c", "box", "label") if k in r}
+                pos = {k: r[k] for k in ("r", "c", "box", "label", "shape", "pid") if k in r}
                 if r.get("heading") and t == "notes":
                     pos["heading"] = True
                 text = re.sub(r"_{2,}", "______", str(r["text"]).strip())
@@ -800,6 +822,8 @@ def _validate(groups: list, part: dict) -> list:
                 if not ans:
                     if "______" not in text:
                         rows.append({**pos, "text": text})
+                    elif t == "diagram":            # bộ phận có chỗ trống mà không có đáp án → giữ hình, bỏ chỗ trống
+                        rows.append({**pos, "text": text.replace("______", "").strip(" -,:")})
                     continue
                 cand = {**pos, "text": text, "answer": ans}
                 ln = _find_line(lines, r.get("evidence"), r.get("line"))
@@ -810,7 +834,7 @@ def _validate(groups: list, part: dict) -> list:
                        or (lv["overlap"] < 1.0 and any(row_copied(side) for side in text.split("______")))
                        or (lv["maxRepeat"] and _times_said(ans, script) > lv["maxRepeat"]))
                 if bad:
-                    if t in ("table", "flow") and text.count("______") == 1:
+                    if t in ("table", "flow", "diagram") and text.count("______") == 1:
                         rows.append(_demote(cand))       # giữ ô cho bảng/sơ đồ khỏi thủng
                     continue
                 alts = [re.sub(r"\s+", " ", str(a)).strip(" .,") for a in (r.get("alts") or []) if str(a).strip()]
@@ -820,6 +844,8 @@ def _validate(groups: list, part: dict) -> list:
             if nq >= 3:
                 grp = {"type": "notes", "format": t, "title": str(g.get("title") or "").strip(), "rows": rows,
                        "limit": spec["limit"]}
+                if t == "diagram":
+                    grp["links"], grp["grid"] = g.get("links") or [], g.get("grid") or [1, 1]
                 if t == "table":
                     cols = [str(c).strip() for c in g.get("columns") or [] if str(c).strip()]
                     ncol = max([r["c"] for r in rows] + [0]) + 1
@@ -895,6 +921,8 @@ def _compact(g: dict) -> dict:
     """Bảng / sơ đồ đúng cỡ đề thật: bỏ các hàng/hộp chỉ có chữ ngữ cảnh ở cuối, và hộp ngữ cảnh thừa
     khi sơ đồ quá 8 hộp; bảng thì gộp hàng lặp lại cùng mục ở cột đầu."""
     fmt = g.get("format")
+    if fmt == "diagram":            # sơ đồ giữ nguyên mọi bộ phận (bỏ đi thì hình bị khuyết)
+        return g
     if fmt not in ("table", "flow"):
         rows = list(g["rows"])
         while rows and "answer" not in rows[-1]:        # ngữ cảnh thừa sau câu cuối
@@ -1011,6 +1039,9 @@ def _verify(llm: LLM, part: dict, groups: list) -> list:
     spec = PARTS[part["part"]]
     lines, key = [], {}
     for gi, g in enumerate(groups):
+        if g.get("format") == "diagram":
+            lines.append(f"Diagram for group {gi} ({g.get('title', '')}): " + "; ".join(
+                f"{r['text']} (row {r['r']}, column {r['c']})" for r in g["rows"]))
         if g["type"] == "matching":
             lines.append(f"Options for group {gi}: " + "; ".join(f"{LETTERS[i]}. {o}" for i, o in enumerate(g["options"])))
         for qi, q in enumerate(_questions_of(g)):
@@ -1084,7 +1115,7 @@ def build_part(llm_factory: Callable[[], LLM], part_no: int, context: str = "",
             say(f"{spec['label']}: ra câu hỏi…")
             groups = _validate(_paraphrase(llm, part, _gen_questions(llm, part)), part)
             say(f"{spec['label']}: kiểm tra đáp án…")
-            groups = _trim(_verify(llm, part, groups), _layout(part))
+            groups = _drop_context(_trim(_verify(llm, part, groups), _layout(part)))
         except Exception as e:                 # GPU trả JSON hỏng / kịch bản lỗi → thử lượt khác
             log.warning("%s lượt %d lỗi: %s", spec["label"], attempt + 1, e)
             last_err = e
@@ -1102,6 +1133,13 @@ def build_part(llm_factory: Callable[[], LLM], part_no: int, context: str = "",
     part, groups = best
     part["model"] = llm.last_model
     return part, groups
+
+
+def _drop_context(groups: list) -> list:
+    """Câu hỏi ngắn / hoàn thành câu: câu bị loại không giữ làm dòng ngữ cảnh (sẽ lộ đáp án như
+    "Which day…? Monday") — bỏ hẳn, chỉ còn các câu hỏi thật."""
+    return [{**g, "rows": [r for r in g["rows"] if "answer" in r]} if g.get("format") in ("short", "sentence") else g
+            for g in groups]
 
 
 def _trim(groups: list, spec: dict, target: int = 10) -> list:
@@ -1128,7 +1166,7 @@ def _trim(groups: list, spec: dict, target: int = 10) -> list:
             for r in g["rows"]:
                 if "answer" in r:
                     if k >= n:
-                        if g.get("format") in ("table", "flow"):
+                        if g.get("format") in ("table", "flow", "diagram"):
                             rows.append(_demote(r))
                         continue
                     k += 1
@@ -1297,6 +1335,10 @@ def _encode_mp3(pcm: array.array) -> bytes:
 def _instructions(g: dict, spec: dict, a: int, b: int, part: dict) -> str:
     """Câu hướng dẫn đúng kiểu đề thật (Cambridge)."""
     t = _kind(g)
+    if t == "diagram":
+        return f"Label the diagram below. Write {g.get('limit') or spec['limit']} for each answer."
+    if t == "short":
+        return f"Answer the questions below. Write {g.get('limit') or spec['limit']} for each answer."
     if t in FILL_KINDS or t == "notes":
         return f"Complete the {FILL_WORD.get(t, 'notes')} below. Write {g.get('limit') or spec['limit']} for each answer."
     if t == "mcq":

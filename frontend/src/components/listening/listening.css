@@ -147,3 +147,6 @@
 .dc-w.miss b { color: #C2410C; }
 .dc-w.extra s { color: #94A3B8; }
 .dc-vi { color: var(--wr-sub) !important; font-family: inherit !important; font-size: 0.92rem !important; margin-top: 6px !important; }
+
+/* Điền nhãn sơ đồ */
+.li-diagram-answers { display: flex; flex-direction: column; gap: 2px; }

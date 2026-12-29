@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as rs from '../store/readingStore.js'
 import { BandChip } from '../components/IeltsGrade.jsx'
 import VocabSelectPopover from '../components/vocab/VocabSelectPopover.jsx'
+import LabelDiagram from '../components/LabelDiagram.jsx'
 import { blockReload } from '../realtime/reloadGuard.js'
 import '../components/writing/writing.css'
 import '../components/reading/reading.css'
@@ -16,6 +17,7 @@ const TYPES = [
   ['tfng', 'True / False / Not Given'],
   ['ynng', 'Yes / No / Not Given'],
   ['mcq', 'Trắc nghiệm A–D'],
+  ['multi', 'Chọn 2 đáp án (Choose TWO)'],
   ['headings', 'Matching headings'],
   ['info', 'Matching information'],
   ['features', 'Matching features'],
@@ -27,6 +29,7 @@ const TYPES = [
   ['table', 'Table completion'],
   ['flow', 'Flow-chart completion'],
   ['short', 'Short-answer'],
+  ['diagram', 'Diagram labelling'],
 ]
 const TYPE_LABEL = Object.fromEntries(TYPES)
 // Độ khó — khớp reading_practice.LEVELS ở server
@@ -48,6 +51,8 @@ const Back = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
 )
 const passagesOf = d => d.passages || [d]
+// số thứ tự câu của 1 mục (chọn 2 đáp án chiếm 2 số, vd. 14–15)
+const numsOf = q => (q.n2 ? [q.n, q.n2] : [q.n])
 
 export default function ReadingPracticePage({ onBack }) {
   const [list, setList] = useState(null)
@@ -280,7 +285,8 @@ function PassageView({ id, onClose }) {
   const passages = passagesOf(d)
   const pc = passages[Math.min(cur, passages.length - 1)]
   const allQs = passages.flatMap(x => x.groups.flatMap(g => g.questions))
-  const total = allQs.length
+  const allNums = allQs.flatMap(numsOf)
+  const total = allNums.length
   const answered = Object.values(answers).filter(Boolean).length
   const limit = (d.timeLimit || 20) * 60
   const review = mode === 'review'
@@ -319,9 +325,9 @@ function PassageView({ id, onClose }) {
   }
 
   const jumpTo = (n) => {
-    const pi = passages.findIndex(x => x.groups.some(g => g.questions.some(q => q.n === n)))
+    const pi = passages.findIndex(x => x.groups.some(g => g.questions.some(q => numsOf(q).includes(n))))
     if (pi !== cur) goPassage(pi)
-    setTimeout(() => questionsRef.current?.querySelector(`[data-q="${n}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80)
+    setTimeout(() => questionsRef.current?.querySelector(`[data-q="${n}"], [data-q2="${n}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80)
   }
 
   const valueOf = n => (review ? shownAttempt?.answers?.[String(n)] : answers[n]) || ''
@@ -377,12 +383,12 @@ function PassageView({ id, onClose }) {
         {passages.length > 1 && (
           <div className="rd-ptabs">
             {passages.map((x, i) => {
-              const qs = x.groups.flatMap(g => g.questions)
-              const done = qs.filter(q => valueOf(q.n)).length
+              const qs = x.groups.flatMap(g => g.questions).flatMap(numsOf)
+              const done = qs.filter(n => valueOf(n)).length
               return (
                 <button key={i} className={`rd-ptab ${i === cur ? 'on' : ''}`} onClick={() => goPassage(i)}>
                   <b>Passage {i + 1}</b>
-                  <span>Câu {qs[0]?.n}–{qs.at(-1)?.n} · {review ? `${qs.filter(q => resultByN[q.n]?.correct).length}/${qs.length} đúng` : `${done}/${qs.length}`}</span>
+                  <span>Câu {qs[0]}–{qs.at(-1)} · {review ? `${qs.filter(n => resultByN[n]?.correct).length}/${qs.length} đúng` : `${done}/${qs.length}`}</span>
                 </button>
               )
             })}
@@ -404,7 +410,7 @@ function PassageView({ id, onClose }) {
 
           <section className="rd-questions" ref={questionsRef} data-vocab-select>
             {pc.groups.map((g, gi) => {
-              const first = g.questions[0].n, last = g.questions.at(-1).n
+              const first = g.questions[0].n, last = numsOf(g.questions.at(-1)).at(-1)
               return (
                 <div key={`${cur}-${gi}`} className="rd-group">
                   <h3>Questions {first}{last !== first ? `–${last}` : ''} <span>{TYPE_LABEL[g.type] || g.type}</span></h3>
@@ -426,11 +432,11 @@ function PassageView({ id, onClose }) {
 
         {total > 14 && (
           <nav className="rd-qnav" aria-label="Chuyển nhanh tới câu">
-            {allQs.map(q => {
-              const r = resultByN[q.n]
+            {allNums.map(n => {
+              const r = resultByN[n]
               return (
-                <button key={q.n} onClick={() => jumpTo(q.n)}
-                  className={review ? (r?.correct ? 'ok' : 'bad') : valueOf(q.n) ? 'done' : ''}>{q.n}</button>
+                <button key={n} onClick={() => jumpTo(n)}
+                  className={review ? (r?.correct ? 'ok' : 'bad') : valueOf(n) ? 'done' : ''}>{n}</button>
               )
             })}
           </nav>
@@ -453,6 +459,7 @@ function Highlighted({ text, mark }) {
 const optionsOf = g => g.headings || g.options || g.endings || g.box || []
 
 function answerLabel(g, q) {
+  if (g.type === 'multi') return (q.answers || []).map(a => `${a}. ${q.options['ABCDE'.indexOf(a)]}`).join(' · ')
   if (g.type === 'mcq') return `${q.answer}. ${q.options['ABCD'.indexOf(q.answer)]}`
   if (['features', 'endings', 'summary_box'].includes(g.type)) return `${q.answer}. ${optionsOf(g)[LETTERS.indexOf(q.answer)] || ''}`
   if (g.type === 'headings') return `${q.answer}. ${g.headings[ROMAN.indexOf(q.answer)] || ''}`
@@ -471,6 +478,24 @@ function Group({ g, ctx }) {
     <ol className="rd-headings">{g.endings.map((o, i) => <li key={i}><b>{LETTERS[i]}</b> {o}</li>)}</ol>
   ) : null
 
+  if (g.type === 'diagram') {
+    const nOf = Object.fromEntries(g.questions.map(q => [q.part, q.n]))
+    const ans = ctx.review ? Object.fromEntries(g.questions.map(q => [q.n, q.answer])) : {}
+    return (
+      <>
+        <LabelDiagram title={g.title} links={g.links} review={ctx.review} answers={ans}
+          parts={g.parts.map((p, i) => ({ ...p, id: i, n: nOf[i] }))} />
+        <div className="rd-diagram-answers">
+          {g.questions.map(q => (
+            <div key={q.n} className="rd-diagram-ans"><WithGap text={g.parts[q.part]?.label || '______'} q={q} g={g} ctx={ctx} /></div>
+          ))}
+        </div>
+        {ctx.review && <div className="rd-fb-list">{g.questions.map(q => (
+          <Feedback key={q.n} g={g} q={q} value={valueOf(q.n)} result={ctx.resultByN[q.n]} onEvidence={() => ctx.onEvidence(q)} numbered />
+        ))}</div>}
+      </>
+    )
+  }
   if (['summary', 'summary_box', 'notes', 'table', 'flow'].includes(g.type)) {
     return (
       <>
@@ -630,6 +655,45 @@ function Question({ g, q, ctx }) {
         <Choices list={g.type === 'tfng' ? ['TRUE', 'FALSE', 'NOT GIVEN'] : ['YES', 'NO', 'NOT GIVEN']}
           value={value} onChange={onChange} review={review} answer={q.answer} />
       </>
+    )
+  } else if (g.type === 'multi') {
+    const picked = [ctx.valueOf(q.n), ctx.valueOf(q.n2)].filter(Boolean)
+    const toggle = L => {
+      const next = picked.includes(L) ? picked.filter(x => x !== L) : picked.length < 2 ? [...picked, L].sort() : picked
+      ctx.set(q.n, next[0] || ''); ctx.set(q.n2, next[1] || '')
+    }
+    const ok2 = resultByN[q.n2]
+    const cls2 = review ? ((result?.correct && ok2?.correct) ? 'ok' : (result?.correct || ok2?.correct) ? 'half' : 'bad') : ''
+    return (
+      <div className={`rd-q ${cls2}`} data-q={q.n} data-q2={q.n2}>
+        <span className="rd-q-n rd-q-n--pair">{q.n}–{q.n2}</span>
+        <div className="rd-q-body">
+          <p className="rd-q-text">{q.question} <small className="wr-muted-sm">(chọn 2)</small></p>
+          <div className="rd-options">
+            {q.options.map((o, i) => {
+              const L = 'ABCDE'[i]
+              return (
+                <label key={L} className={`rd-option ${picked.includes(L) ? 'sel' : ''} ${review && q.answers?.includes(L) ? 'right' : ''}`}>
+                  <input type="checkbox" checked={picked.includes(L)} disabled={review || (!picked.includes(L) && picked.length >= 2)} onChange={() => toggle(L)} />
+                  <b>{L}</b> {o}
+                </label>
+              )
+            })}
+          </div>
+          {review && result && (
+            <div className="rd-feedback">
+              <div className="rd-fb-line">
+                <span className={result.correct && ok2?.correct ? 'rd-fb-ok' : 'rd-fb-bad'}>
+                  {[result, ok2].filter(x => x?.correct).length}/2 điểm{picked.length ? ` · Bạn chọn: ${picked.join(', ')}` : ' · Bỏ trống'}
+                </span>
+                <span>Đáp án: <b>{answerLabel(g, q)}</b></span>
+                {q.evidence && <button className="wr-link-btn" onClick={() => ctx.onEvidence(q)}>Xem trong bài</button>}
+              </div>
+              {q.explain && <div className="rd-fb-explain">{q.explain}</div>}
+            </div>
+          )}
+        </div>
+      </div>
     )
   } else if (g.type === 'mcq') {
     body = (
