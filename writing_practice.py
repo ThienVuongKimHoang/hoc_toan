@@ -183,8 +183,10 @@ CHART_SHAPES = {
 MAX_SERIES = 6
 # Tỉ lệ ra từng dạng khi người học để "Ngẫu nhiên" — gần với tần suất đề thật
 # (biểu đồ số liệu nhiều nhất, quy trình và bản đồ mỗi loại khoảng 1/7).
-TASK1_TYPES = CHART_TYPES + wd.DIAGRAM_TYPES
-TASK1_WEIGHTS = {"line": 2, "bar": 2, "pie": 1.5, "table": 1.5, "process": 1.3, "map": 1.2}
+# Biểu đồ kết hợp (mixed): 2 biểu đồ cùng chủ đề, vd. đường + cột, tròn + bảng — đề thật hay có.
+MIXED_PAIRS = [("line", "bar"), ("bar", "pie"), ("pie", "table"), ("line", "table"), ("bar", "table"), ("line", "pie")]
+TASK1_TYPES = CHART_TYPES + ("mixed",) + wd.DIAGRAM_TYPES
+TASK1_WEIGHTS = {"line": 2, "bar": 2, "pie": 1.5, "table": 1.5, "mixed": 1.2, "process": 1.3, "map": 1.2}
 
 TOPIC_POOL = [
     "education", "technology", "environment", "health", "work and employment", "transport",
@@ -202,7 +204,13 @@ def steps_for(task: str, chart_type: str = "") -> list:
 # ─── Sinh đề ─────────────────────────────────────────────────────────────────
 
 def _clean_chart(chart: dict) -> dict:
-    """Ép dữ liệu biểu đồ về dạng frontend vẽ được: labels[], series[{name, values[number]}]."""
+    """Ép dữ liệu biểu đồ về dạng frontend vẽ được: labels[], series[{name, values[number]}].
+    Biểu đồ kết hợp: {"type": "mixed", "charts": [biểu đồ 1, biểu đồ 2]}."""
+    if chart.get("type") == "mixed":
+        subs = [_clean_chart(c) for c in (chart.get("charts") or [])[:2] if isinstance(c, dict)]
+        if len(subs) != 2:
+            raise ValueError("AI sinh biểu đồ kết hợp thiếu một biểu đồ, vui lòng tạo lại đề.")
+        return {"type": "mixed", "title": str(chart.get("title") or ""), "charts": subs}
     ctype = chart.get("type") if chart.get("type") in CHART_TYPES else "bar"
     labels = [str(x) for x in (chart.get("labels") or [])][:12]
     series = []
@@ -243,6 +251,9 @@ def chart_facts(chart: dict) -> str:
     đối chiếu thay vì tự cộng trừ."""
     if chart.get("type") in wd.DIAGRAM_TYPES:
         return wd.facts(chart)
+    if chart.get("type") == "mixed":
+        return "\n\n".join(f"Chart {i + 1} ({c['type']}: {c.get('title', '')}):\n{chart_facts(c)}"
+                           for i, c in enumerate(chart.get("charts") or []))
     labels, series = chart["labels"], chart["series"]
     lines = []
     over_time = chart["type"] == "line" or all(re.search(r"\d{4}", str(l)) for l in labels)
@@ -317,6 +328,18 @@ Return JSON: {{"keyFeatures": ["..."], "hints": {{"<key>": "..."}}, "errors": ["
     return out
 
 
+def _mixed_size(t: str) -> str:
+    """Kích thước 1 biểu đồ con trong đề kết hợp — nhỏ hơn đề đơn vì có 2 biểu đồ."""
+    n_s = random.choice({"line": [2, 3, 3, 4], "bar": [1, 2, 3], "pie": [1, 1, 2], "table": [2, 3]}[t])
+    n_l = random.randint(*{"line": (5, 7), "bar": (3, 6), "pie": (4, 6), "table": (3, 5)}[t])
+    return {
+        "line": f"EXACTLY {n_s} lines over EXACTLY {n_l} time points",
+        "bar": f"EXACTLY {n_l} categories and EXACTLY {n_s} series",
+        "pie": f"EXACTLY {n_s} pie chart{'s' if n_s > 1 else ''} each split into EXACTLY {n_l} segments (percentages summing to 100)",
+        "table": f"EXACTLY {n_l} rows and EXACTLY {n_s} numeric columns",
+    }[t]
+
+
 def generate_prompt(llm: LLM, task: str, topic_hint: str = "", chart_type: str = "") -> dict:
     topic = (topic_hint or "").strip()[:120] or random.choice(TOPIC_POOL)
     if task == "task1" and chart_type not in TASK1_TYPES:
@@ -329,6 +352,33 @@ def generate_prompt(llm: LLM, task: str, topic_hint: str = "", chart_type: str =
     if diagram:
         plan = wd.plan(chart_type)
         user, size = wd.request(chart_type, plan, topic, hints_tpl, step_keys)
+    elif task == "task1" and chart_type == "mixed":
+        pair = random.choice(MIXED_PAIRS)
+        sizes = [_mixed_size(t) for t in pair]
+        n_series = n_labels = None
+        size = "; ".join(f"chart {i + 1}: a {t} chart with {sz}" for i, (t, sz) in enumerate(zip(pair, sizes)))
+        user = f"""Create ONE realistic IELTS Academic Writing Task 1 question about the topic "{topic}" that uses
+TWO DIFFERENT charts about the same subject (a "mixed charts" task), like the real test:
+{size}.
+The two charts must be related (e.g. one shows a trend over time, the other a breakdown for one year) so the student
+can link them in the overview. Data must be plausible with clear trends/contrasts; not every item behaves the same.
+
+Return ONLY JSON:
+{{
+  "topic": "short English topic, 2-5 words",
+  "question": "The {pair[0] if pair[0] != 'table' else 'table'} {'chart ' if pair[0] != 'table' else ''}below shows ... and the {pair[1]}{' chart' if pair[1] != 'table' else ''} shows ... Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+  "chart": {{
+    "type": "mixed",
+    "charts": [
+      {{"type": "{pair[0]}", "title": "...", "unit": "...", "xLabel": "...", "labels": ["..."], "series": [{{"name": "...", "values": [numbers, one per label]}}]}},
+      {{"type": "{pair[1]}", "title": "...", "unit": "...", "xLabel": "...", "labels": ["..."], "series": [{{"name": "...", "values": [numbers, one per label]}}]}}
+    ]
+  }},
+  "hints": {hints_tpl},
+  "keyFeatures": ["2-4 main features a good overview should mention (covering BOTH charts), in Vietnamese"],
+  "usefulPhrases": ["6-10 useful English phrases/collocations for THIS task, incl. phrases linking two charts"]
+}}
+"hints" must have one key per step: {step_keys}. Each hint is 1 short sentence in VIETNAMESE telling the student what to write for that step for THESE charts (do NOT give the full answer sentence). Body paragraphs usually describe one chart each."""
     elif task == "task1":
         shape = CHART_SHAPES[chart_type]
         n_series = random.choice(shape["series"])
@@ -385,7 +435,7 @@ Return ONLY JSON:
         {"role": "system", "content": "You are an experienced IELTS examiner and question writer. Return ONLY valid JSON."},
         {"role": "user", "content": user},
     ]
-    data = llm.json(msgs, temperature=0.8, max_tokens=3200 if diagram else 2600)
+    data = llm.json(msgs, temperature=0.8, max_tokens=3200 if diagram or chart_type == "mixed" else 2600)
     if diagram:
         ch = data.get("chart") if isinstance(data.get("chart"), dict) else {}
         ok, got = wd.size_ok(chart_type, plan, ch)
@@ -396,6 +446,18 @@ Return ONLY JSON:
             ], temperature=0.5, max_tokens=3200)
             rc = retry.get("chart") if isinstance(retry.get("chart"), dict) else {}
             if wd.size_ok(chart_type, plan, rc)[0]:
+                data = retry
+    elif task == "task1" and chart_type == "mixed":
+        ch = data.get("chart") if isinstance(data.get("chart"), dict) else {}
+        types = [c.get("type") for c in ch.get("charts") or [] if isinstance(c, dict)]
+        if types != list(pair):
+            retry = llm.json(msgs + [
+                {"role": "assistant", "content": json.dumps(data, ensure_ascii=False)},
+                {"role": "user", "content": f"chart.charts must be exactly two charts of types {list(pair)} in that order "
+                                            f"({size}). Return the corrected full JSON."},
+            ], temperature=0.5, max_tokens=3000)
+            rc = retry.get("chart") if isinstance(retry.get("chart"), dict) else {}
+            if [c.get("type") for c in rc.get("charts") or [] if isinstance(c, dict)] == list(pair):
                 data = retry
     elif task == "task1":
         # model hay tự rút về 3 series → thử lại 1 lần nếu lệch số đối tượng đã chọn
@@ -445,6 +507,8 @@ def chart_to_text(chart: Optional[dict]) -> str:
         return ""
     if chart.get("type") in wd.DIAGRAM_TYPES:
         return wd.to_text(chart)
+    if chart.get("type") == "mixed":
+        return "\n".join(f"Chart {i + 1}: " + chart_to_text(c) for i, c in enumerate(chart.get("charts") or []))
     lines = [f"{chart.get('type', '')} chart: {chart.get('title', '')} (unit: {chart.get('unit', '')})"]
     labels = chart.get("labels") or []
     for s in chart.get("series") or []:

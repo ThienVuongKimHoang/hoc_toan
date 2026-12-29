@@ -4,7 +4,8 @@ Luyện Reading IELTS (Academic) — thử nghiệm riêng tư (cùng bộ tài 
   1. AI (Qwen trên GPU, xem writing_practice.LLM) viết 1 bài đọc học thuật ~800 từ,
      chia đoạn A, B, C… như đề thật.
   2. AI ra câu hỏi theo các dạng IELTS: TRUE/FALSE/NOT GIVEN, trắc nghiệm A–D,
-     Matching headings, Sentence completion. MỖI câu phải kèm "evidence" — trích nguyên
+     Matching headings… — đủ 14 dạng của đề thật, mỗi passage chọn ngẫu nhiên 2–3 dạng (13–14 câu)
+     theo LAYOUTS; có chế độ đề đủ 3 passage / 40 câu / 60 phút (generate_test). MỖI câu phải kèm "evidence" — trích nguyên
      văn câu trong bài chứa đáp án. Code kiểm tra evidence có thật trong bài, đáp án
      điền từ có thật trong bài…; câu nào không qua bị loại (AI hay ra đáp án sai/bịa).
   3. Chấm bằng code (không gọi AI): so đáp án, quy đổi band ước tính theo thang 40 câu.
@@ -19,12 +20,22 @@ from writing_practice import LLM
 
 QUESTION_TYPES = {
     "tfng": "TRUE / FALSE / NOT GIVEN",
+    "ynng": "YES / NO / NOT GIVEN",
     "mcq": "Multiple choice",
     "headings": "Matching headings",
+    "info": "Matching information",
+    "features": "Matching features",
+    "endings": "Matching sentence endings",
+    "summary_box": "Summary completion (from a box)",
     "completion": "Sentence completion",
+    "summary": "Summary completion",
+    "notes": "Note completion",
+    "table": "Table completion",
+    "flow": "Flow-chart completion",
+    "short": "Short-answer questions",
 }
-DEFAULT_TYPES = ["headings", "tfng", "mcq", "completion"]
 TFNG = ("TRUE", "FALSE", "NOT GIVEN")
+YNNG = ("YES", "NO", "NOT GIVEN")
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"]
 TIME_LIMIT_MIN = 20
 
@@ -97,7 +108,7 @@ def _in_passage(quote: str, passage_norm: str) -> bool:
 
 # ─── 1. Bài đọc ──────────────────────────────────────────────────────────────
 
-def _gen_passage(llm: LLM, topic: str, level: str) -> dict:
+def _gen_passage(llm: LLM, topic: str, level: str, needs: str = "") -> dict:
     lv = LEVELS[level]
     data = llm.json([
         {"role": "system", "content": "You are an IELTS Academic Reading test writer. Return ONLY valid JSON."},
@@ -108,6 +119,7 @@ Requirements:
 {lv['passage']}
 - Rich in testable content: causes and effects, contrasting views, qualifications, the writer's evaluation.
 - Each paragraph has one clear main idea (so it can be matched to a heading).
+{("- " + needs) if needs else ""}
 - Write naturally like a skilled human journalist-academic: do not cram rare words into every sentence, and keep the passage accurate and coherent.
 
 Return JSON: {{"title": "...", "topic": "short topic, 2-4 words", "paragraphs": ["paragraph 1 text", "paragraph 2 text", ...]}}"""},
@@ -162,20 +174,96 @@ def _passage_for_prompt(p: dict) -> str:
     return "\n\n".join(f"[{x['label']}] {x['text']}" for x in p["paragraphs"])
 
 
+LIMIT_TEXT = {1: "ONE WORD ONLY", 2: "NO MORE THAN TWO WORDS", 3: "NO MORE THAN THREE WORDS"}
+
 _SPEC = {
-    "tfng": """{"type": "tfng", "questions": [{"statement": "...", "answer": "TRUE|FALSE|NOT GIVEN", "evidence": "exact quote", "explain": "..."}]}
-  5 statements, mixing all three answers (at least 1 FALSE and 1 NOT GIVEN). TRUE = the passage states it; FALSE = the passage contradicts it; NOT GIVEN = the passage says nothing about it (for NOT GIVEN, "evidence" is the closest related sentence that shows the information is missing). Paraphrase — do not copy sentences from the passage.""",
-    "mcq": """{"type": "mcq", "questions": [{"question": "...", "options": ["...", "...", "...", "..."], "answer": "A|B|C|D", "evidence": "exact quote", "explain": "..."}]}
-  3 questions, 4 options each, exactly one correct; distractors must be plausible and mention things from the passage.""",
-    "headings": """{"type": "headings", "headings": ["heading 1", "heading 2", ...], "questions": [{"paragraph": "B", "answer": 3, "evidence": "exact quote", "explain": "..."}]}
-  Ask about 4 of the paragraphs. Provide exactly (number of questions + 3) headings: one correct heading per question, plus 3 DISTRACTORS. A distractor reuses key words or a minor detail from the passage but is NOT the main idea of ANY paragraph — including the paragraphs you do not ask about (never just list headings for the remaining paragraphs). "answer" is the 1-based index of the correct heading in "headings". Each heading used at most once.""",
-    "completion": """{"type": "completion", "questions": [{"sentence": "a sentence with ____ for the missing words", "answer": "word(s)", "evidence": "exact quote", "explain": "..."}]}
-  5 sentences. Instruction: NO MORE THAN TWO WORDS from the passage. The answer must be 1-2 words copied EXACTLY from the passage and must appear inside "evidence". Paraphrase the rest of the sentence. With the answer inserted, the sentence must be grammatical and true to the passage, and the answer must be the ONLY words from the passage that fit.""",
+    "tfng": """{{"type": "tfng", "questions": [{{"statement": "...", "answer": "TRUE|FALSE|NOT GIVEN", "evidence": "exact quote", "explain": "..."}}]}}
+  {n} statements about FACTS in the passage, mixing all three answers (at least 1 FALSE and 1 NOT GIVEN). TRUE = the passage states it; FALSE = the passage contradicts it; NOT GIVEN = the passage says nothing about it (for NOT GIVEN, "evidence" is the closest related sentence that shows the information is missing).""",
+    "ynng": """{{"type": "ynng", "questions": [{{"statement": "...", "answer": "YES|NO|NOT GIVEN", "evidence": "exact quote", "explain": "..."}}]}}
+  {n} statements about the WRITER'S VIEWS AND CLAIMS (what the writer believes, argues or doubts), mixing all three answers (at least 1 NO and 1 NOT GIVEN). YES = agrees with the writer's claims; NO = contradicts them; NOT GIVEN = impossible to say what the writer thinks about this.""",
+    "mcq": """{{"type": "mcq", "questions": [{{"question": "...", "options": ["...", "...", "...", "..."], "answer": "A|B|C|D", "evidence": "exact quote", "explain": "..."}}]}}
+  {n} questions, 4 options each, exactly one correct; distractors must be plausible and mention things from the passage.""",
+    "headings": """{{"type": "headings", "headings": ["heading 1", "heading 2", ...], "questions": [{{"paragraph": "B", "answer": 3, "evidence": "exact quote", "explain": "..."}}]}}
+  Ask about {n} of the paragraphs (one question per paragraph, each paragraph at most once). The "headings" list MUST be longer than the number of questions. Provide exactly ({n} + 3) headings: one correct heading per question, plus 3 DISTRACTORS. A distractor reuses key words or a minor detail from the passage but is NOT the main idea of ANY paragraph — including the paragraphs you do not ask about. "answer" is the 1-based index of the correct heading in "headings". Each heading used at most once.""",
+    "info": """{{"type": "info", "questions": [{{"statement": "a reference to ... / an explanation of ... / an example of ...", "answer": "C", "evidence": "exact quote from paragraph C", "explain": "..."}}]}}
+  Matching information: {n} short noun phrases ("a description of…", "a comparison between…", "the reason why…", "a prediction about…"), each describing ONE specific piece of information found inside one paragraph (a detail, NOT the paragraph's main idea). "answer" is the paragraph letter; "evidence" must come from that paragraph. Use at least 3 different paragraphs; a letter may be used twice. Questions are NOT in passage order.""",
+    "features": """{{"type": "features", "optionsTitle": "List of Researchers", "options": ["Name or item 1", "Name or item 2", "..."], "questions": [{{"statement": "...", "answer": "B", "evidence": "exact quote", "explain": "..."}}]}}
+  Matching features: "options" are 3-5 people (researchers, experts), theories, places or periods NAMED in the passage (use the exact names). {n} statements, each a paraphrased finding, view or feature that belongs to exactly ONE option; "answer" is the letter of that option (A = first option). Use every option at least once or leave one as a distractor; a letter may be used more than once. Statements are NOT in passage order.""",
+    "endings": """{{"type": "endings", "endings": ["ending 1", "ending 2", ...], "questions": [{{"start": "the first half of a sentence", "answer": "C", "evidence": "exact quote", "explain": "..."}}]}}
+  Matching sentence endings: {n} sentence beginnings in passage order, and ({n} + 3) endings. Each beginning has exactly ONE correct ending ("answer" = its letter, A = first ending); the 3 extra endings are plausible but wrong for every beginning; every ending fits grammatically after any beginning, so grammar gives no clue. Each ending used at most once.""",
+    "summary_box": """{{"type": "summary_box", "title": "short title of the summary", "box": ["word or short phrase", ...], "questions": [{{"sentence": "one sentence of the summary with ONE gap ______", "answer": "E", "evidence": "exact quote", "explain": "..."}}]}}
+  Summary completion with a box: the questions are {n} CONSECUTIVE sentences that together form one summary of a section of the passage, in passage order. "box" has ({n} + 4) single words or 2-word phrases (all the same part of speech where possible); the correct words are PARAPHRASES of the passage (synonyms, not copied), the other 4 are tempting distractors. "answer" is the letter of the correct box item (A = first). Each box item used at most once.""",
+    "completion": """{{"type": "completion", "questions": [{{"sentence": "a sentence with ______ for the missing words", "answer": "word(s)", "evidence": "exact quote", "explain": "..."}}]}}
+  Sentence completion: {n} separate sentences in passage order. Word limit: {limit} taken from the passage.""",
+    "summary": """{{"type": "summary", "title": "short title of the summary", "questions": [{{"sentence": "one sentence of the summary with ONE gap ______", "answer": "word(s)", "evidence": "exact quote", "explain": "..."}}]}}
+  Summary completion: the questions are {n} CONSECUTIVE sentences that together form one coherent summary of a section of the passage, in passage order. Word limit: {limit} taken from the passage.""",
+    "notes": """{{"type": "notes", "title": "short title of the notes", "questions": [{{"heading": "Sub-heading", "sentence": "• short note with ONE gap ______", "answer": "word(s)", "evidence": "exact quote", "explain": "..."}}]}}
+  Note completion: {n} short notes (fragments, not full sentences) grouped under 2-3 sub-headings ("heading" repeats for notes under the same sub-heading), in passage order. Word limit: {limit} taken from the passage.""",
+    "table": """{{"type": "table", "title": "short title of the table", "columns": ["Specific heading 1", "Specific heading 2", "Specific heading 3"], "questions": [{{"cells": ["cell", "cell with ONE gap ______", "cell"], "answer": "word(s)", "evidence": "exact quote", "explain": "..."}}]}}
+  Table completion: 3 columns with SPECIFIC headings (e.g. "Type | Main feature | Drawback"); {n} rows, each a DIFFERENT item, each row has exactly 3 short cells and exactly ONE gap "______" (gaps in different columns across rows), rows in passage order. The answer must not appear in the other cells of its row. Word limit: {limit} taken from the passage.""",
+    "flow": """{{"type": "flow", "title": "short title of the process", "questions": [{{"sentence": "one stage of the process with ONE gap ______", "answer": "word(s)", "evidence": "exact quote", "explain": "..."}}]}}
+  Flow-chart completion: {n} consecutive stages of a process or sequence described in the passage, in the order they happen. Each box is a short note. Word limit: {limit} taken from the passage.""",
+    "short": """{{"type": "short", "questions": [{{"question": "What / Which / Where … ?", "answer": "word(s)", "evidence": "exact quote", "explain": "..."}}]}}
+  Short-answer questions: {n} wh-questions about specific facts, in passage order. Word limit: NO MORE THAN THREE WORDS taken from the passage.""",
 }
+FILL_TYPES = ("completion", "summary", "notes", "table", "flow", "short")
+LETTER_TYPES = ("info", "features", "endings", "summary_box")
+# Cần thêm gì trong bài đọc để ra được dạng câu hỏi đó
+PASSAGE_NEEDS = {
+    "features": "Name 4-5 researchers, experts or theories and attribute a distinct view or finding to each, spread over several paragraphs.",
+    "ynng": "The writer states their own opinions, claims and doubts clearly in several places.",
+    "flow": "One or two paragraphs describe a process or sequence of stages step by step.",
+    "table": "Describe 3-4 comparable items (types, methods, periods, places) with parallel details (features, uses, drawbacks).",
+    "info": "Paragraphs contain specific details of different kinds: an example, a reason, a comparison, a prediction, a definition, a problem.",
+    "notes": "Include many concrete facts: materials, purposes, places, uses, results.",
+    "summary": "Include many concrete facts: materials, purposes, places, uses, results.",
+    "short": "Include many concrete facts: names of things, places, materials, purposes.",
+}
+# Thêm vài câu dự phòng để còn đủ sau khi loại câu lỗi
+EXTRA = {"tfng": 2, "ynng": 2, "mcq": 1, "headings": 1, "info": 1, "features": 1, "endings": 1, "summary_box": 1,
+         "completion": 2, "summary": 2, "notes": 2, "table": 1, "flow": 2, "short": 2}
+MIN_KEEP = {"headings": 3}
+
+# Cấu trúc 1 passage như đề thật: 2–3 dạng, 13–14 câu. Passage 1 thiên về chi tiết, Passage 3 thiên về ý kiến tác giả.
+LAYOUTS = {
+    "medium": [[("tfng", 6), ("notes", 7)], [("tfng", 5), ("table", 8)], [("info", 4), ("summary", 5), ("tfng", 4)],
+               [("flow", 6), ("tfng", 7)], [("tfng", 7), ("short", 6)], [("table", 6), ("tfng", 7)],
+               [("notes", 6), ("tfng", 4), ("short", 3)], [("tfng", 5), ("completion", 4), ("short", 4)]],
+    "hard": [[("headings", 6), ("tfng", 4), ("summary", 3)], [("info", 5), ("features", 4), ("summary", 4)],
+             [("headings", 5), ("mcq", 4), ("completion", 4)], [("info", 4), ("endings", 4), ("short", 5)],
+             [("features", 5), ("tfng", 4), ("summary_box", 4)], [("headings", 6), ("completion", 4), ("mcq", 3)],
+             [("info", 4), ("features", 5), ("table", 4)], [("headings", 5), ("tfng", 5), ("flow", 3)]],
+    "expert": [[("mcq", 5), ("ynng", 5), ("summary_box", 4)], [("ynng", 6), ("endings", 5), ("mcq", 3)],
+               [("mcq", 4), ("features", 5), ("ynng", 5)], [("summary_box", 5), ("mcq", 4), ("ynng", 5)],
+               [("mcq", 6), ("ynng", 4), ("endings", 4)], [("headings", 5), ("ynng", 5), ("summary_box", 4)],
+               [("info", 4), ("mcq", 5), ("ynng", 5)]],
+}
+FALLBACK = {"medium": ["short", "completion", "tfng"], "hard": ["tfng", "completion", "short"],
+            "expert": ["ynng", "mcq", "summary"]}
+TEST_LEVELS = ("medium", "hard", "expert")       # đề đủ: Passage 1, 2, 3 khó dần
+TEST_TIME_MIN = 60
 
 
-def _gen_groups(llm: LLM, p: dict, types: list[str], level: str) -> list:
-    specs = "\n\n".join(f"- {QUESTION_TYPES[t]}:\n  {_SPEC[t]}" for t in types)
+def choose_layout(level: str, types: Optional[list] = None) -> list:
+    if types:                       # người dùng tự chọn dạng → chia đều ~13 câu
+        types = types[:5]
+        base, rem = divmod(13, len(types))
+        return [(t, max(3, base + (i < rem))) for i, t in enumerate(types)]
+    return [tuple(x) for x in random.choice(LAYOUTS.get(level) or LAYOUTS[DEFAULT_LEVEL])]
+
+
+def _limit_words(t: str) -> int:
+    if t == "short":
+        return 3
+    if t == "completion":
+        return 2
+    return random.choice((1, 1, 2))
+
+
+def _gen_groups(llm: LLM, p: dict, layout: list, level: str, limits: dict) -> list:
+    specs = "\n\n".join(
+        f"- {QUESTION_TYPES[t]}:\n  " + _SPEC[t].format(n=n + EXTRA.get(t, 0), limit=LIMIT_TEXT[limits.get(t, 2)])
+        for t, n in layout)
     data = llm.json([
         {"role": "system", "content": "You are an IELTS Academic Reading test writer. Return ONLY valid JSON."},
         {"role": "user", "content": f"""=== PASSAGE: {p['title']} ===
@@ -186,15 +274,16 @@ Write IELTS Reading questions for this passage, one group per type below, in thi
 
 Difficulty: {LEVELS[level]['label']}. Make the questions as challenging as the real test at this level:
 {LEVELS[level]['questions']}
-- Never copy {LEVELS[level]['maxCopy']} or more consecutive words from the passage into a statement, question, option or completion sentence (except the completion answer itself).
+- Paraphrase: never copy {LEVELS[level]['maxCopy']} or more consecutive words from the passage into a statement, question, option, ending or sentence (except the gap answer itself).
+- Gap answers ("______" questions): the answer is copied EXACTLY from the passage, appears inside "evidence", respects the word limit, and is the ONLY words from the passage that fit. "ONE WORD ONLY" means a single word.
 
 Rules for EVERY question:
 - "evidence": copy character-by-character ONE sentence (or part of a sentence, at least 8 words) from the passage that proves the answer. It must exist verbatim in the passage.
 - "explain": in VIETNAMESE, 1-2 sentences explaining why this is the answer (and why tempting options are wrong).
-- Questions in each group follow the order of the passage where possible, like the real test.
+- Different groups should test different parts of the passage where possible.
 
 Return JSON: {{"groups": [ ...one object per type... ]}}"""},
-    ], temperature=0.3, max_tokens=5000)
+    ], temperature=0.3, max_tokens=6000)
     return [g for g in data.get("groups") or [] if isinstance(g, dict)]
 
 
@@ -217,85 +306,200 @@ def _copies(text: str, passage_ngrams: set, n: int) -> bool:
     return False
 
 
-def _validate(groups: list, p: dict, types: list[str], level: str = DEFAULT_LEVEL) -> list:
+def _letter(v, n: int) -> Optional[str]:
+    """Đáp án dạng chữ cái (A…) hoặc số thứ tự (1…) → chữ cái, None nếu ngoài khoảng."""
+    s = str(v or "").strip().upper()
+    if s[:1].isalpha() and (len(s) == 1 or not s[1].isalpha()):
+        i = ord(s[0]) - 65
+    else:
+        try:
+            i = int(s) - 1
+        except ValueError:
+            return None
+    return chr(65 + i) if 0 <= i < n else None
+
+
+def _clean_list(xs, limit: int = 12) -> list:
+    out = [re.sub(r"^[A-L][.)]\s+", "", re.sub(r"\s+", " ", str(x)).strip()) for x in xs or []]
+    out = [x for x in out if x][:limit]
+    return out if len(set(map(_norm, out))) == len(out) else []
+
+
+def _validate_group(g: dict, t: str, p: dict, level: str, limits: dict) -> Optional[dict]:
     pn = _norm(passage_text(p))
     n = LEVELS[level]["maxCopy"]
     pw = _words(passage_text(p))
     grams = {tuple(pw[i:i + n]) for i in range(len(pw) - n + 1)}
-    copied = lambda t: _copies(t, grams, n)
-    labels = {x["label"] for x in p["paragraphs"]}
-    out = []
-    for g in groups:
-        t = g.get("type")
-        if t not in types or any(o["type"] == t for o in out):
+    copied = lambda x: _copies(x, grams, n)
+    paras = {x["label"]: _norm(x["text"]) for x in p["paragraphs"]}
+    out = {"type": t}
+    opts = []
+    if t == "headings":
+        opts = _clean_list(g.get("headings"))
+        if not opts:
+            return None
+        out["headings"] = opts
+    elif t == "features":
+        opts = _clean_list(g.get("options"), 6)
+        if len(opts) < 3:
+            return None
+        out["options"] = opts
+        out["optionsTitle"] = str(g.get("optionsTitle") or "List of options").strip()[:60]
+    elif t == "endings":
+        opts = _clean_list(g.get("endings"))
+        if len(opts) < 4:
+            return None
+        out["endings"] = opts
+    elif t == "summary_box":
+        opts = _clean_list(g.get("box"))
+        if len(opts) < 5:
+            return None
+        out["box"] = opts
+    elif t == "table":
+        cols = [str(c).strip() for c in g.get("columns") or [] if str(c).strip()]
+        if not (2 <= len(cols) <= 4):
+            return None
+        out["columns"] = cols
+    if t in ("summary", "summary_box", "notes", "table", "flow"):
+        out["title"] = str(g.get("title") or "").strip()[:100]
+    lw = limits.get(t, 2)
+    if t in FILL_TYPES:
+        out["limit"] = lw
+    used, seen_ans, qs = set(), set(), []
+    for q in g.get("questions") or []:
+        if not isinstance(q, dict):
             continue
-        qs = []
-        headings = []
-        if t == "headings":
-            headings = [str(h).strip() for h in g.get("headings") or [] if str(h).strip()][:len(ROMAN)]
-            if len(set(map(_norm, headings))) != len(headings):
+        ev = str(q.get("evidence") or "").strip()
+        base = {"evidence": ev, "explain": str(q.get("explain") or "").strip()}
+        ev_ok = _in_passage(ev, pn)
+        if t in ("tfng", "ynng"):
+            choices = TFNG if t == "tfng" else YNNG
+            ans = str(q.get("answer") or "").upper().strip().replace("NOTGIVEN", "NOT GIVEN")
+            st = str(q.get("statement") or "").strip()
+            if ans not in choices or not st or (ans != "NOT GIVEN" and not ev_ok) or copied(st):
                 continue
-        used_headings = set()
-        for q in g.get("questions") or []:
-            if not isinstance(q, dict):
+            qs.append({**base, "statement": st, "answer": ans})
+        elif t == "mcq":
+            o = [re.sub(r"^[A-D][.)]\s+", "", str(x).strip()) for x in q.get("options") or []]
+            ans = str(q.get("answer") or "").strip().upper()[:1]
+            if len(o) != 4 or not ans or ans not in "ABCD" or not q.get("question") or not ev_ok:
                 continue
-            ev = str(q.get("evidence") or "").strip()
-            base = {"evidence": ev, "explain": str(q.get("explain") or "").strip()}
-            if t == "tfng":
-                ans = str(q.get("answer") or "").upper().strip()
-                if ans == "NOTGIVEN":
-                    ans = "NOT GIVEN"
-                if ans not in TFNG or not q.get("statement"):
+            if copied(q["question"]) or copied(o["ABCD".index(ans)]):
+                continue
+            qs.append({**base, "question": str(q["question"]).strip(), "options": o, "answer": ans})
+        elif t == "headings":
+            para = str(q.get("paragraph") or "").strip().upper()[:1]
+            try:
+                idx = int(q.get("answer")) - 1
+            except (TypeError, ValueError):
+                continue
+            if para not in paras or not (0 <= idx < len(opts)) or idx in used or not ev_ok:
+                continue
+            used.add(idx)
+            qs.append({**base, "paragraph": para, "answer": ROMAN[idx]})
+        elif t == "info":
+            ans = str(q.get("answer") or "").strip().upper()[:1]
+            st = str(q.get("statement") or "").strip()
+            if ans not in paras or not st or not ev_ok or _norm(ev) not in paras[ans] or copied(st):
+                continue
+            qs.append({**base, "statement": st, "answer": ans})
+        elif t in ("features", "endings", "summary_box"):
+            ans = _letter(q.get("answer"), len(opts))
+            key = "start" if t == "endings" else ("sentence" if t == "summary_box" else "statement")
+            txt = re.sub(r"_{2,}", "______", str(q.get(key) or "").strip())
+            if not ans or not txt or not ev_ok or copied(txt.replace("______", " ")):
+                continue
+            if t == "summary_box" and txt.count("______") != 1:
+                continue
+            if t != "features":                      # mỗi đuôi câu / mỗi từ trong hộp chỉ dùng 1 lần
+                if ans in used:
                     continue
-                if ans != "NOT GIVEN" and not _in_passage(ev, pn):
+                used.add(ans)
+            qs.append({**base, key: txt, "answer": ans})
+        else:                                        # các dạng điền từ lấy từ bài
+            ans = re.sub(r"\s+", " ", str(q.get("answer") or "")).strip(" .,;:")
+            if not ans or len(ans.split()) > lw or not ev_ok or _norm(ans) not in _norm(ev) \
+                    or _norm(ans) not in pn or _norm(ans) in seen_ans:
+                continue
+            item = {**base, "answer": ans}
+            if t == "short":
+                qq = str(q.get("question") or "").strip()
+                if not qq or copied(qq):
                     continue
-                if copied(q["statement"]):
+                item["question"] = qq
+            elif t == "table":
+                cells = [re.sub(r"_{2,}", "______", str(c).strip()) for c in q.get("cells") or []]
+                if len(cells) != len(out["columns"]) or sum("______" in c for c in cells) != 1 \
+                        or sum(c.count("______") for c in cells) != 1:
                     continue
-                qs.append({**base, "statement": str(q["statement"]).strip(), "answer": ans})
-            elif t == "mcq":
-                opts = [str(o).strip() for o in q.get("options") or []]
-                ans = str(q.get("answer") or "").strip().upper()[:1]
-                if len(opts) != 4 or ans not in "ABCD" or not ans or not q.get("question") or not _in_passage(ev, pn):
+                if any(_norm(ans) in _norm(c) for c in cells if "______" not in c):
                     continue
-                opts = [re.sub(r"^[A-D][.)]\s+", "", o) for o in opts]
-                if copied(q["question"]) or copied(opts["ABCD".index(ans)]):
+                item["cells"] = cells
+            else:
+                sent = re.sub(r"_{2,}", "______", str(q.get("sentence") or "").strip())
+                if sent.count("______") != 1 or _norm(ans) in _norm(sent.replace("______", " ")):
                     continue
-                qs.append({**base, "question": str(q["question"]).strip(), "options": opts, "answer": ans})
-            elif t == "headings":
-                para = str(q.get("paragraph") or "").strip().upper()[:1]
-                try:
-                    idx = int(q.get("answer")) - 1
-                except (TypeError, ValueError):
-                    continue
-                if para not in labels or not (0 <= idx < len(headings)) or idx in used_headings:
-                    continue
-                if not _in_passage(ev, pn):
-                    continue
-                used_headings.add(idx)
-                qs.append({**base, "paragraph": para, "answer": ROMAN[idx]})
-            elif t == "completion":
-                ans = re.sub(r"\s+", " ", str(q.get("answer") or "")).strip(" .,")
-                sent = str(q.get("sentence") or "")
-                if not ans or len(ans.split()) > 2 or "__" not in sent:
-                    continue
-                if not _in_passage(ev, pn) or _norm(ans) not in _norm(ev):
-                    continue
-                sent = re.sub(r"_{2,}", "______", sent)
                 if any(copied(part) for part in sent.split("______")):
                     continue
-                qs.append({**base, "sentence": sent.strip(), "answer": ans})
-        if t == "headings":
-            qs.sort(key=lambda q: q["paragraph"])
-            if len(qs) < 3 or len(headings) < len(qs) + 2:
-                continue
-        elif len(qs) < 2:
-            continue
-        grp = {"type": t, "questions": qs}
-        if t == "headings":
-            grp["headings"] = headings
-        out.append(grp)
-    out.sort(key=lambda g: types.index(g["type"]))
+                item["sentence"] = sent
+                if t == "notes":
+                    item["heading"] = str(q.get("heading") or "").strip()[:80]
+            seen_ans.add(_norm(ans))
+            qs.append(item)
+    if t == "headings":
+        qs.sort(key=lambda q: q["paragraph"])
+        # AI hay đưa thiếu tiêu đề bẫy → bớt câu (giữ ≥ 2 tiêu đề thừa) thay vì bỏ cả nhóm
+        while len(qs) > 3 and len(opts) < len(qs) + 2:
+            qs.pop(len(qs) // 2)
+        if len(qs) < 3 or len(opts) < len(qs) + 2:
+            return None
+    elif len(qs) < 2:
+        return None
+    out["questions"] = qs
     return out
+
+
+def _validate(groups: list, p: dict, layout: list, level: str, limits: dict) -> dict:
+    """→ {type: nhóm hợp lệ}. Mỗi dạng chỉ lấy nhóm đầu tiên AI trả về."""
+    want = {t for t, _ in layout}
+    out = {}
+    for g in groups:
+        t = g.get("type")
+        if t in want and t not in out:
+            v = _validate_group(g, t, p, level, limits)
+            if v:
+                out[t] = v
+    return out
+
+
+def _opt_list(g: dict) -> list:
+    return g.get("headings") or g.get("options") or g.get("endings") or g.get("box") or []
+
+
+def _q_line(g: dict, q: dict) -> str:
+    t = g["type"]
+    if t == "tfng":
+        return f"[TRUE/FALSE/NOT GIVEN] {q['statement']}"
+    if t == "ynng":
+        return f"[YES/NO/NOT GIVEN — does it agree with the WRITER'S claims?] {q['statement']}"
+    if t == "mcq":
+        return f"[A/B/C/D] {q['question']} " + " ".join(f"{'ABCD'[i]}. {o}" for i, o in enumerate(q["options"]))
+    if t == "headings":
+        return f"[heading number i-{ROMAN[len(g['headings']) - 1]}] Paragraph {q['paragraph']}"
+    if t == "info":
+        return f"[paragraph letter] Which paragraph contains {q['statement']}?"
+    if t == "features":
+        return f"[letter of the option] {q['statement']}"
+    if t == "endings":
+        return f"[letter of the ending] {q['start']} …"
+    if t == "summary_box":
+        return f"[letter of the box word] {q['sentence']}"
+    lim = f"[{LIMIT_TEXT[g.get('limit', 2)]} from the passage]"
+    if t == "short":
+        return f"{lim} {q['question']}"
+    if t == "table":
+        return f"{lim} {g['title']} — " + " | ".join(f"{c}: {v}" for c, v in zip(g["columns"], q["cells"]))
+    return f"{lim} {g.get('title') or ''} {q.get('heading') or ''} {q['sentence']}".strip()
 
 
 def _verify(llm: LLM, p: dict, groups: list) -> list:
@@ -303,21 +507,18 @@ def _verify(llm: LLM, p: dict, groups: list) -> list:
     → câu hỏi mơ hồ hoặc đáp án sai → loại. Hay gặp nhất ở TRUE/FALSE/NOT GIVEN."""
     lines, key = [], {}
     for gi, g in enumerate(groups):
-        if g["type"] == "headings":
+        t = g["type"]
+        if t == "headings":
             lines.append("List of headings: " + "; ".join(f"{ROMAN[i]}. {h}" for i, h in enumerate(g["headings"])))
+        elif t in ("features", "endings", "summary_box"):
+            name = {"features": g.get("optionsTitle") or "Options", "endings": "Sentence endings",
+                    "summary_box": "Box of words"}[t]
+            lines.append(f"{name} for questions {gi}-*: " + "; ".join(f"{chr(65 + i)}. {o}" for i, o in enumerate(_opt_list(g))))
         for qi, q in enumerate(g["questions"]):
             k = f"{gi}-{qi}"
             key[k] = q["answer"]
-            if g["type"] == "tfng":
-                lines.append(f"{k} [TRUE/FALSE/NOT GIVEN] {q['statement']}")
-            elif g["type"] == "mcq":
-                opts = " ".join(f"{'ABCD'[i]}. {o}" for i, o in enumerate(q["options"]))
-                lines.append(f"{k} [A/B/C/D] {q['question']} {opts}")
-            elif g["type"] == "completion":
-                lines.append(f"{k} [NO MORE THAN TWO WORDS from the passage] {q['sentence']}")
-            else:
-                lines.append(f"{k} [heading number i-{ROMAN[len(g['headings']) - 1]}] Paragraph {q['paragraph']}")
-        if g["type"] == "headings":
+            lines.append(f"{k} {_q_line(g, q)}")
+        if t == "headings":
             # Tiêu đề không dùng làm đáp án phải là bẫy thật, không được là ý chính của đoạn nào
             used = {q["answer"] for q in g["questions"]}
             for i, h in enumerate(g["headings"]):
@@ -332,30 +533,31 @@ def _verify(llm: LLM, p: dict, groups: list) -> list:
         {"role": "user", "content": f"""=== PASSAGE ===
 {_passage_for_prompt(p)}
 
-Answer each question strictly from the passage. For completion, copy the missing word(s) exactly from the passage. For TRUE/FALSE/NOT GIVEN: FALSE only if the passage contradicts the statement; NOT GIVEN if the passage does not say.
+Answer each question strictly from the passage. For gap questions, copy the missing word(s) exactly from the passage. For TRUE/FALSE/NOT GIVEN: FALSE only if the passage contradicts the statement; NOT GIVEN if the passage does not say. For letter questions answer with the letter only.
 {chr(10).join(lines)}
 
 Return JSON: {{"answers": {{"<id>": "<answer>", ...}}}}"""},
-    ], temperature=0.0, max_tokens=1500)
+    ], temperature=0.0, max_tokens=2000)
     got = data.get("answers") if isinstance(data.get("answers"), dict) else {}
     out = []
     for gi, g in enumerate(groups):
         keep = []
         for qi, q in enumerate(g["questions"]):
             a = str(got.get(f"{gi}-{qi}") or "").strip()
-            if g["type"] == "completion":
-                if _completion_ok(a, q["answer"]):
-                    keep.append(q)
-                continue
-            a = a.lower() if g["type"] == "headings" else a.upper()
-            if a.replace("NOTGIVEN", "NOT GIVEN") == q["answer"]:
+            if g["type"] in FILL_TYPES:
+                ok = _completion_ok(a, q["answer"])
+            elif g["type"] == "headings":
+                ok = a.lower() == q["answer"]
+            else:
+                ok = a.upper().replace("NOTGIVEN", "NOT GIVEN").rstrip(".") == q["answer"]
+            if ok:
                 keep.append(q)
         if g["type"] == "headings":
             g = _rebuild_headings(g, keep, gi, got)
             if not g:
                 continue
             keep = g["questions"]
-        if len(keep) >= (3 if g["type"] == "headings" else 2):
+        if len(keep) >= MIN_KEEP.get(g["type"], 2):
             out.append({**g, "questions": keep})
     return out
 
@@ -380,47 +582,159 @@ def _rebuild_headings(g: dict, keep: list, gi: int, got: dict) -> Optional[dict]
     return {**g, "headings": headings, "questions": qs}
 
 
+IN_ORDER = {"tfng", "ynng", "mcq", "endings", "summary_box"} | set(FILL_TYPES)
+
+
+def _trim(g: dict, n: int, p: dict) -> dict:
+    """Bỏ câu dư (giữ trải đều bài đọc), xếp theo thứ tự bài như đề thật."""
+    pn = _norm(passage_text(p))
+    qs = g["questions"]
+    if g["type"] in IN_ORDER:
+        qs = sorted(qs, key=lambda q: pn.find(_norm(q["evidence"])) if q.get("evidence") else 0)
+    if len(qs) > n:
+        idx = sorted({round(i * (len(qs) - 1) / (n - 1)) for i in range(n)}) if n > 1 else [0]
+        qs = [qs[i] for i in idx]
+    return {**g, "questions": qs}
+
+
+def _instructions(g: dict, p: dict) -> str:
+    t = g["type"]
+    L = lambda k: chr(64 + k)
+    if t in FILL_TYPES:
+        lim = LIMIT_TEXT[g.get("limit", 2)]
+        what = {"completion": "Complete the sentences below.", "summary": "Complete the summary below.",
+                "notes": "Complete the notes below.", "table": "Complete the table below.",
+                "flow": "Complete the flow-chart below.", "short": "Answer the questions below."}[t]
+        return f"{what} Choose {lim} from the passage for each answer."
+    if t == "info":
+        n = len(p["paragraphs"])
+        return (f"The passage has {n} paragraphs, A–{L(n)}. Which paragraph contains the following information? "
+                f"NB You may use any letter more than once.")
+    if t == "features":
+        noun = re.sub(r"^list of\s+", "", g.get("optionsTitle") or "options", flags=re.I).lower()
+        return (f"Look at the following statements and the list of {noun} below. Match each statement with the "
+                f"correct option, A–{L(len(g['options']))}. NB You may use any letter more than once.")
+    if t == "endings":
+        return f"Complete each sentence with the correct ending, A–{L(len(g['endings']))}, below."
+    if t == "summary_box":
+        return f"Complete the summary using the list of words, A–{L(len(g['box']))}, below."
+    return INSTRUCTIONS[t]
+
+
 INSTRUCTIONS = {
     "tfng": "Do the following statements agree with the information given in the passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+    "ynng": "Do the following statements agree with the claims of the writer in the passage? Choose YES if the statement agrees with the claims of the writer, NO if the statement contradicts the claims of the writer, or NOT GIVEN if it is impossible to say what the writer thinks about this.",
     "mcq": "Choose the correct letter, A, B, C or D.",
     "headings": "The passage has several paragraphs. Choose the correct heading for each paragraph from the list of headings below.",
-    "completion": "Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
 }
 
 
+def build_passage(llm: LLM, topic: str, level: str, types: Optional[list] = None) -> dict:
+    """1 passage hoàn chỉnh (chưa đánh số câu): bài đọc + các nhóm câu theo cấu trúc chọn."""
+    layout = choose_layout(level, types)
+    needs = " ".join(dict.fromkeys(PASSAGE_NEEDS[t] for t, _ in layout if t in PASSAGE_NEEDS))
+    p = _proofread(llm, _gen_passage(llm, topic, level, needs))
+    limits = {t: _limit_words(t) for t, _ in layout}
+    best: dict = {}
+    for attempt in range(3):          # sinh lại riêng những dạng còn thiếu câu
+        need = [(t, n) for t, n in layout if len(best.get(t, {}).get("questions", [])) < n]
+        if not need:
+            break
+        got = _validate(_gen_groups(llm, p, need, level, limits), p, need, level, limits)
+        for g in _verify(llm, p, list(got.values())):
+            if len(g["questions"]) > len(best.get(g["type"], {}).get("questions", [])):
+                best[g["type"]] = g
+    # Dạng nào hỏng hẳn (hay gặp ở Matching headings: bẫy không đạt) → bù bằng dạng khác cho đủ câu
+    deficit = sum(n for t, n in layout) - sum(min(n, len(best[t]["questions"])) for t, n in layout if t in best)
+    if deficit >= 3:
+        sub = next((t for t in FALLBACK[level] if t not in dict(layout)), None)
+        if sub:
+            limits.setdefault(sub, _limit_words(sub))
+            got = _validate(_gen_groups(llm, p, [(sub, deficit)], level, limits), p, [(sub, deficit)], level, limits)
+            for g in _verify(llm, p, list(got.values())):
+                best[sub] = g
+                missing = next((i for i, (t, _) in enumerate(layout) if t not in best), None)
+                if missing is not None:
+                    layout[missing] = (sub, deficit)
+                else:
+                    layout.append((sub, deficit))
+    groups = [_trim(best[t], n, p) for t, n in layout if t in best]
+    if sum(len(g["questions"]) for g in groups) < 6:
+        raise ValueError("AI ra câu hỏi chưa đạt yêu cầu, vui lòng tạo lại.")
+    for g in groups:
+        g["instructions"] = _instructions(g, p)
+    return {**p, "groups": groups, "layout": [list(x) for x in layout], "level": level}
+
+
+def _number(passages: list) -> list:
+    n = 1
+    for p in passages:
+        for g in p["groups"]:
+            for q in g["questions"]:
+                q["n"] = n
+                n += 1
+    return [q["n"] for p in passages for g in p["groups"] for q in g["questions"]]
+
+
 def generate(llm: LLM, topic_hint: str = "", types: Optional[list] = None, level: str = DEFAULT_LEVEL) -> dict:
-    types = [t for t in (types or DEFAULT_TYPES) if t in QUESTION_TYPES] or DEFAULT_TYPES
+    types = [t for t in (types or []) if t in QUESTION_TYPES]
     level = level if level in LEVELS else DEFAULT_LEVEL
     topic = (topic_hint or "").strip()[:120] or random.choice(TOPIC_POOL)
-    p = _proofread(llm, _gen_passage(llm, topic, level))
-    groups = []
-    for _ in range(2):  # thử lại một lần nếu quá ít câu hỏi qua được kiểm tra
-        got = _validate(_gen_groups(llm, p, types, level), p, types, level)
-        got = _verify(llm, p, got)
-        if sum(len(g["questions"]) for g in got) > sum(len(g["questions"]) for g in groups):
-            groups = got
-        if sum(len(g["questions"]) for g in groups) >= 10:
-            break
-    total = sum(len(g["questions"]) for g in groups)
-    if total < 6:
-        raise ValueError("AI ra câu hỏi chưa đạt yêu cầu, vui lòng tạo lại.")
-    n = 1
-    for g in groups:
-        g["instructions"] = INSTRUCTIONS[g["type"]]
-        for q in g["questions"]:
-            q["n"] = n
-            n += 1
-    return {**p, "groups": groups, "questions": [q["n"] for g in groups for q in g["questions"]],
-            "timeLimit": TIME_LIMIT_MIN, "model": llm.last_model, "level": level}
+    p = build_passage(llm, topic, level, types or None)
+    qn = _number([p])
+    return {**p, "mode": "passage", "questions": qn, "timeLimit": TIME_LIMIT_MIN, "model": llm.last_model}
+
+
+def generate_test(llm_factory, topic_hint: str = "", progress=None) -> dict:
+    """Đề đủ: 3 passage khó dần (song song), 40 câu, 60 phút."""
+    from concurrent.futures import ThreadPoolExecutor
+    topics = random.sample(TOPIC_POOL, 3)
+    if (topic_hint or "").strip():
+        topics[0] = topic_hint.strip()[:120]
+    done = [0]
+
+    def one(i):
+        last = None
+        for _ in range(2):
+            try:
+                llm = llm_factory()
+                p = build_passage(llm, topics[i], TEST_LEVELS[i])
+                p["model"] = llm.last_model
+                break
+            except Exception as e:
+                last = e
+        else:
+            raise last
+        done[0] += 1
+        if progress:
+            progress(20 + done[0] * 26, f"Xong {done[0]}/3 bài đọc…")
+        return p
+
+    if progress:
+        progress(5, "AI đang viết 3 bài đọc (Passage 1–3)…")
+    with ThreadPoolExecutor(3) as ex:
+        passages = list(ex.map(one, range(3)))
+    qn = _number(passages)
+    return {"mode": "test", "title": "IELTS Academic Reading — Full test",
+            "topic": " · ".join(p["topic"] for p in passages), "passages": passages, "questions": qn,
+            "timeLimit": TEST_TIME_MIN, "level": "test", "model": passages[0].get("model")}
+
+
+def all_groups(data: dict) -> list:
+    return [g for p in (data.get("passages") or [data]) for g in p.get("groups") or []]
 
 
 def public_view(data: dict) -> dict:
     """Bản gửi cho học sinh khi chưa nộp bài: bỏ đáp án, trích dẫn, giải thích."""
     hidden = ("answer", "evidence", "explain")
-    return {**data, "groups": [
-        {**g, "questions": [{k: v for k, v in q.items() if k not in hidden} for q in g["questions"]]}
-        for g in data.get("groups") or []
-    ]}
+
+    def strip(p):
+        return {**p, "groups": [
+            {**g, "questions": [{k: v for k, v in q.items() if k not in hidden} for q in g["questions"]]}
+            for g in p.get("groups") or []]}
+    if data.get("passages"):
+        return {**data, "passages": [strip(p) for p in data["passages"]]}
+    return strip(data)
 
 
 # ─── 3. Chấm ─────────────────────────────────────────────────────────────────
@@ -446,10 +760,10 @@ def _completion_ok(given: str, answer: str) -> bool:
 
 def grade(data: dict, answers: dict) -> dict:
     items, score = [], 0
-    for g in data.get("groups") or []:
+    for g in all_groups(data):
         for q in g["questions"]:
             given = str(answers.get(str(q["n"])) or "").strip()
-            if g["type"] == "completion":
+            if g["type"] in FILL_TYPES:
                 ok = _completion_ok(given, q["answer"])
             elif g["type"] == "headings":
                 ok = given.lower() == q["answer"]

@@ -322,6 +322,14 @@ function MapDiagram({ chart }) {
 
 export default function WritingChart({ chart }) {
   if (!chart) return null
+  if (chart.type === 'mixed') {     // biểu đồ kết hợp: 2 biểu đồ xếp liền nhau như đề thật
+    return (
+      <div className="wr-chart-mixed">
+        {chart.title && <div className="wr-chart-title">{chart.title}</div>}
+        {(chart.charts || []).map((c, i) => <WritingChart key={i} chart={c} />)}
+      </div>
+    )
+  }
   const Body = { bar: BarChart, line: LineChart, pie: PieChart, table: TableChart, process: ProcessDiagram, map: MapDiagram }[chart.type] || BarChart
   const legend = chart.type === 'bar' || chart.type === 'line'
   return (

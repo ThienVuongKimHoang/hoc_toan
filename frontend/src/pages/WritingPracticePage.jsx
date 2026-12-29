@@ -22,8 +22,8 @@ const ESSAY_TYPE_VI = {
   advantages: 'Advantages / Disadvantages – Lợi & hại',
   two_part: 'Two-part question – Câu hỏi kép',
 }
-const CHART_VI = { bar: 'Biểu đồ cột', line: 'Biểu đồ đường', pie: 'Biểu đồ tròn', table: 'Bảng số liệu', process: 'Quy trình', map: 'Bản đồ' }
-const CHART_CHOICES = ['', 'line', 'bar', 'pie', 'table', 'process', 'map']   // '' = ngẫu nhiên theo tỉ lệ đề thật
+const CHART_VI = { bar: 'Biểu đồ cột', line: 'Biểu đồ đường', pie: 'Biểu đồ tròn', table: 'Bảng số liệu', mixed: 'Biểu đồ kết hợp', process: 'Quy trình', map: 'Bản đồ' }
+const CHART_CHOICES = ['', 'line', 'bar', 'pie', 'table', 'mixed', 'process', 'map']   // '' = ngẫu nhiên theo tỉ lệ đề thật
 // Ghép các câu đã luyện thành đoạn văn khi chuyển sang "Viết cả bài"
 const PARAGRAPHS = {
   task1: [['intro', 'overview'], ['detail1'], ['detail2', 'compare']],

@@ -104,6 +104,8 @@
 .wr-question-text { font-family: Georgia, 'Times New Roman', serif; font-size: 1.05rem; line-height: 1.65; margin: 10px 0; font-weight: 600; }
 
 .wr-chart { margin: 16px 0 0; background: #fff; }
+.wr-chart-mixed { display: flex; flex-direction: column; gap: 4px; }
+.wr-chart-mixed > .wr-chart + .wr-chart { border-top: 1px dashed var(--wr-border); padding-top: 12px; }
 .wr-chart-title { text-align: center; font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; }
 .wr-chart-svg { width: 100%; max-width: 680px; display: block; margin: 0 auto; height: auto; }
 .wr-chart-svg--pie { max-width: 240px; }

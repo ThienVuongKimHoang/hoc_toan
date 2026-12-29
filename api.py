@@ -82,6 +82,9 @@ TASKS: dict[str, dict] = {}
 # job_id → {"userId", "status": running|done|error, "progress", "message", "testId", "error", "created"}
 # Tạo 1 đề Listening mất 2–3 phút (AI + giọng đọc) nên chạy nền, client hỏi tiến độ.
 LISTENING_JOBS: dict[str, dict] = {}
+# Tạo bài Reading (nhất là đề đủ 3 passage) mất 1–3 phút → cũng chạy nền như Listening.
+# Cùng dạng {"userId", "status", "progress", "message", "passageId", "error", "created"}.
+READING_JOBS: dict[str, dict] = {}
 
 # Cache trong RAM các IP bị cấm, nạp lại khi khởi động + mỗi lần super_admin ban/unban
 BANNED_IPS: set[str] = set()
@@ -355,6 +358,9 @@ async def _sweeper_loop():
             for jid in [k for k, v in LISTENING_JOBS.items()
                         if v.get("status") != "running" and v.get("created", 0) < cutoff]:
                 LISTENING_JOBS.pop(jid, None)
+            for jid in [k for k, v in READING_JOBS.items()
+                        if v.get("status") != "running" and v.get("created", 0) < cutoff]:
+                READING_JOBS.pop(jid, None)
         except Exception:
             pass
 
@@ -3788,17 +3794,49 @@ async def reading_list(caller: dict = Depends(require_ielts_beta_user)):
     return db.list_reading_passages(caller["id"])
 
 
+def _reading_job(job_id: str, user_id, mode: str, topic: str, types: list, level: str):
+    job = READING_JOBS[job_id]
+
+    def progress(pct: int, msg: str):
+        job["progress"], job["message"] = pct, msg
+
+    try:
+        if mode == "test":
+            data = reading_practice.generate_test(_writing_llm, topic, progress)
+        else:
+            progress(10, "AI đang viết bài đọc và câu hỏi…")
+            data = reading_practice.generate(_writing_llm(), topic, types or None, level)
+        job["passageId"] = db.create_reading_passage(user_id, data)["id"]
+        job["status"], job["progress"], job["message"] = "done", 100, "Xong"
+    except Exception as e:
+        traceback.print_exc()
+        job["status"], job["error"] = "error", f"Không tạo được bài đọc: {e or e.__class__.__name__}"
+
+
 @app.post("/api/reading/passages")
 async def reading_create(request: Request, caller: dict = Depends(require_ielts_beta_user)):
     body = await request.json()
-    types = [t for t in (body.get("types") or []) if t in reading_practice.QUESTION_TYPES]
-    try:
-        data = await run_in_threadpool(
-            reading_practice.generate, _writing_llm(), str(body.get("topicHint") or "")[:120], types or None,
-            str(body.get("level") or reading_practice.DEFAULT_LEVEL))
-    except Exception as e:
-        raise HTTPException(502, f"Không tạo được bài đọc: {e}")
-    return _reading_view(db.create_reading_passage(caller["id"], data))
+    mode = "test" if body.get("mode") == "test" else "passage"
+    types = [t for t in (body.get("types") or []) if t in reading_practice.QUESTION_TYPES][:5]
+    uid = str(caller["id"])
+    running = next((k for k, v in READING_JOBS.items() if v["userId"] == uid and v["status"] == "running"), None)
+    if running:            # mỗi người 1 bài đang tạo — trả lại job cũ để tab mới theo dõi tiếp
+        return {"jobId": running}
+    job_id = uuid.uuid4().hex
+    READING_JOBS[job_id] = {"userId": uid, "status": "running", "progress": 0, "message": "Đang bắt đầu…",
+                            "passageId": None, "error": None, "created": time.time()}
+    threading.Thread(target=_reading_job, daemon=True,
+                     args=(job_id, caller["id"], mode, str(body.get("topicHint") or "")[:120], types,
+                           str(body.get("level") or reading_practice.DEFAULT_LEVEL))).start()
+    return {"jobId": job_id}
+
+
+@app.get("/api/reading/jobs/{job_id}")
+async def reading_job_status(job_id: str, caller: dict = Depends(require_ielts_beta_user)):
+    job = READING_JOBS.get(job_id)
+    if not job or job["userId"] != str(caller["id"]):
+        raise HTTPException(404, "Không tìm thấy tiến trình tạo bài (server có thể vừa khởi động lại).")
+    return {k: job[k] for k in ("status", "progress", "message", "passageId", "error")}
 
 
 @app.get("/api/reading/passages/{pid}")
@@ -3817,7 +3855,7 @@ async def reading_delete(pid: int, caller: dict = Depends(require_ielts_beta_use
 async def reading_submit(pid: int, request: Request, caller: dict = Depends(require_ielts_beta_user)):
     body = await request.json()
     answers = body.get("answers") if isinstance(body.get("answers"), dict) else {}
-    answers = {str(k)[:4]: str(v)[:60] for k, v in answers.items()}
+    answers = {str(k)[:4]: str(v)[:60] for k, v in list(answers.items())[:60]}
     try:
         seconds = max(0, min(6 * 3600, int(body.get("seconds") or 0)))
     except (TypeError, ValueError):

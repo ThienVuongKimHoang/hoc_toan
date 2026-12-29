@@ -43,6 +43,10 @@ PART1_TOPICS = [
     "walking", "sleep", "online learning", "drinking tea or coffee", "hats and clothes", "the sea", "names",
 ]
 
+# Đề thật luôn mở Part 1 bằng 1 trong 3 chủ đề "bạn là ai" (làm gì / quê / nơi ở), sau đó 2 chủ đề khác
+INTRO_TOPICS = ["your work or studies", "your hometown", "your home or accommodation"]
+OTHER_P1_TOPICS = [t for t in PART1_TOPICS if t not in INTRO_TOPICS]
+
 CUE_THEMES = [
     "a person who has inspired you", "a teacher who influenced you", "a friend you enjoy spending time with",
     "an elderly person you respect", "a famous person you would like to meet", "a skill you learned as an adult",
@@ -132,15 +136,19 @@ def _leads(kind: str, first_in_part: bool, topic: str = "", theme: str = "") -> 
 
 
 def generate(llm, mode: str = "test", part: int = 0, topic_hint: str = "", recent: list | None = None) -> dict:
-    """mode test: Part 1 (2 chủ đề × 4) + Part 2 + 5 câu Part 3. drill: 1 part (P1 6 câu / cue card / P3 5 câu)."""
+    """mode test: Part 1 (chủ đề mở đầu + 2 chủ đề, × 3 câu) + Part 2 + 5 câu Part 3. drill: 1 part (P1 6 câu / cue card / P3 5 câu)."""
     mode = "drill" if mode == "drill" else "test"
     part = part if part in (1, 2, 3) else 1
     topic_hint = (topic_hint or "").strip()[:120]
     recent = set(recent or [])
     themes = [t for t in CUE_THEMES if t not in recent] or CUE_THEMES
     p1_topics, theme, n_p1, n_p3 = [], None, 4, 0
-    if mode == "test":
-        p1_topics, theme, n_p3 = random.sample(PART1_TOPICS, 2), random.choice(themes), 5
+    if mode == "test":         # Part 1: chủ đề mở đầu + 2 chủ đề quen thuộc, mỗi chủ đề 3 câu (~4–5 phút như thi thật)
+        theme, n_p1, n_p3 = random.choice(themes), 3, 5
+        # chủ đề Part 1 không được trùng chủ đề cue card (vd. "gifts" với "Describe a gift…")
+        stems = {w[:4] for w in re.findall(r"[a-z]{4,}", theme.lower())} - {"your", "some", "time", "that", "with", "when", "abou", "desc"}
+        pool = [t for t in OTHER_P1_TOPICS if not {w[:4] for w in re.findall(r"[a-z]{4,}", t)} & stems]
+        p1_topics = [random.choice(INTRO_TOPICS)] + random.sample(pool or OTHER_P1_TOPICS, 2)
     elif part == 1:
         p1_topics, n_p1 = random.sample(PART1_TOPICS, 2), 3
     else:
