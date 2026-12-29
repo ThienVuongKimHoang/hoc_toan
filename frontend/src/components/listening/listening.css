@@ -63,6 +63,29 @@
 .li-gap b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--wr-navy); color: #fff; font-size: 0.72rem; }
 .li-gap .rd-blank { margin: 0; width: 140px; }
 .li-note-row .rd-feedback { line-height: 1.5; }
+.li-note-head { font-weight: 800; margin-top: 8px; padding-bottom: 0; }
+.li-note-head:first-of-type { margin-top: 0; }
+.li-notes--sentences .li-note-row { padding-left: 8px; }
+
+/* Bảng */
+.li-table-wrap { border: 1.5px solid var(--wr-border); border-radius: 12px; padding: 14px 16px; background: #FFFDF7; overflow-x: auto; }
+.li-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #fff; }
+.li-table th, .li-table td { border: 1px solid #CBD5E1; padding: 6px 8px; vertical-align: top; text-align: left; }
+.li-table th { background: #F1F5F9; font-weight: 800; text-align: center; }
+.li-cell { line-height: 1.9; border-radius: 6px; border: 1.5px solid transparent; }
+.li-cell.ok { background: #F0FDF4; border-color: #BBF7D0; }
+.li-cell.bad { background: #FEF2F2; border-color: #FECACA; }
+.li-table .li-gap .rd-blank { width: 110px; }
+.li-table td.li-cell-cont { border-top-color: transparent; }
+
+/* Sơ đồ quy trình */
+.li-flow { border: 1.5px solid var(--wr-border); border-radius: 12px; padding: 14px 16px; background: #FFFDF7; display: flex; flex-direction: column; align-items: center; }
+.li-flow-step { width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; }
+.li-flow-arrow { font-size: 1.2rem; color: var(--wr-sub); line-height: 1.4; }
+.li-flow-box { width: 100%; border: 1.5px solid #334155; background: #fff; padding: 8px 12px; text-align: center; }
+.li-flow-line { line-height: 1.9; border-radius: 6px; border: 1.5px solid transparent; }
+.li-flow-line.ok { background: #F0FDF4; border-color: #BBF7D0; }
+.li-flow-line.bad { background: #FEF2F2; border-color: #FECACA; }
 
 .rd-q-n.li-n2 { flex-basis: auto; width: auto; padding: 0 8px; border-radius: 999px; }
 .li-options { list-style: none; }

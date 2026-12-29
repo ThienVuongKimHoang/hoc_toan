@@ -15,10 +15,10 @@ import '../components/listening/listening.css'
 
 const MODES = [
   ['full', 'Đề đầy đủ', '4 Part · 40 câu · ~30 phút'],
-  ['1', 'Part 1', 'Hội thoại đời thường · điền form'],
-  ['2', 'Part 2', 'Độc thoại · bản đồ + trắc nghiệm'],
-  ['3', 'Part 3', 'Thảo luận học thuật · trắc nghiệm, ghép nối'],
-  ['4', 'Part 4', 'Bài giảng · điền ghi chú'],
+  ['1', 'Part 1', 'Hội thoại đời thường · form, ghi chú, bảng, trắc nghiệm'],
+  ['2', 'Part 2', 'Độc thoại · bản đồ, trắc nghiệm, chọn 2, ghép nối, bảng'],
+  ['3', 'Part 3', 'Thảo luận học thuật · trắc nghiệm, ghép nối, bảng, sơ đồ quy trình'],
+  ['4', 'Part 4', 'Bài giảng · ghi chú, bảng, sơ đồ quy trình, hoàn thành câu'],
 ]
 const MODE_LABEL = Object.fromEntries(MODES.map(([id, label]) => [id, label]))
 // Độ khó — khớp listening_practice.LEVELS ở server
@@ -29,7 +29,7 @@ const LEVELS = [
 ]
 const LEVEL_LABEL = Object.fromEntries(LEVELS.map(([id, label]) => [id, label]))
 const TYPE_LABEL = {
-  notes: 'Điền form / ghi chú', mcq: 'Trắc nghiệm A–C', multi: 'Chọn 2 đáp án',
+  notes: 'Điền ghi chú', form: 'Điền form', table: 'Điền bảng', flow: 'Điền sơ đồ quy trình', sentence: 'Hoàn thành câu', mcq: 'Trắc nghiệm A–C', multi: 'Chọn 2 đáp án',
   matching: 'Ghép nối', map: 'Điền nhãn bản đồ',
 }
 const LETTERS = 'ABCDEFGHIJ'
@@ -523,6 +523,79 @@ function TestView({ id, onClose }) {
 
 /* ═══════════════════ Câu hỏi ═══════════════════ */
 
+// Các dạng điền từ: form, ghi chú có tiêu đề, bảng, sơ đồ quy trình, hoàn thành câu (đều là nhóm "notes")
+function FillGroup({ g, review, valueOf, set, resultByN, fb }) {
+  const cell = (r, i, cls = 'li-note-row') => {
+    if (r.n == null) return <div key={i} className={`${cls}${r.heading || r.label ? ' li-note-head' : ''}`}>{r.text}</div>
+    const [a, b] = r.text.split('______')
+    const res = resultByN[r.n]
+    return (
+      <div key={i} className={`${cls} ${review ? (res?.correct ? 'ok' : 'bad') : ''}`}>
+        {a}
+        <span className="li-gap">
+          <b>{r.n}</b>
+          <input className="rd-blank" value={valueOf(r.n)} disabled={review} spellCheck={false} autoComplete="off"
+            onChange={e => set(r.n, e.target.value)} />
+        </span>
+        {b}
+        {fb(r)}
+      </div>
+    )
+  }
+  if (g.format === 'table') {
+    const nRow = Math.max(-1, ...g.rows.map(r => r.r)) + 1
+    const nCol = Math.max(g.columns?.length || 0, ...g.rows.map(r => r.c + 1))
+    const at = {}
+    g.rows.forEach((r, i) => { at[`${r.r}-${r.c}`] = [r, i] })
+    return (
+      <div className="li-table-wrap">
+        {g.title && <div className="li-notes-title">{g.title}</div>}
+        <table className="li-table">
+          {g.columns?.some(Boolean) && (
+            <thead><tr>{Array.from({ length: nCol }, (_, c) => <th key={c}>{g.columns[c] || ''}</th>)}</tr></thead>
+          )}
+          <tbody>
+            {Array.from({ length: nRow }, (_, ri) => (
+              <tr key={ri}>{Array.from({ length: nCol }, (_, c) => {
+                const x = at[`${ri}-${c}`]
+                const above = at[`${ri - 1}-${c}`]
+                // cùng mục với hàng trên (ô ngữ cảnh lặp lại) → để trống như ô gộp của đề in
+                if (x && x[0].n == null && above && above[0].n == null && above[0].text === x[0].text) return <td key={c} className="li-cell-cont" />
+                return <td key={c}>{x ? cell(x[0], x[1], 'li-cell') : null}</td>
+              })}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+  if (g.format === 'flow') {
+    const boxes = []
+    g.rows.forEach((r, i) => {
+      const k = r.box ?? i
+      if (!boxes.length || boxes.at(-1).k !== k) boxes.push({ k, rows: [] })
+      boxes.at(-1).rows.push([r, i])
+    })
+    return (
+      <div className="li-flow">
+        {g.title && <div className="li-notes-title">{g.title}</div>}
+        {boxes.map((b, bi) => (
+          <div key={bi} className="li-flow-step">
+            {bi > 0 && <div className="li-flow-arrow" aria-hidden="true">↓</div>}
+            <div className="li-flow-box">{b.rows.map(([r, i]) => cell(r, i, 'li-flow-line'))}</div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+  return (
+    <div className={`li-notes${g.format === 'sentence' ? ' li-notes--sentences' : ''}`}>
+      {g.title && <div className="li-notes-title">{g.title}</div>}
+      {g.rows.map((r, i) => cell(r, i))}
+    </div>
+  )
+}
+
 function Group({ g, part, review, valueOf, set, resultByN, onListen }) {
   const qs = questionsOf(g)
   if (!qs.length) return null
@@ -534,31 +607,10 @@ function Group({ g, part, review, valueOf, set, resultByN, onListen }) {
 
   return (
     <div className="rd-group">
-      <h3>Questions {first}{last !== first ? `–${last}` : ''} <span>{TYPE_LABEL[g.type]}</span></h3>
+      <h3>Questions {first}{last !== first ? `–${last}` : ''} <span>{TYPE_LABEL[g.format] || TYPE_LABEL[g.type]}</span></h3>
       <p className="rd-instr">{g.instructions}</p>
 
-      {g.type === 'notes' && (
-        <div className="li-notes">
-          {g.title && <div className="li-notes-title">{g.title}</div>}
-          {g.rows.map((r, i) => {
-            if (r.n == null) return <div key={i} className="li-note-row">{r.text}</div>
-            const [a, b] = r.text.split('______')
-            const res = resultByN[r.n]
-            return (
-              <div key={i} className={`li-note-row ${review ? (res?.correct ? 'ok' : 'bad') : ''}`}>
-                {a}
-                <span className="li-gap">
-                  <b>{r.n}</b>
-                  <input className="rd-blank" value={valueOf(r.n)} disabled={review} spellCheck={false} autoComplete="off"
-                    onChange={e => set(r.n, e.target.value)} />
-                </span>
-                {b}
-                {fb(r)}
-              </div>
-            )
-          })}
-        </div>
-      )}
+      {g.type === 'notes' && <FillGroup g={g} review={review} valueOf={valueOf} set={set} resultByN={resultByN} fb={fb} />}
 
       {g.type === 'map' && <MapPlan map={part.map} review={review} />}
 

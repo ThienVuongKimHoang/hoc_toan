@@ -78,7 +78,7 @@ PARTS = {
         "words": "650-800",
         "rate": "+0%",
         "groups": [("map", 5), ("mcq", 5)],
-        "limit": None,
+        "limit": "ONE WORD AND/OR A NUMBER",
         "contexts": [
             "a guide welcoming visitors to a country park", "a talk to new staff at a hotel",
             "a radio report on a town's new sports complex", "an introduction to a museum's new wing",
@@ -100,7 +100,7 @@ PARTS = {
         "words": "700-850",
         "rate": "+5%",
         "groups": [("mcq", 4), ("multi", 2), ("matching", 4)],
-        "limit": None,
+        "limit": "ONE WORD ONLY",
         "contexts": [
             "two students planning a presentation on urban bees", "a student and tutor reviewing a dissertation plan",
             "two students discussing a survey on food waste", "students evaluating a field trip to a wetland",
@@ -181,15 +181,36 @@ DEFAULT_LEVEL = "hard"
 
 GROUP_SPEC = {
     "notes": """{{"type": "notes", "title": "short title of the form/notes", "rows": [
+     {{"text": "Sub-heading", "heading": true}},
      {{"text": "label or note line with no gap (context)"}},
      {{"text": "label or note line with ONE gap ______", "answer": "word(s)", "alts": ["other acceptable spelling/format"], "line": <line number>, "evidence": "exact quote from that line", "explain": "..."}}
   ]}}
-  Exactly {n} rows WITH a gap (questions), plus 2-5 rows without a gap that give context, in the order of the recording.
+  Exactly {n} rows WITH a gap (questions), plus rows without a gap that give context, in the order of the recording.
+  {notes_style}
   Word limit: {limit}. A full name is TWO words, so ask for the surname or first name only. "ONE WORD ONLY" means no numbers at all.
   The answer must be words the speaker actually SAYS in that line (a number may be written as digits).
   Put units and currency in the row text, not in the answer (e.g. "Cost: £ ______", answer "45").
   Each gap's row must make the answer unambiguous, but must not repeat the sentence of the recording word for word.
   Never mention the distractor or the corrected/wrong information in the row text (no "(originally ...)", no hints).""",
+    "form": None,
+    "table": """{{"type": "table", "title": "short title", "columns": ["heading 1", "heading 2", "heading 3"],
+   "rows": [{{"cells": ["cell text", "cell with ONE gap ______", "cell text"], "answer": "word", "alts": [], "line": 12, "evidence": "exact quote", "explain": "..."}},
+            {{"cells": ["cell text", "cell text", "cell text"]}}]}}
+  A real IELTS table: 2-3 columns, {n}-{n2} rows; every row has exactly as many cells as columns; cells are short notes.
+  Each row is a DIFFERENT item — never repeat the first cell of a previous row.
+  Column headings are SPECIFIC attributes compared across the items (e.g. "Method | Advantage | Problem",
+  "Place | Main feature | Recommendation") — never generic headings such as "Detail", "Information", "Item".
+  A gap's answer must not appear in another cell of the same row.
+  At least {n} rows contain ONE gap "______" (in any cell) with its answer; at most one gap per row. The gaps follow the
+  order of the recording from top to bottom. Word limit: {limit}. "ONE WORD ONLY" means no numbers at all; the answer is a word the speaker SAYS, said only once in the recording.""",
+    "flow": """{{"type": "flow", "title": "short title of the process", "steps": [
+     {{"label": "Decide on sample", "text": "twelve students from the ______ department", "answer": "word", "alts": [], "line": 12, "evidence": "exact quote", "explain": "..."}},
+     {{"label": "Analyse the results", "text": "a step with no gap"}}]}}
+  A real IELTS flow-chart: {n2} steps in the order of the process; "label" is optional (a short stage name). Exactly {n}
+  steps contain ONE gap "______" in "text", following the order of the recording. Word limit: {limit}. "ONE WORD ONLY" means no numbers at all; the answer is a word the speaker SAYS, said only once in the recording.
+  A label must never contain the answer of its own step.""",
+    "sentence": """{{"type": "sentence", "rows": [{{"text": "a complete sentence with ONE gap ______", "answer": "word", "alts": [], "line": <line number>, "evidence": "exact quote", "explain": "..."}}]}}
+  Exactly {n} sentences, each with one gap, in the order of the recording. Word limit: {limit}. "ONE WORD ONLY" means no numbers at all; the answer is a word the speaker SAYS, said only once in the recording. Each sentence paraphrases the recording.""",
     "mcq": """{{"type": "mcq", "questions": [{{"question": "...", "options": ["...", "...", "..."], "answer": "A|B|C", "line": <line number>, "evidence": "exact quote", "explain": "..."}}]}}
   Exactly {n} questions, 3 options each (A-C), exactly one correct. All three options must be mentioned or suggested in the recording; the two wrong ones are ruled out. Paraphrase — do not copy phrases from the recording.""",
     "multi": """{{"type": "multi", "question": "Which TWO ... ?", "options": ["...", "...", "...", "...", "..."], "answers": ["B", "D"], "lines": [<line>, <line>], "evidence": "exact quote for the first answer", "explain": "..."}}
@@ -199,6 +220,45 @@ GROUP_SPEC = {
     "map": """{{"type": "map", "items": [{{"text": "name of a place", "answer": "C", "line": <line>, "evidence": "exact quote", "explain": "..."}}]}}
   Exactly {n} items: places from the recording whose location is one of the LETTER cells in the map. The answer is that cell's letter. Never ask about a place that is already labelled on the map.""",
 }
+
+# Cấu trúc nhóm câu của từng Part — đề thật thay đổi giữa các đề (theo Cambridge IELTS 15–19).
+# Code bốc 1 cấu trúc cho mỗi đề; kịch bản được viết thành từng đoạn theo đúng thứ tự các nhóm.
+LAYOUTS = {
+    1: [([("form", 10)], 0.3), ([("notes", 10)], 0.25), ([("notes", 5), ("table", 5)], 0.2),
+        ([("form", 6), ("mcq", 4)], 0.25)],
+    2: [([("mcq", 5), ("map", 5)], 0.2), ([("map", 5), ("mcq", 5)], 0.1), ([("mcq", 4), ("matching", 6)], 0.15),
+        ([("multi", 2), ("mcq", 3), ("matching", 5)], 0.15), ([("multi", 2), ("mcq", 4), ("map", 4)], 0.15),
+        ([("mcq", 4), ("table", 6)], 0.1), ([("notes", 6), ("mcq", 4)], 0.15)],
+    3: [([("mcq", 4), ("multi", 2), ("matching", 4)], 0.15), ([("multi", 2), ("mcq", 3), ("matching", 5)], 0.1),
+        ([("mcq", 5), ("notes", 5)], 0.15), ([("mcq", 4), ("table", 6)], 0.15), ([("mcq", 4), ("flow", 6)], 0.15),
+        ([("multi", 2), ("matching", 4), ("sentence", 4)], 0.1), ([("mcq", 5), ("matching", 5)], 0.1),
+        ([("matching", 5), ("flow", 5)], 0.1)],
+    4: [([("notes", 10)], 0.55), ([("mcq", 4), ("notes", 6)], 0.15), ([("flow", 5), ("notes", 5)], 0.1),
+        ([("table", 5), ("notes", 5)], 0.1), ([("sentence", 5), ("notes", 5)], 0.1)],
+}
+# các dạng điền từ — đều lưu thành nhóm type "notes" với "format" khác nhau
+FILL_KINDS = ("form", "notes", "table", "flow", "sentence")
+SECTION_PURPOSE = {
+    "form": "personal and booking details for form completion (names, numbers, dates, prices, addresses)",
+    "notes": "factual details organised under 2-4 sub-topics, for note completion (features, causes, examples, numbers)",
+    "table": "information about 3-5 parallel items (options, tests, places, periods), each with 2-3 attributes, for table completion",
+    "flow": "a process or plan described step by step in order (stages of a project, a procedure, a historical development)",
+    "sentence": "key facts and conclusions stated one after another, for sentence completion",
+    "mcq": "details and opinions for multiple-choice questions — for each, three possibilities are mentioned or "
+           "suggested and two are ruled out",
+    "multi": "a passage where FIVE things of one kind are mentioned (activities, problems, features, benefits…) and "
+             "only TWO are confirmed or chosen; the others are rejected, not possible, or only considered",
+    "matching": "a passage that goes through 5-7 items of the same kind (people, places, stages, activities) one by "
+                "one, giving each a distinct feature, opinion or recommendation",
+    "map": "the walk around the site, describing where the places on the plan are, in order",
+}
+BREAK_PAUSE_SEC = 20         # quãng nghỉ giữa Part 2/3 để đọc nhóm câu sau, như đề thật
+
+
+def choose_layout(part_no: int) -> list:
+    opts = LAYOUTS[part_no]
+    return random.choices([o for o, _ in opts], weights=[w for _, w in opts])[0]
+
 
 # Ra dư câu rồi giữ đúng số chuẩn sau khi loại câu lỗi — để mỗi Part đủ 10 câu như đề thật
 EXTRA = {"notes": 4, "mcq": 2, "matching": 1, "map": 1}
@@ -210,8 +270,28 @@ INSTRUCTIONS = {
     "matching": "Choose the correct letter for each item. There are more options than you need.",
     "map": "Label the map/plan below. Choose the correct letter for each place.",
 }
-TYPE_LABEL = {"notes": "Note/form completion", "mcq": "Multiple choice", "multi": "Choose TWO",
-              "matching": "Matching", "map": "Map/plan labelling"}
+TYPE_LABEL = {"notes": "Note completion", "form": "Form completion", "table": "Table completion",
+              "flow": "Flow-chart completion", "sentence": "Sentence completion", "mcq": "Multiple choice",
+              "multi": "Choose TWO", "matching": "Matching", "map": "Map/plan labelling"}
+FILL_WORD = {"form": "form", "notes": "notes", "table": "table", "flow": "flow-chart", "sentence": "sentences"}
+NOTES_STYLE = {
+    "form": "A FORM: rows are 'Label: value' lines (e.g. 'Name: Sarah ______', 'Date of arrival: ______'). No headings.",
+    "notes": "NOTES with 2-4 sub-headings (rows with \"heading\": true, e.g. 'Equipment', 'Resources'); under each "
+             "heading, short note lines. Note lines are phrases, not full sentences.",
+}
+
+
+def _kind(g: dict) -> str:
+    """Dạng câu của nhóm: các dạng điền từ đều là type notes, phân biệt bằng format."""
+    return g.get("format") or g["type"] if g["type"] == "notes" else g["type"]
+
+
+def _demote(r: dict) -> dict:
+    """Câu điền bị loại → thành dòng ngữ cảnh (điền sẵn đáp án) để bảng/sơ đồ không bị thủng ô."""
+    keep = {k: r[k] for k in ("r", "c", "box", "heading", "label") if k in r}
+    if "answer" in r:
+        return {**keep, "text": r["text"].replace("______", r["answer"])}
+    return {**keep, "text": r["text"]}
 
 # Thang quy đổi IELTS Listening (40 câu) → band
 BAND_TABLE = [(39, 9.0), (37, 8.5), (35, 8.0), (32, 7.5), (30, 7.0), (26, 6.5), (23, 6.0),
@@ -296,6 +376,8 @@ def _within_limit(answer: str, limit: Optional[str]) -> bool:
         return len(words) == 1 and not nums
     if limit == "ONE WORD AND/OR A NUMBER":
         return len(words) <= 1 and len(nums) <= 1 and toks != []
+    if limit == "NO MORE THAN TWO WORDS":
+        return 1 <= len(words) <= 2 and not nums
     return 1 <= len(toks) <= 3
 
 
@@ -344,12 +426,19 @@ def map_text(m: dict) -> str:
 
 # ─── 1. Kịch bản ─────────────────────────────────────────────────────────────
 
-def _gen_script(llm: LLM, part_no: int, context: str, level: str = DEFAULT_LEVEL) -> dict:
+def _gen_script(llm: LLM, part_no: int, context: str, level: str = DEFAULT_LEVEL,
+                layout: Optional[list] = None) -> dict:
     spec = PARTS[part_no]
     lv = LEVELS[level]
-    needs_map = any(t == "map" for t, _ in spec["groups"])
-    plan = (_gen_plan(llm, context, asked_n=PARTS[part_no]["groups"][0][1] + EXTRA["map"], level=level)
-            if needs_map else None)
+    layout = layout or spec["groups"]
+    map_n = next((n for t, n in layout if t == "map"), 0)
+    needs_map = bool(map_n)
+    plan = _gen_plan(llm, context, asked_n=map_n + EXTRA["map"], level=level) if needs_map else None
+    sections = ""
+    if len(layout) > 1:
+        sections = "\nStructure — write the script in consecutive SECTIONS, in this order (questions follow the recording, " \
+                   "so a later section must not go back to the topics of an earlier one):\n" + "\n".join(
+                       f"  Section {i}: {SECTION_PURPOSE[t]}" for i, (t, _) in enumerate(layout, 1))
     map_rules = f"""
 MAP: the students see this plan of the site (the letters are places they must identify):
 {map_text(plan)}
@@ -374,7 +463,7 @@ It must sound like a REAL IELTS recording, not a textbook dialogue:
 Difficulty: {lv['label']}.
 {lv['script']}
 - Write numbers as digits (e.g. 15, 9.30, £45) and spell names letter by letter as "J-A-M-I-E-S-O-N".
-- Split speech into lines of 1-3 sentences; a monologue is split into many lines too.{map_rules}
+- Split speech into lines of 1-3 sentences; a monologue is split into many lines too.{sections}{map_rules}
 
 Return JSON:
 {{
@@ -382,7 +471,7 @@ Return JSON:
   "topic": "2-4 word topic",
   "intro": "announcer sentence, e.g. 'You will hear a woman phoning a sports centre to ask about membership.'",
   "speakers": [{{"id": "A", "name": "...", "gender": "female|male", "role": "..."}}],
-  "lines": [{{"speaker": "A", "text": "..."}}]
+  "lines": [{{"speaker": "A", {'"section": 1, ' if sections else ''}"text": "..."}}]
 }}"""},
     ], temperature=0.85, max_tokens=4500)
 
@@ -400,11 +489,17 @@ Return JSON:
         text = re.sub(r"\s+", " ", str(ln.get("text") or "")).strip()
         sp = str(ln.get("speaker") or "").strip()
         if text and sp in ids:
-            lines.append({"speaker": sp, "text": text})
+            item = {"speaker": sp, "text": text}
+            try:
+                if sections and 1 <= int(ln.get("section")) <= len(layout):
+                    item["section"] = int(ln["section"])
+            except (TypeError, ValueError):
+                pass
+            lines.append(item)
     words = sum(len(ln["text"].split()) for ln in lines)
     if not speakers or len(lines) < 12 or words < 450:
         raise ValueError(f"{spec['label']}: kịch bản quá ngắn")
-    out = {"part": part_no, "title": str(data.get("title") or context).strip(),
+    out = {"part": part_no, "layout": [list(x) for x in layout], "title": str(data.get("title") or context).strip(),
            "topic": str(data.get("topic") or context).strip(),
            "intro": str(data.get("intro") or "").strip(), "speakers": speakers, "lines": lines}
     if needs_map:
@@ -497,13 +592,37 @@ Return JSON: {{"title": "Plan of <site name>", "places": ["...", "..."]}}"""},
 
 # ─── 2. Câu hỏi ──────────────────────────────────────────────────────────────
 
+def _section_ranges(part: dict) -> dict:
+    """Đoạn kịch bản (theo nhóm câu) → (dòng đầu, dòng cuối). Chỉ dùng khi các đoạn nối tiếp nhau đúng thứ tự."""
+    secs = [ln.get("section") for ln in part["lines"]]
+    if len(_layout(part)) < 2 or any(x is None for x in secs) or secs != sorted(secs):
+        return {}
+    out = {}
+    for i, x in enumerate(secs, 1):
+        a, _ = out.get(x, (i, i))
+        out[x] = (a, i)
+    return out
+
+
 def _gen_questions(llm: LLM, part: dict) -> list:
     spec = PARTS[part["part"]]
     lv = LEVELS[part.get("level") or DEFAULT_LEVEL]
-    specs = "\n\n".join(
-        f"- {TYPE_LABEL[t]}:\n  " + GROUP_SPEC[t].format(
-            n=n + (lv.get("extraNotes", EXTRA["notes"]) if t == "notes" else EXTRA.get(t, 0)), limit=spec["limit"] or "")
-        for t, n in spec["groups"])
+    def one(t, n):
+        if t in FILL_KINDS:
+            n += min(lv.get("extraNotes", EXTRA["notes"]), n)
+            tpl = GROUP_SPEC["notes" if t in ("form", "notes") else t]
+            body = tpl.format(n=n, n2=n + 2, limit=spec["limit"] or "", notes_style=NOTES_STYLE.get(t, ""))
+            if t == "form":
+                body = body.replace('"type": "notes"', '"type": "form"')
+        else:
+            body = GROUP_SPEC[t].format(n=n + EXTRA.get(t, 0), limit=spec["limit"] or "")
+        return f"- {TYPE_LABEL[t]}:\n  " + body
+    ranges = _section_ranges(part)
+
+    def where(i):
+        r = ranges.get(i)
+        return f"  ONLY use lines {r[0]}-{r[1]} for this group (section {i} of the script).\n" if r else ""
+    specs = "\n\n".join(where(i) + one(t, n) for i, (t, n) in enumerate(_layout(part), 1))
     extra = ""
     if part.get("map"):
         key = ", ".join(f"{k} = {v}" for k, v in part["map"]["key"].items())
@@ -518,7 +637,8 @@ Write the questions for this recording, one group per type below, in this order:
 {specs}
 
 Rules for EVERY question:
-- Questions follow the order of the recording (line numbers increase), like the real test.
+- Questions follow the order of the recording (line numbers increase), like the real test — inside each group AND
+  across groups: every question of a group is answered AFTER all answers of the previous group (no overlap).
 - "line": the number of the line where the answer is said. "evidence": copy character-by-character a part of that line (at least 6 words) that gives the answer.
 - The answer must be the FINAL correct information (after any correction), and the question must be tempting for a candidate who hears the distractor.
 - "explain": in VIETNAMESE, 1-2 sentences: why this is the answer and which distractor is wrong.
@@ -574,8 +694,11 @@ def _paraphrase(llm: LLM, part: dict, groups: list) -> list:
     todo = []                      # (getter, setter, kind, text, line)
     for g in groups:
         t = g.get("type")
-        if t == "notes":
-            for r in g.get("rows") or []:
+        if t in FILL_KINDS:
+            src = g.get("steps") if t == "flow" else g.get("rows")
+            for r in src or []:
+                if isinstance(r, dict) and r.get("answer") and t == "table":
+                    continue            # ô bảng: chữ nằm trong cells, để _validate kiểm tra
                 if isinstance(r, dict) and r.get("answer"):
                     txt = re.sub(r"_{2,}", "______", str(r.get("text") or ""))
                     if txt.count("______") == 1 and any(row_copied(x) for x in txt.split("______")):
@@ -634,41 +757,74 @@ def _validate(groups: list, part: dict) -> list:
     lines = part["lines"]
     copied, row_copied = _copy_checks(part, lv)
     script = _norm(" ".join(ln["text"] for ln in lines))
-    wanted = [t for t, _ in spec["groups"]]
+    wanted = [t for t, _ in _layout(part)]
     out = []
     for g in groups:
         t = g.get("type")
-        if t not in wanted or any(o["type"] == t for o in out):
+        if t not in wanted or any(_kind(o) == t for o in out):
             continue
+        if t == "table":            # bảng → các ô phẳng có toạ độ r, c; đáp án gắn vào ô có chỗ trống
+            flat, ncol = [], len(g.get("columns") or [])
+            rows_in = [r for r in g.get("rows") or [] if isinstance(r, dict) and isinstance(r.get("cells"), list)]
+            for i, row in enumerate(rows_in):
+                cells = [re.sub(r"_{2,}", "______", str(c or "").strip()) for c in row["cells"]]
+                cells = (cells + [""] * ncol)[:max(ncol, len(cells))]
+                gaps = [j for j, c in enumerate(cells) if "______" in c]
+                for j, c in enumerate(cells):
+                    cell = {"text": c or " ", "r": i, "c": j}
+                    if len(gaps) == 1 and j == gaps[0]:
+                        cell.update({k: row[k] for k in ("answer", "alts", "line", "evidence", "explain") if k in row})
+                    elif "______" in c:
+                        continue
+                    flat.append(cell)
+            g = {**g, "rows": flat}
+        elif t == "flow":           # sơ đồ quy trình → mỗi bước 1 hộp: nhãn (nếu có) + 1 dòng
+            flat = []
+            for i, st in enumerate(x for x in g.get("steps") or [] if isinstance(x, dict)):
+                if str(st.get("label") or "").strip():
+                    flat.append({"text": str(st["label"]).strip().rstrip(":") + ":", "box": i, "label": True})
+                flat.append({**{k: st[k] for k in ("text", "answer", "alts", "line", "evidence", "explain") if k in st}, "box": i})
+            g = {**g, "rows": flat}
         base = lambda q, ln: {"line": ln, "evidence": str(q.get("evidence") or "").strip(),
                               "explain": str(q.get("explain") or "").strip()}
-        if t == "notes":
+        if t in FILL_KINDS:
             rows, nq = [], 0
             for r in g.get("rows") or []:
                 if not isinstance(r, dict) or not str(r.get("text") or "").strip():
                     continue
+                pos = {k: r[k] for k in ("r", "c", "box", "label") if k in r}
+                if r.get("heading") and t == "notes":
+                    pos["heading"] = True
                 text = re.sub(r"_{2,}", "______", str(r["text"]).strip())
-                if "answer" not in r or not str(r.get("answer") or "").strip():
+                ans = re.sub(r"\s+", " ", str(r.get("answer") or "")).strip(" .,")
+                if not ans:
                     if "______" not in text:
-                        rows.append({"text": text})
+                        rows.append({**pos, "text": text})
                     continue
-                ans = re.sub(r"\s+", " ", str(r["answer"])).strip(" .,")
+                cand = {**pos, "text": text, "answer": ans}
                 ln = _find_line(lines, r.get("evidence"), r.get("line"))
-                if text.count("______") != 1 or ln is None or not _within_limit(ans, spec["limit"]):
-                    continue
-                if not _answer_spoken(ans, lines[ln - 1]["text"]):
-                    continue
-                # mức khó: dòng ghi chú không được chép lời thoại; đáp án không được nhắc đi nhắc lại
-                if lv["overlap"] < 1.0 and any(row_copied(side) for side in text.split("______")):
-                    continue
-                if lv["maxRepeat"] and _times_said(ans, script) > lv["maxRepeat"]:
+                bad = (text.count("______") != 1 or ln is None or not _within_limit(ans, spec["limit"])
+                       or any(_canon(x.get("answer", "")) == _canon(ans) for x in rows if "answer" in x)
+                       or not _answer_spoken(ans, lines[ln - 1]["text"])
+                       # mức khó: dòng ghi chú không được chép lời thoại; đáp án không được nhắc đi nhắc lại
+                       or (lv["overlap"] < 1.0 and any(row_copied(side) for side in text.split("______")))
+                       or (lv["maxRepeat"] and _times_said(ans, script) > lv["maxRepeat"]))
+                if bad:
+                    if t in ("table", "flow") and text.count("______") == 1:
+                        rows.append(_demote(cand))       # giữ ô cho bảng/sơ đồ khỏi thủng
                     continue
                 alts = [re.sub(r"\s+", " ", str(a)).strip(" .,") for a in (r.get("alts") or []) if str(a).strip()]
                 alts = [a for a in alts if _within_limit(a, spec["limit"]) and _canon(a) != _canon(ans)][:3]
-                rows.append({**base(r, ln), "text": text, "answer": ans, "alts": alts})
+                rows.append({**base(r, ln), **pos, "text": text, "answer": ans, "alts": alts})
                 nq += 1
-            if nq >= 5:
-                out.append({"type": t, "title": str(g.get("title") or "").strip(), "rows": rows})
+            if nq >= 3:
+                grp = {"type": "notes", "format": t, "title": str(g.get("title") or "").strip(), "rows": rows,
+                       "limit": spec["limit"]}
+                if t == "table":
+                    cols = [str(c).strip() for c in g.get("columns") or [] if str(c).strip()]
+                    ncol = max([r["c"] for r in rows] + [0]) + 1
+                    grp["columns"] = (cols + [""] * ncol)[:ncol]
+                out.append(_compact(_in_order(grp, lines)))
         elif t in ("mcq", "matching", "map"):
             opts = []
             if t == "matching":
@@ -724,7 +880,102 @@ def _validate(groups: list, part: dict) -> list:
                 continue
             out.append({"type": t, "questions": [{**base(g, ln), "question": str(g["question"]).strip(),
                                                   "options": o, "answers": ans}]})
-    out.sort(key=lambda g: wanted.index(g["type"]))
+    return _enforce_order(out)
+
+
+def _layout(part: dict) -> list:
+    return [tuple(x) for x in (part.get("layout") or PARTS[part["part"]]["groups"])]
+
+
+def _qline(q: dict) -> int:
+    return q["line"]
+
+
+def _compact(g: dict) -> dict:
+    """Bảng / sơ đồ đúng cỡ đề thật: bỏ các hàng/hộp chỉ có chữ ngữ cảnh ở cuối, và hộp ngữ cảnh thừa
+    khi sơ đồ quá 8 hộp; bảng thì gộp hàng lặp lại cùng mục ở cột đầu."""
+    fmt = g.get("format")
+    if fmt not in ("table", "flow"):
+        rows = list(g["rows"])
+        while rows and "answer" not in rows[-1]:        # ngữ cảnh thừa sau câu cuối
+            rows.pop()
+        return {**g, "rows": rows}
+    key = "r" if fmt == "table" else "box"
+    # lộ đáp án: chữ đáp án nằm sẵn trong nhãn hộp / ô khác cùng hàng → bỏ câu đó (điền sẵn)
+    ctx = {}
+    for r in g["rows"]:
+        if "answer" not in r:
+            ctx.setdefault(r[key], []).append(_norm(r["text"]))
+    def leaks(r):
+        a = _norm(r["answer"])
+        return bool(a) and any(re.search(rf"\b{re.escape(a)}\b", t) for t in ctx.get(r[key], []))
+    g = {**g, "rows": [_demote(r) if "answer" in r and leaks(r) else r for r in g["rows"]]}
+    units = []
+    for r in g["rows"]:
+        if not units or units[-1][0] != r[key]:
+            units.append((r[key], []))
+        units[-1][1].append(r)
+    has_q = lambda u: any("answer" in r for r in u[1])
+    while units and not has_q(units[-1]):
+        units.pop()
+    limit = 8 if fmt == "flow" else 6
+    while len(units) > limit:
+        idx = next((i for i in range(len(units) - 1, 0, -1) if not has_q(units[i])), None)
+        if idx is None:
+            break
+        units.pop(idx)
+    rows = []
+    for i, (_, rs) in enumerate(units):
+        rows += [{**r, key: i} for r in rs]
+    return {**g, "rows": rows}
+
+
+def _in_order(g: dict, lines: list) -> dict:
+    """Câu điền phải theo thứ tự bài nghe, đọc từ trên xuống (bảng: trái → phải). Giữ dãy tăng dài nhất,
+    câu lệch thứ tự thành dòng ngữ cảnh (điền sẵn) — không đảo dòng vì sẽ lệch tiêu đề / ô bảng."""
+    if g.get("format") == "table":
+        g = {**g, "rows": sorted(g["rows"], key=lambda r: (r["r"], r["c"]))}
+    qs = [(i, r) for i, r in enumerate(g["rows"]) if "answer" in r]
+
+    def key(r):
+        pos = _norm(lines[r["line"] - 1]["text"]).find(_norm(r["answer"]))
+        return (r["line"], pos if pos >= 0 else 0)
+    keys = [key(r) for _, r in qs]
+    best = [1] * len(qs); prev = [-1] * len(qs)
+    for i in range(len(qs)):
+        for j in range(i):
+            if keys[j] < keys[i] and best[j] + 1 > best[i]:
+                best[i], prev[i] = best[j] + 1, j
+    keep, k = set(), (max(range(len(qs)), key=lambda i: best[i]) if qs else -1)
+    while k >= 0:
+        keep.add(qs[k][0]); k = prev[k]
+    return {**g, "rows": [r if ("answer" not in r or i in keep) else _demote(r) for i, r in enumerate(g["rows"])]}
+
+
+def _enforce_order(groups: list) -> list:
+    """Đề thật: câu hỏi đi đúng thứ tự bài nghe, nhóm sau bắt đầu sau khi nhóm trước kết thúc.
+    Xếp nhóm theo vị trí trong bài, rồi chọn điểm cắt giữa 2 nhóm kề nhau giữ được nhiều câu nhất."""
+    if not groups:
+        return groups
+    groups = sorted(groups, key=lambda g: sorted(map(_qline, _questions_of(g)))[len(_questions_of(g)) // 2])
+    out, lower = [], 0
+    for i, g in enumerate(groups):
+        qs = [q for q in _questions_of(g) if q["line"] >= lower]
+        if i + 1 < len(groups):
+            # mọi nhóm phía sau, không chỉ nhóm liền kề; hoà thì cắt sớm (1 câu lạc cuối bài không được nuốt cả nhóm sau)
+            nxt = [q["line"] for g2 in groups[i + 1:] for q in _questions_of(g2)]
+            cuts = sorted({q["line"] for q in qs})
+            if cuts:
+                best = max(cuts, key=lambda c: (sum(q["line"] <= c for q in qs) + sum(l > c for l in nxt), -c))
+                qs = [q for q in qs if q["line"] <= best]
+                lower = best + 1
+        keep = {id(q) for q in qs}
+        if g["type"] == "notes":
+            g = {**g, "rows": [r if ("answer" not in r or id(r) in keep) else _demote(r) for r in g["rows"]]}
+        else:
+            g = {**g, "questions": [q for q in g["questions"] if id(q) in keep]}
+        if _questions_of(g):
+            out.append(g)
     return out
 
 
@@ -766,7 +1017,7 @@ def _verify(llm: LLM, part: dict, groups: list) -> list:
             k = f"{gi}-{qi}"
             key[k] = q
             if g["type"] == "notes":
-                lines.append(f"{k} [{spec['limit']}, words heard in the recording] {g.get('title', '')}: {q['text']}")
+                lines.append(f"{k} [{g.get('limit') or spec['limit']}, words heard in the recording] {g.get('title', '')}: {q['text']}")
             elif g["type"] == "mcq":
                 lines.append(f"{k} [A/B/C] {q['question']} " + " ".join(f"{'ABC'[i]}. {o}" for i, o in enumerate(q["options"])))
             elif g["type"] == "multi":
@@ -803,8 +1054,8 @@ Return JSON: {{"answers": {{"<id>": "<answer>", ...}}}}"""},
             if ok:
                 keep_ids.add(id(q))
         if g["type"] == "notes":
-            rows = [r for r in g["rows"] if "answer" not in r or id(r) in keep_ids]
-            if sum("answer" in r for r in rows) >= 4:
+            rows = [r if ("answer" not in r or id(r) in keep_ids) else _demote(r) for r in g["rows"]]
+            if sum("answer" in r for r in rows) >= 3:
                 out.append({**g, "rows": rows})
         else:
             qs = [q for q in g["questions"] if id(q) in keep_ids]
@@ -820,6 +1071,7 @@ def build_part(llm_factory: Callable[[], LLM], part_no: int, context: str = "",
     spec = PARTS[part_no]
     llm = llm_factory()
     best, best_n, last_err = None, -1, None
+    layout = choose_layout(part_no)
     for attempt in range(3):
         if attempt == 2 and best_n >= 9:       # lượt 3 chỉ khi 2 lượt đầu còn thiếu nhiều câu
             break
@@ -827,12 +1079,12 @@ def build_part(llm_factory: Callable[[], LLM], part_no: int, context: str = "",
         say = progress or (lambda _m: None)
         try:
             say(f"{spec['label']}: viết kịch bản…")
-            part = _gen_script(llm, part_no, ctx, level)
+            part = _gen_script(llm, part_no, ctx, level, layout)
             part["level"] = level
             say(f"{spec['label']}: ra câu hỏi…")
             groups = _validate(_paraphrase(llm, part, _gen_questions(llm, part)), part)
             say(f"{spec['label']}: kiểm tra đáp án…")
-            groups = _trim(_verify(llm, part, groups), spec)
+            groups = _trim(_verify(llm, part, groups), _layout(part))
         except Exception as e:                 # GPU trả JSON hỏng / kịch bản lỗi → thử lượt khác
             log.warning("%s lượt %d lỗi: %s", spec["label"], attempt + 1, e)
             last_err = e
@@ -842,6 +1094,8 @@ def build_part(llm_factory: Callable[[], LLM], part_no: int, context: str = "",
             best, best_n = (part, groups), n
         if n >= 10:
             break
+        if n < 8 and len(LAYOUTS[part_no]) > 1:     # cấu trúc này AI ra hụt câu → lượt sau đổi cấu trúc khác
+            layout = choose_layout(part_no)
     if not best or best_n < 5:
         raise ValueError(f"{spec['label']}: AI ra câu hỏi chưa đạt yêu cầu, vui lòng tạo lại."
                          + (f" ({last_err})" if last_err and not best else ""))
@@ -853,26 +1107,29 @@ def build_part(llm_factory: Callable[[], LLM], part_no: int, context: str = "",
 def _trim(groups: list, spec: dict, target: int = 10) -> list:
     """Giữ đúng số câu chuẩn của mỗi nhóm (theo thứ tự trong bài nghe). Nhóm nào thiếu (vd. câu
     chọn 2 đáp án bị loại) thì lấy bù câu dư của nhóm khác để Part vẫn đủ 10 câu như đề thật."""
-    want = dict(spec["groups"])
+    want = dict(spec["groups"]) if isinstance(spec, dict) else dict(spec)
     keep = {}
     for g in groups:
         avail = len(_questions_of(g)) if g["type"] != "multi" else 1
-        keep[g["type"]] = min(avail, want[g["type"]] if g["type"] != "multi" else 1)
+        keep[_kind(g)] = min(avail, want.get(_kind(g), avail) if g["type"] != "multi" else 1)
     marks = lambda: sum(2 * v if t == "multi" else v for t, v in keep.items())
     for g in groups:
         if g["type"] == "multi":
             continue
         avail = len(_questions_of(g))
-        while marks() < target and keep[g["type"]] < avail:
-            keep[g["type"]] += 1
+        while marks() < target and keep[_kind(g)] < avail:
+            keep[_kind(g)] += 1
     out = []
     for g in groups:
-        n = keep[g["type"]]
+        n = keep[_kind(g)]
         if g["type"] == "notes":
+            # giữ n câu đầu; câu dư thành dòng ngữ cảnh ở bảng/sơ đồ, bỏ hẳn ở ghi chú/form/câu
             rows, k = [], 0
             for r in g["rows"]:
                 if "answer" in r:
                     if k >= n:
+                        if g.get("format") in ("table", "flow"):
+                            rows.append(_demote(r))
                         continue
                     k += 1
                 rows.append(r)
@@ -1037,6 +1294,27 @@ def _encode_mp3(pcm: array.array) -> bytes:
     return enc.encode(pcm.tobytes()) + enc.flush()
 
 
+def _instructions(g: dict, spec: dict, a: int, b: int, part: dict) -> str:
+    """Câu hướng dẫn đúng kiểu đề thật (Cambridge)."""
+    t = _kind(g)
+    if t in FILL_KINDS or t == "notes":
+        return f"Complete the {FILL_WORD.get(t, 'notes')} below. Write {g.get('limit') or spec['limit']} for each answer."
+    if t == "mcq":
+        return "Choose the correct letter, A, B or C."
+    if t == "multi":
+        return "Choose TWO letters, A–E."
+    if t == "matching":
+        last = LETTERS[len(g["options"]) - 1]
+        k = len(_questions_of(g))
+        words = {3: "THREE", 4: "FOUR", 5: "FIVE", 6: "SIX", 7: "SEVEN"}.get(k, str(k))
+        return f"Choose {words} answers from the box and write the correct letter, A–{last}, next to Questions {a}–{b}."
+    if t == "map":
+        cells = sorted((part.get("map") or {}).get("key", {}).keys())
+        last = cells[-1] if cells else "I"
+        return f"Label the plan below. Write the correct letter, A–{last}, next to Questions {a}–{b}."
+    return INSTRUCTIONS[t].format(limit=spec["limit"] or "")
+
+
 def _first_q(groups: list) -> int:
     for g in groups:
         for q in _questions_of(g):
@@ -1052,6 +1330,25 @@ def _last_q(groups: list) -> int:
     return n
 
 
+def _break_point(part: dict, groups: list) -> Optional[dict]:
+    """Part 2/3 của đề thật có quãng nghỉ giữa bài ở ranh giới 2 nhóm câu (gần câu thứ 5 nhất).
+    Trả {line: chỉ số dòng bắt đầu nửa sau, before: (a,b), after: (c,d)} hoặc None."""
+    if part["part"] not in (2, 3) or len(groups) < 2:
+        return None
+    best = None
+    for i in range(1, len(groups)):
+        prev_last, nxt_first = _last_q(groups[:i]), _first_q(groups[i:])
+        prev_line = max(q["line"] for g in groups[:i] for q in _questions_of(g))
+        nxt_line = min(q["line"] for g in groups[i:] for q in _questions_of(g))
+        if nxt_line <= prev_line:
+            continue
+        score = abs((prev_last - _first_q(groups) + 1) - 5)
+        if best is None or score < best[0]:
+            best = (score, {"line": prev_line, "before": (_first_q(groups), prev_last),
+                            "after": (nxt_first, _last_q(groups))})
+    return best[1] if best else None
+
+
 async def _render_part(part: dict, groups: list, sem: asyncio.Semaphore) -> None:
     """Tạo audio cho 1 Part: lời dẫn → hội thoại (mỗi người một giọng) → lời kết.
     Ghi mốc start/end (giây) cho từng dòng."""
@@ -1060,17 +1357,32 @@ async def _render_part(part: dict, groups: list, sem: asyncio.Semaphore) -> None
     gap_change, gap_same = lv["gaps"] if part.get("level") else (0.55, 0.3)
     voice = {s["id"]: (s["voice"], s["gender"]) for s in part["speakers"]}
     label = PARTS[part["part"]]["label"]
+    brk = _break_point(part, groups)
+    first_block = brk["before"] if brk else (_first_q(groups), _last_q(groups))
     intro = (f"{label}. {part['intro']} "
-             f"Now listen carefully and answer questions {_first_q(groups)} to {_last_q(groups)}.")
+             f"Now listen carefully and answer questions {first_block[0]} to {first_block[1]}.")
     tasks = [_speak(_say(intro), ANNOUNCER, "male", "+0%", sem)]
     tasks += [_speak(_say(ln["text"]), *voice[ln["speaker"]], rate, sem) for ln in part["lines"]]
     tasks.append(_speak(f"That is the end of {label}.", ANNOUNCER, "male", "+0%", sem))
+    if brk:
+        a, b = brk["after"]
+        what = "talk" if part["part"] == 2 else "discussion"
+        tasks.append(_speak(f"Before you hear the rest of the {what}, you have some time to look at questions {a} to {b}.",
+                            ANNOUNCER, "male", "+0%", sem))
+        tasks.append(_speak(f"Now listen and answer questions {a} to {b}.", ANNOUNCER, "male", "+0%", sem))
     clips = await asyncio.gather(*tasks)
+    n_lines = len(part["lines"])
 
     pcm = array.array("h")
     pcm.extend(clips[0]); pcm.extend(_silence(1.2))
     prev = None
-    for ln, clip in zip(part["lines"], clips[1:-1]):
+    for i, (ln, clip) in enumerate(zip(part["lines"], clips[1:n_lines + 1])):
+        if brk and i == brk["line"]:          # quãng nghỉ giữa Part: đọc trước nhóm câu sau
+            pcm.extend(_silence(1.0)); pcm.extend(clips[n_lines + 2]); pcm.extend(_silence(BREAK_PAUSE_SEC))
+            pcm.extend(clips[n_lines + 3]); pcm.extend(_silence(1.0))
+            part["break"] = {"at": round(len(pcm) / SAMPLE_RATE, 2), "questions": list(brk["after"]),
+                             "pause": BREAK_PAUSE_SEC}
+            prev = None
         # đổi người nói thì nghỉ lâu hơn một chút, như thu âm thật
         if prev is not None:
             pcm.extend(_silence(gap_change if ln["speaker"] != prev else gap_same))
@@ -1078,7 +1390,7 @@ async def _render_part(part: dict, groups: list, sem: asyncio.Semaphore) -> None
         pcm.extend(clip)
         ln["end"] = round(len(pcm) / SAMPLE_RATE, 2)
         prev = ln["speaker"]
-    pcm.extend(_silence(1.0)); pcm.extend(clips[-1]); pcm.extend(_silence(0.5))
+    pcm.extend(_silence(1.0)); pcm.extend(clips[n_lines + 1]); pcm.extend(_silence(0.5))
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     name = f"{uuid.uuid4().hex}.mp3"
@@ -1109,16 +1421,18 @@ def generate(llm_factory: Callable[[], LLM], mode: str = "full", topic_hint: str
         futs = [ex.submit(build_part, llm_factory, p, hint if mode != "full" else "", tick, level) for p in part_nos]
         built = [f.result() for f in futs]
 
-    # đánh số câu liên tục qua các Part, như đề thật
-    n = 1
-    parts = []
+    # đánh số như đề thật: Part 1 = câu 1–10, Part 2 = 11–20 … (luyện 1 Part cũng giữ đúng số của Part đó)
+    parts, total = [], 0
     for part, groups in built:
         spec = PARTS[part["part"]]
+        n = (part["part"] - 1) * 10 + 1
         for g in groups:
-            g["instructions"] = INSTRUCTIONS[g["type"]].format(limit=spec["limit"] or "")
+            first = n
             for q in _questions_of(g):
                 q["n"] = n
                 n += 2 if g["type"] == "multi" else 1
+            total += n - first
+            g["instructions"] = _instructions(g, spec, first, n - 1, part)
         part["groups"] = groups
         parts.append(part)
 
@@ -1134,7 +1448,7 @@ def generate(llm_factory: Callable[[], LLM], mode: str = "full", topic_hint: str
     title = parts[0]["title"] if len(parts) == 1 else f"Listening Test — {parts[3]['topic'] if len(parts) == 4 else parts[0]['topic']}"
     return {
         "mode": mode, "level": level, "title": title, "topic": " · ".join(p["topic"] for p in parts),
-        "parts": parts, "total": n - 1, "readingTime": READING_TIME_SEC,
+        "parts": parts, "total": total, "readingTime": READING_TIME_SEC,
         "model": next((p.get("model") for p in parts if p.get("model")), None),
         "genSeconds": round(time.time() - t0),
     }
@@ -1180,8 +1494,8 @@ def band_for(score: int, total: int) -> float:
 def grade(data: dict, answers: dict) -> dict:
     items, by_part = [], {}
     for p in data.get("parts") or []:
-        limit = PARTS[p["part"]]["limit"]
         for g in p["groups"]:
+            limit = g.get("limit") or PARTS[p["part"]]["limit"]
             for q in _questions_of(g):
                 given = str(answers.get(str(q["n"])) or "").strip()
                 if g["type"] == "notes":
