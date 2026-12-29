@@ -176,11 +176,12 @@ structure, not only swap synonyms. Each reference has a short Vietnamese "note" 
 
 Return JSON:
 {{"items": [
-  {{"n": 1, "source": "for paraphrase / upgrade / translate", "parts": ["for combine only"],
-    "context": "for context only", "idea": "for context only (Vietnamese)",
+  {{"n": 1, "source": "<the full original sentence the student works from>", "parts": ["<sentence 1>", "<sentence 2>"],
+    "context": "<2-3 essay sentences>", "idea": "<Vietnamese idea of the next sentence>",
     "references": [{{"text": "...", "note": "..."}}], "hint": "..."}}
 ]}}
-Leave unused fields as empty strings / empty arrays."""},
+Which fields to fill: paraphrase / upgrade / translate -> "source" (a COMPLETE sentence, never the type name);
+combine -> "parts"; context -> "context" + "idea". Leave the other fields as empty strings / empty arrays."""},
     ], temperature=0.8, max_tokens=3000)
 
 
@@ -204,14 +205,24 @@ def generate_set(llm, types: list, topic_hint: str = "", words: list | None = No
                 got[int(x.get("n"))] = x
             except (TypeError, ValueError):
                 pass
-    out = []
+    cleaned = {}
     for it in items:
-        x = got.get(it["n"])
-        if not x:
-            continue
-        item = _clean_item(it, x)
+        item = _clean_item(it, got[it["n"]]) if it["n"] in got else None
         if item:
-            out.append(item)
+            cleaned[it["n"]] = item
+    # câu hỏng (thiếu, câu gốc là tên dạng bài…) → sinh lại riêng 1 lần
+    missing = [it for it in items if it["n"] not in cleaned]
+    if missing:
+        try:
+            data = _gen_batch(llm, missing, topic_hint)
+            redo = {int(x.get("n")): x for x in (data.get("items") or []) if isinstance(x, dict) and str(x.get("n", "")).isdigit()}
+        except Exception:
+            redo = {}
+        for it in missing:
+            item = _clean_item(it, redo[it["n"]]) if it["n"] in redo else None
+            if item:
+                cleaned[it["n"]] = item
+    out = [cleaned[it["n"]] for it in items if it["n"] in cleaned]
     if len(out) < 3:
         raise ValueError("AI sinh bộ bài thiếu câu, vui lòng tạo lại.")
     for i, item in enumerate(out, 1):
@@ -219,8 +230,43 @@ def generate_set(llm, types: list, topic_hint: str = "", words: list | None = No
     return {"types": sorted({i["type"] for i in out}), "topic": topic_hint, "items": out, "model": llm.last_model}
 
 
+def repair_set(llm, data: dict) -> list:
+    """Sinh lại các câu hỏng của bộ đã lưu (câu gốc không hợp lệ), giữ nguyên id. Trả id đã sửa."""
+    bad = [i for i in data.get("items", []) if i["type"] in ("paraphrase", "upgrade", "translate")
+           and not source_ok(i["type"], i.get("source", ""))]
+    if not bad:
+        return []
+    specs = [{"n": k + 1, "type": i["type"], "focus": i["focus"], "topic": random.choice(wp.TOPIC_POOL),
+              **({"word": i["word"], "wordId": i["wordId"], "wordVi": i.get("wordVi", "")} if i.get("word") else {})}
+             for k, i in enumerate(bad)]
+    fixed = []
+    for _ in range(2):
+        todo = [(sp, i) for sp, i in zip(specs, bad) if i["id"] not in fixed]
+        if not todo:
+            break
+        out = _gen_batch(llm, [sp for sp, _ in todo], data.get("topic", ""))
+        got = {int(x.get("n")): x for x in (out.get("items") or []) if isinstance(x, dict) and str(x.get("n", "")).isdigit()}
+        for sp, i in todo:
+            new = _clean_item(sp, got[sp["n"]]) if sp["n"] in got else None
+            if new:
+                new["id"] = i["id"]
+                i.clear()
+                i.update(new)
+                fixed.append(new["id"])
+    return fixed
+
+
 def _s(v, n=600) -> str:
     return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
+
+
+def source_ok(t: str, source: str) -> bool:
+    """Câu gốc phải là 1 câu thật: đủ dài, không phải tên dạng bài / chữ giữ chỗ trong khuôn JSON."""
+    words = source.split()
+    low = source.lower().strip(" .<>\"'")
+    if low in TYPES or low.startswith(("for paraphrase", "the full original", "...")):
+        return False
+    return len(words) >= (10 if t == "translate" else 8)
 
 
 def _clean_item(it: dict, x: dict) -> dict | None:
@@ -230,7 +276,7 @@ def _clean_item(it: dict, x: dict) -> dict | None:
             "context": _s(x.get("context"), 900), "idea": _s(x.get("idea"), 400), "hint": _s(x.get("hint"), 300)}
     if it.get("word"):
         item.update(word=it["word"], wordId=it["wordId"], wordVi=it.get("wordVi", ""))
-    if t in ("paraphrase", "upgrade", "translate") and not item["source"]:
+    if t in ("paraphrase", "upgrade", "translate") and not source_ok(t, item["source"]):
         return None
     if t == "combine" and len(item["parts"]) < 2:
         return None
