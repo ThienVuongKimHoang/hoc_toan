@@ -9,3 +9,4 @@ class_docs/
 *.json
 !requirements.txt
 models/
+uploads/
