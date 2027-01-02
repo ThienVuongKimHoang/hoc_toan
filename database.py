@@ -3105,6 +3105,19 @@ def list_speaking_sets(user_id, limit: int = 100) -> list:
              "avgBand": round(float(r["avg_band"]) * 2) / 2 if r["avg_band"] is not None else None} for r in rows]
 
 
+def pron_recent_metrics(user_id, days: int = 30, limit: int = 400) -> list:
+    """Kết quả âm vị (metrics) các lần luyện phát âm gần đây — để thống kê âm hay sai."""
+    with _C() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT a.metrics FROM speaking_answers a JOIN speaking_sets s ON s.id = a.set_id
+                 WHERE s.user_id = %s AND s.mode IN ('pairs', 'ending', 'stress', 'shadow')
+                   AND a.created_at > NOW() - (%s || ' days')::interval
+                 ORDER BY a.created_at DESC LIMIT %s
+            """, (user_id, str(int(days)), limit))
+            return [r[0] for r in cur.fetchall() if r[0]]
+
+
 def recent_speaking_themes(user_id, limit: int = 15) -> list:
     with _C() as conn:
         with conn.cursor() as cur:

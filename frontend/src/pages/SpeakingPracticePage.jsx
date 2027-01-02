@@ -5,6 +5,7 @@ import { blockReload } from '../realtime/reloadGuard.js'
 import MockTest from '../components/speaking/MockTest.jsx'
 import Drill from '../components/speaking/Drill.jsx'
 import Reflex, { REFLEX_MODES } from '../components/speaking/Reflex.jsx'
+import Pronunciation, { PRON_MODES, WeakSounds } from '../components/speaking/Pronunciation.jsx'
 import '../components/writing/writing.css'
 import '../components/speaking/speaking.css'
 
@@ -24,6 +25,17 @@ const REFLEX = [
   ['translate', 'Diễn đạt Việt → Anh', '10 ý tiếng Việt, nói ngay bằng tiếng Anh tự nhiên', '~25 giây'],
   ['pace', 'Đọc to bấm tốc độ', 'Đọc 1 đoạn văn nói, đo từ/phút so với mục tiêu, từ sót, chỗ ngập ngừng', '~30 giây'],
 ]
+// Luyện phát âm
+const PRON = [
+  ['pairs', 'Cặp âm dễ nhầm', 'ship/sheep, think/sink, light/night… nghe chọn rồi tự nói', '~5 giây'],
+  ['ending', 'Âm cuối, -s và -ed', 'Cách đọc đuôi /t/ /d/ /ɪd/, /s/ /z/ /ɪz/; đọc câu, bắt lỗi nuốt âm cuối', '~15 giây'],
+  ['stress', 'Trọng âm từ', 'Từ học thuật nhiều âm tiết: chọn âm tiết nhấn, nghe mẫu, tự nói', '~15 giây'],
+  ['shadow', 'Nhại câu (shadowing)', 'Nghe câu mẫu kiểu Speaking band 7–8, nói lại, chấm từng âm và nhịp', '~15 giây'],
+]
+const Wave = ({ size = 22 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h-2" /></svg>
+)
+const modeInfo = m => REFLEX_MODES[m] || PRON_MODES[m]
 const LEVELS = [['easy', 'Band 5.5–6'], ['medium', 'Band 6.5–7'], ['hard', 'Band 7.5–8']]
 const PACE = [110, 130, 150, 170]
 const Bolt = ({ size = 22 }) => (
@@ -42,8 +54,8 @@ const Chat = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M8 9h8M8 13h5" /></svg>
 )
 
-const setTitle = s => s.mode === 'test' ? 'Thi thử 3 Part' : REFLEX_MODES[s.mode] ? REFLEX_MODES[s.mode].short : `Luyện Part ${s.part}`
-const setDesc = s => REFLEX_MODES[s.mode] ? (s.theme || REFLEX_MODES[s.mode].title)
+const setTitle = s => s.mode === 'test' ? 'Thi thử 3 Part' : modeInfo(s.mode) ? modeInfo(s.mode).short : `Luyện Part ${s.part}`
+const setDesc = s => modeInfo(s.mode) ? (s.theme || modeInfo(s.mode).title)
   : [s.p1Topics?.join(', '), s.theme].filter(Boolean).join(' · ')
 
 export default function SpeakingPracticePage({ onBack }) {
@@ -57,11 +69,20 @@ export default function SpeakingPracticePage({ onBack }) {
   const [rlevel, setRlevel] = useState(() => localStorage.getItem('speaking_reflex_level') || 'medium')
   const [wpm, setWpm] = useState(() => +(localStorage.getItem('speaking_pace_wpm') || 130))
   const [rtopic, setRtopic] = useState('')
+  const [pmode, setPmode] = useState(() => localStorage.getItem('speaking_pron') || 'pairs')
+  const [contrast, setContrast] = useState(() => localStorage.getItem('speaking_pron_contrast') || '')
+  const [ptopic, setPtopic] = useState('')
+  const [pinfo, setPinfo] = useState(null)
+  const [pstats, setPstats] = useState(null)
 
   const reload = useCallback(() => {
     ss.listSets().then(setList).catch(e => { setList([]); setError(e.message) })
   }, [])
   useEffect(() => { reload() }, [reload])
+  useEffect(() => {
+    ss.pronInfo().then(setPinfo).catch(() => setPinfo({ available: false, contrasts: [] }))
+    ss.pronStats().then(setPstats).catch(() => {})
+  }, [open])
   useEffect(() => (busy ? blockReload('speaking-generate') : undefined), [busy])
 
   const create = async (mode) => {
@@ -80,6 +101,17 @@ export default function SpeakingPracticePage({ onBack }) {
     try {
       const s = await ss.createReflex({ mode: rmode, level: rlevel, topicHint: rtopic.trim(), targetWpm: wpm })
       setRtopic(''); setOpen(s.id)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy('')
+    }
+  }
+  const createPron = async (opts) => {
+    setBusy('pron'); setError('')
+    try {
+      const s = await ss.createPron(opts || { mode: pmode, contrast, topicHint: ptopic.trim() })
+      setPtopic(''); setOpen(s.id)
     } catch (e) {
       setError(e.message)
     } finally {
@@ -196,6 +228,48 @@ export default function SpeakingPracticePage({ onBack }) {
           </button>
         </section>
 
+        <section className="sp-card sp-card--pron">
+          <div className="sp-card-head">
+            <span className="sp-card-icon"><Wave /></span>
+            <div>
+              <h2>Luyện phát âm</h2>
+              <p>Chấm theo <b>từng âm</b> (IPA) bằng model nhận âm vị — không "đoán từ" như máy chuyển giọng nói thành chữ,
+                nên bắt được lỗi như /θ/ đọc thành /s/, nuốt âm cuối, thiếu đuôi -s/-ed. Tập trung các âm người Việt hay sai.</p>
+            </div>
+          </div>
+          {pinfo && !pinfo.available && <div className="sp-warn">Bộ chấm phát âm chưa sẵn sàng trên server.</div>}
+          <div className="sp-parts sp-parts--4">
+            {PRON.map(([m, label, desc]) => (
+              <button key={m} type="button" disabled={!!busy} className={`sp-part${pmode === m ? ' on' : ''}`}
+                onClick={() => pick(setPmode, 'speaking_pron')(m)}>
+                <b>{label}</b><small>{desc}</small>
+              </button>
+            ))}
+          </div>
+          {pmode === 'pairs' && pinfo?.contrasts?.length > 0 && (
+            <div className="sp-opts">
+              <span>Cặp âm</span>
+              <button type="button" disabled={!!busy} className={`sp-pill${!contrast ? ' on' : ''}`} onClick={() => pick(setContrast, 'speaking_pron_contrast')('')}>Ngẫu nhiên</button>
+              {pinfo.contrasts.map(c => (
+                <button key={c.key} type="button" disabled={!!busy} title={c.example} className={`sp-pill${contrast === c.key ? ' on' : ''}`}
+                  onClick={() => pick(setContrast, 'speaking_pron_contrast')(c.key)}>{c.label}</button>
+              ))}
+            </div>
+          )}
+          {pmode !== 'pairs' && (
+            <div className="wr-topic">
+              <label htmlFor="sp-ptopic">Chủ đề <span>(không bắt buộc)</span></label>
+              <input id="sp-ptopic" value={ptopic} maxLength={120} disabled={!!busy}
+                placeholder="vd: education, travel, technology… — để trống để AI chọn" onChange={e => setPtopic(e.target.value)} />
+            </div>
+          )}
+          <button className="wr-btn wr-btn--primary" disabled={!!busy || pinfo?.available === false} onClick={() => createPron()}>
+            {busy === 'pron' ? <><Spinner /> Đang soạn bài và thu giọng mẫu… ({PRON.find(x => x[0] === pmode)[3]})</> : `Luyện ${PRON.find(x => x[0] === pmode)[1]}`}
+          </button>
+        </section>
+
+        <WeakSounds stats={pstats} busy={busy} onPractice={createPron} />
+
         {error && <div className="wr-error">{error}</div>}
 
         <section className="wr-history">
@@ -207,10 +281,10 @@ export default function SpeakingPracticePage({ onBack }) {
                   {list.map(s => (
                     <li key={s.id} className="wr-history-item">
                       <button className="wr-history-main" onClick={() => setOpen(s.id)}>
-                        <span className={`wr-tag ${s.mode === 'test' ? 'sp-tag' : REFLEX_MODES[s.mode] ? 'sp-tag--reflex' : 'sp-tag--drill'}`}>{setTitle(s)}</span>
+                        <span className={`wr-tag ${s.mode === 'test' ? 'sp-tag' : REFLEX_MODES[s.mode] ? 'sp-tag--reflex' : PRON_MODES[s.mode] ? 'sp-tag--pron' : 'sp-tag--drill'}`}>{setTitle(s)}</span>
                         <span className="wr-history-text">
                           <strong style={{ textTransform: 'none' }}>{setDesc(s) || 'Speaking'}</strong>
-                          <span>{s.mode === 'pace' ? (s.done ? 'Đã đọc' : 'Chưa đọc') : `${s.done}/${s.qCount} ${s.mode === 'minute' ? 'chủ đề' : 'câu'} đã nói`}</span>
+                          <span>{s.mode === 'pace' ? (s.done ? 'Đã đọc' : 'Chưa đọc') : `${s.done}/${s.qCount} ${s.mode === 'minute' ? 'chủ đề' : PRON_MODES[s.mode] ? 'mục' : 'câu'} đã nói`}</span>
                         </span>
                         <span className="wr-history-meta">
                           {s.band != null ? <BandChip band={s.band} size="sm" />
@@ -245,10 +319,11 @@ function SetView({ id, onClose }) {
           <>
             <header className="sp-set-head">
               <span className="wr-eyebrow">{setTitle(set)}</span>
-              <h1>{REFLEX_MODES[set.mode] ? (set.mode === 'pace' ? set.data.theme : REFLEX_MODES[set.mode].title)
+              <h1>{PRON_MODES[set.mode] ? set.data.theme : REFLEX_MODES[set.mode] ? (set.mode === 'pace' ? set.data.theme : REFLEX_MODES[set.mode].title)
                 : set.data.theme ? set.data.theme.charAt(0).toUpperCase() + set.data.theme.slice(1) : (set.data.p1Topics || []).join(' · ')}</h1>
             </header>
-            {REFLEX_MODES[set.mode] ? <Reflex set={set} onChange={load} />
+            {PRON_MODES[set.mode] ? <Pronunciation set={set} onChange={load} />
+              : REFLEX_MODES[set.mode] ? <Reflex set={set} onChange={load} />
               : set.mode === 'test' ? <MockTest set={set} onChange={load} /> : <Drill set={set} onChange={load} />}
           </>
         )}

@@ -39,7 +39,30 @@ export async function measureSilences(blob) {
   }
 }
 
-export default function Recorder({ limit = 60, autoStart = false, disabled = false, minHint = 0, onDone, onStart, label = 'Bắt đầu nói' }) {
+// WAV 16 kHz mono 16-bit cho bộ chấm phát âm (server không có ffmpeg để giải mã webm/opus).
+export async function toWav16k(blob) {
+  const Ctx = window.AudioContext || window.webkitAudioContext
+  const ctx = new Ctx()
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer())
+  ctx.close()
+  const n = Math.max(1, Math.ceil(buf.duration * 16000))
+  const off = new OfflineAudioContext(1, n, 16000)
+  const src = off.createBufferSource()
+  src.buffer = buf
+  src.connect(off.destination)
+  src.start()
+  const data = (await off.startRendering()).getChannelData(0)
+  const out = new DataView(new ArrayBuffer(44 + data.length * 2))
+  const str = (o, t) => { for (let i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)) }
+  str(0, 'RIFF'); out.setUint32(4, 36 + data.length * 2, true); str(8, 'WAVE'); str(12, 'fmt ')
+  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true)
+  out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true)
+  str(36, 'data'); out.setUint32(40, data.length * 2, true)
+  for (let i = 0; i < data.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, data[i])) * 0x7fff, true)
+  return new Blob([out], { type: 'audio/wav' })
+}
+
+export default function Recorder({ limit = 60, autoStart = false, disabled = false, minHint = 0, onDone, onStart, pcm16k = false, label = 'Bắt đầu nói' }) {
   const [state, setState] = useState('idle')        // idle | rec | busy
   const [sec, setSec] = useState(0)
   const [level, setLevel] = useState(0)
@@ -83,8 +106,13 @@ export default function Recorder({ limit = 60, autoStart = false, disabled = fal
       setState('busy')
       const blob = new Blob(chunks, { type: rec.mimeType || mimeType || 'audio/webm' })
       const { silences } = await measureSilences(blob)
+      let wav = null
+      if (pcm16k) {
+        try { wav = await toWav16k(blob) } catch { setError('Trình duyệt không giải mã được bản ghi — thử Chrome hoặc Edge.') }
+      }
       setState('idle'); setSec(0); setLevel(0)
-      onDone?.(blob, silences, elapsed)
+      if (pcm16k && !wav) return
+      onDone?.(blob, silences, elapsed, wav)
     }
     // thanh âm lượng
     const Ctx = window.AudioContext || window.webkitAudioContext

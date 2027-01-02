@@ -19,15 +19,23 @@ export const createSet = (mode, part, topicHint) =>
 // Luyện phản xạ / tốc độ nói: mode quick | minute | translate | pace
 export const createReflex = ({ mode, level, topicHint, targetWpm }) =>
   call('/api/speaking/reflex', { method: 'POST', body: JSON.stringify({ mode, level, topicHint, targetWpm }) })
+// Luyện phát âm: mode pairs | ending | stress | shadow
+export const pronInfo = () => call('/api/pron/info')
+export const pronStats = () => call('/api/pron/stats')
+export const createPron = ({ mode, contrast, topicHint }) =>
+  call('/api/pron/sets', { method: 'POST', body: JSON.stringify({ mode, contrast, topicHint }) })
+export const savePronQuiz = (id, correct, total, picks) =>
+  call(`/api/pron/sets/${id}/quiz`, { method: 'POST', body: JSON.stringify({ correct, total, picks }) })
 export const finishTest = (id) => call(`/api/speaking/sets/${id}/finish`, { method: 'POST' })
 
 // Nộp 1 câu trả lời: file ghi âm + các đoạn lặng trình duyệt đo được. Server chuyển thành chữ rồi chấm (~10-20 s).
-export function submitAnswer(id, qId, blob, silences) {
+export function submitAnswer(id, qId, blob, silences, wav) {
   const fd = new FormData()
   fd.append('qId', String(qId))
   const ext = blob.type.includes('ogg') ? 'ogg' : blob.type.includes('mp4') ? 'mp4' : 'webm'
   fd.append('audio', blob, `answer.${ext}`)
   fd.append('silences', JSON.stringify(silences || []))
+  if (wav) fd.append('pcm', wav, 'answer.wav')          // luyện phát âm: WAV 16 kHz cho model âm vị
   return call(`/api/speaking/sets/${id}/answer`, { method: 'POST', body: fd })
 }
 

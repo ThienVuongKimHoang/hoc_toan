@@ -31,6 +31,7 @@ services:
       - ./src/output:/app/src/output
       - ./uploads:/app/uploads
       - ./listening_audio:/app/listening_audio
+      - ./models:/app/models:ro          # model chấm phát âm (không có trong git)
     ports:
       # Chỉ mở ra localhost để debug — traffic thật đi qua Nginx (frontend) proxy /api/,
       # tránh lộ backend (docs, headers, IP-ban middleware bị bypass) ra ngoài.

@@ -68,8 +68,11 @@ import vocab_ai
 import writing_practice
 import sentence_practice
 import dictation_practice
+import wave
 import speaking_practice
 import speaking_reflex
+import pronunciation_practice
+import pron_engine
 import reading_practice
 import listening_practice
 import vocab_context
@@ -4106,6 +4109,59 @@ async def speaking_reflex_create(request: Request, caller: dict = Depends(requir
     return _speaking_or_404(caller, db.create_speaking_set(caller["id"], data))
 
 
+# ─── Luyện phát âm (pronunciation_practice.py + pron_engine.py) ─────────────
+# Dùng chung bảng và route của Speaking (xem bộ, audio câu mẫu, nộp bài, nghe lại). Model âm vị nạp lười ở
+# lần chấm đầu (~400 MB RAM), chạy 1 lần 1 request (khoá trong pron_engine).
+PRON_MAX_WAV = 2 * 1024 * 1024           # WAV 16 kHz mono 16-bit: ~65 giây
+
+
+@app.get("/api/pron/info")
+async def pron_info(caller: dict = Depends(require_ielts_beta_user)):
+    return {"available": pron_engine.available(), "contrasts": pronunciation_practice.contrasts()}
+
+
+@app.post("/api/pron/sets")
+async def pron_create(request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    body = await request.json()
+    mode = str(body.get("mode") or "")
+    if mode not in pronunciation_practice.MODES:
+        raise HTTPException(400, "Dạng bài không hợp lệ.")
+    llm = _writing_llm() if mode in ("ending", "stress", "shadow") else None
+    try:
+        data = await run_in_threadpool(pronunciation_practice.generate, llm, mode, str(body.get("contrast") or ""),
+                                       str(body.get("topicHint") or "")[:120])
+    except ValueError as e:
+        raise HTTPException(502, str(e))
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(502, f"Không tạo được bài luyện: {e}")
+    return _speaking_or_404(caller, db.create_speaking_set(caller["id"], data))
+
+
+@app.post("/api/pron/sets/{set_id}/quiz")
+async def pron_quiz(set_id: int, request: Request, caller: dict = Depends(require_ielts_beta_user)):
+    """Lưu kết quả bài nghe chọn / trắc nghiệm (client tự chấm)."""
+    s = db.get_speaking_set(caller["id"], set_id)
+    if not s or s["data"].get("mode") not in pronunciation_practice.MODES:
+        raise HTTPException(404, "Không tìm thấy bài luyện.")
+    body = await request.json()
+    try:
+        correct, total = int(body.get("correct")), int(body.get("total"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Kết quả không hợp lệ.")
+    picks = [str(x)[:10] for x in (body.get("picks") or [])][:50]
+    result = dict(s.get("result") or {})
+    result["quiz"] = {"correct": max(0, correct), "total": max(1, total), "picks": picks}
+    db.set_speaking_result(caller["id"], set_id, result)
+    return _speaking_or_404(caller, set_id)
+
+
+@app.get("/api/pron/stats")
+async def pron_stats(caller: dict = Depends(require_ielts_beta_user)):
+    rows = db.pron_recent_metrics(caller["id"], days=30)
+    return {"top": pronunciation_practice.error_stats(rows), "attempts": len(rows)}
+
+
 @app.get("/api/speaking/sets/{set_id}")
 async def speaking_get(set_id: int, caller: dict = Depends(require_ielts_beta_user)):
     return _speaking_or_404(caller, set_id)
@@ -4131,7 +4187,8 @@ async def speaking_question_audio(set_id: int, q_id: int, caller: dict = Depends
 
 @app.post("/api/speaking/sets/{set_id}/answer")
 async def speaking_answer(set_id: int, qId: int = Form(...), audio: UploadFile = File(...),
-                          silences: str = Form(""), caller: dict = Depends(require_ielts_beta_user)):
+                          silences: str = Form(""), pcm: Optional[UploadFile] = File(None),
+                          caller: dict = Depends(require_ielts_beta_user)):
     s = db.get_speaking_set(caller["id"], set_id)
     if not s:
         raise HTTPException(404, "Không tìm thấy đề Speaking.")
@@ -4144,6 +4201,25 @@ async def speaking_answer(set_id: int, qId: int = Form(...), audio: UploadFile =
     if len(raw) < 2000:
         raise HTTPException(422, "Bản ghi âm trống — kiểm tra lại micro.")
     ext = ".ogg" if "ogg" in (audio.content_type or "") else (".mp4" if "mp4" in (audio.content_type or "") else ".webm")
+    if q["kind"] in pronunciation_practice.KIND_MODE:   # luyện phát âm: chấm âm vị từ WAV 16 kHz trình duyệt gửi kèm
+        if pcm is None:
+            raise HTTPException(400, "Thiếu bản ghi PCM — hãy tải lại trang.")
+        wav = await pcm.read(PRON_MAX_WAV + 1)
+        if len(wav) > PRON_MAX_WAV:
+            raise HTTPException(413, "Bản ghi quá dài.")
+        try:
+            x = pron_engine.read_wav(wav)
+            m, result = await run_in_threadpool(pronunciation_practice.evaluate, s["data"], q, x)
+        except (ValueError, wave.Error) as e:
+            raise HTTPException(422, str(e))
+        except Exception as e:
+            traceback.print_exc()
+            raise HTTPException(502, f"Không chấm được phát âm: {e}")
+        name = f"a{uuid.uuid4().hex}{ext}"
+        path = speaking_practice.answer_audio(s["data"], name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        return db.add_speaking_answer(caller["id"], set_id, qId, m.get("heard", ""), m, result, name)
     try:
         stt = await run_in_threadpool(speaking_practice.transcribe, raw, "answer" + ext)
     except Exception as e:

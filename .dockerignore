@@ -8,3 +8,4 @@ src/output/
 class_docs/
 *.json
 !requirements.txt
+models/

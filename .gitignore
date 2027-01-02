@@ -43,3 +43,6 @@ scripts/data/vocab_cache.json
 
 # Audio bài nghe Listening do AI tạo (volume trên server)
 listening_audio/
+
+# Model chấm phát âm (~340 MB, tạo bằng scripts/build_pron_model.py)
+models/

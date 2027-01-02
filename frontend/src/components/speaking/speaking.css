@@ -227,3 +227,71 @@
 .sp-pace-cap { font-size: 0.86rem; color: var(--wr-sub); }
 .sp-pace-cap .hi { color: #047857; } .sp-pace-cap .mid { color: #B45309; }
 .sp-overall > .wr-btn { align-self: flex-start; }
+
+/* ── Luyện phát âm (Pronunciation.jsx) ── */
+.sp-card--pron { margin-top: 16px; }
+.sp-card--pron .sp-card-icon { background: #E0F2FE; color: #0369A1; }
+.sp-card--pron .sp-part.on { border-color: #0369A1; background: #F0F9FF; }
+.sp-card--pron .sp-part:hover:not(:disabled) { border-color: #7DD3FC; }
+.sp-card--pron .sp-pill.on { border-color: #0369A1; background: #F0F9FF; color: #075985; }
+.sp-tag--pron { background: #E0F2FE; color: #0369A1; }
+.pr-weak { margin-top: 16px; }
+.pr-weak h3 { margin: 0; font-size: 1.05rem; } .pr-weak h3 small { color: var(--wr-sub); font-weight: 500; }
+.pr-weak-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.pr-weak-item { border: 1px solid var(--wr-border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.pr-weak-item b { font-size: 1.05rem; } .pr-weak-n { font-size: 0.78rem; font-weight: 800; color: var(--wr-red); }
+.pr-weak-item small { color: var(--wr-sub); }
+.pr-sm { padding: 4px 10px; font-size: 0.78rem; }
+.pr-play { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pr-big { font-size: 2rem; letter-spacing: .01em; }
+.pr-hidden { color: var(--wr-sub); font-style: italic; font-weight: 600; font-size: 1.05rem; }
+.pr-ipa-line, .pr-ipa { font-family: "Charis SIL", "Doulos SIL", "Lucida Sans Unicode", "Segoe UI", sans-serif; color: #0369A1; }
+.pr-ipa-line { font-size: 0.95rem; line-height: 1.6; }
+.pr-target { color: #0369A1; text-transform: none; font-size: 0.95rem; }
+.pr-dot-ok { color: #047857 !important; } .pr-dot-mid { color: #B45309 !important; } .pr-dot-bad { color: var(--wr-red) !important; }
+.pr-score { display: inline-block; min-width: 30px; text-align: center; font-weight: 800; border-radius: 999px; padding: 2px 8px; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.pr-score.ok { background: #DCFCE7; color: #047857; } .pr-score.mid { background: #FEF3C7; color: #92400E; } .pr-score.bad { background: #FEE2E2; color: #B91C1C; }
+.pr-res-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.pr-bigscore { font-size: 2.2rem; font-weight: 800; line-height: 1; border-radius: 14px; padding: 10px 16px; font-variant-numeric: tabular-nums; }
+.pr-bigscore small { font-size: 0.9rem; color: var(--wr-sub); font-weight: 600; }
+.pr-bigscore.ok { background: #ECFDF5; color: #047857; } .pr-bigscore.mid { background: #FFFBEB; color: #B45309; } .pr-bigscore.bad { background: #FEF2F2; color: #B91C1C; }
+.pr-verdict { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 4px; }
+.pr-verdict .ok { color: #047857; } .pr-verdict .mid { color: #B45309; } .pr-verdict .bad { color: #B91C1C; }
+.pr-sentence { margin: 0; font-size: 1.25rem; line-height: 2.1; }
+.pr-wordwrap { position: relative; display: inline-block; }
+.pr-word { border: none; font: inherit; cursor: pointer; border-radius: 6px; padding: 0 4px; background: transparent; border-bottom: 3px solid transparent; }
+.pr-word.ok { border-bottom-color: #86EFAC; } .pr-word.mid { border-bottom-color: #FCD34D; background: #FFFBEB; }
+.pr-word.bad { border-bottom-color: #F87171; background: #FEF2F2; color: #991B1B; }
+.pr-word.open { outline: 2px solid var(--wr-navy); }
+.pr-pop { position: absolute; z-index: 20; top: 100%; left: 0; margin-top: 6px; width: max-content; max-width: 340px; background: #fff;
+  border: 1px solid var(--wr-border); border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,42,.15); padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; line-height: 1.45; cursor: default; }
+.pr-pop-head { display: flex; gap: 8px; align-items: center; }
+.pr-phones { display: flex; gap: 4px; flex-wrap: wrap; }
+.pr-ph { display: inline-flex; flex-direction: column; align-items: center; border-radius: 8px; padding: 3px 7px; min-width: 24px; border: 1px solid transparent; }
+.pr-ph b { font-family: "Charis SIL", "Doulos SIL", "Lucida Sans Unicode", sans-serif; font-size: 1rem; }
+.pr-ph small { font-size: 0.68rem; }
+.pr-ph.ok { background: #ECFDF5; color: #047857; } .pr-ph.minor { background: #FFFBEB; color: #B45309; } .pr-ph.bad { background: #FEF2F2; color: #B91C1C; }
+.pr-ph.focus { border-color: #0369A1; }
+.pr-tip { color: var(--wr-ink); } .pr-tip b { color: #B91C1C; } .pr-tip.minor b { color: #B45309; }
+.pr-issues { display: flex; flex-direction: column; gap: 6px; }
+.pr-issue { background: #FEF2F2; border-radius: 10px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.pr-issue b { color: #B91C1C; } .pr-issue-w { font-weight: 700; } .pr-issue small { width: 100%; color: var(--wr-ink); line-height: 1.5; }
+.pr-good-msg { margin: 0; background: #ECFDF5; color: #047857; border-radius: 10px; padding: 8px 12px; font-weight: 600; }
+.pr-choices { display: flex; gap: 12px; flex-wrap: wrap; }
+.pr-choice { flex: 1; min-width: 120px; border: 2px solid var(--wr-border); background: #fff; border-radius: 14px; padding: 14px; font: inherit;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--wr-ink); }
+.pr-choice b { font-size: 1.4rem; } .pr-choice small { color: #0369A1; }
+.pr-choice:hover:not(:disabled) { border-color: #7DD3FC; }
+.pr-choice.right { border-color: #10B981; background: #ECFDF5; } .pr-choice.wrong { border-color: #EF4444; background: #FEF2F2; }
+.pr-choice:disabled { cursor: default; }
+.pr-quiz-done { align-items: flex-start; } .pr-quiz-done p { margin: 0; }
+.pr-quiz-row { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; }
+.pr-rule { margin: 0; font-size: 0.88rem; color: var(--wr-sub); line-height: 1.55; }
+.pr-stress { display: flex; flex-direction: column; gap: 10px; }
+.pr-sylls { display: flex; gap: 6px; flex-wrap: wrap; }
+.pr-syll { border: 2px solid var(--wr-border); background: #fff; border-radius: 12px; padding: 10px 16px; font: inherit; font-size: 1.4rem;
+  font-weight: 700; cursor: pointer; color: var(--wr-ink); }
+.pr-syll:hover:not(:disabled) { border-color: #7DD3FC; }
+.pr-syll.right { border-color: #10B981; background: #ECFDF5; color: #047857; } .pr-syll.wrong { border-color: #EF4444; background: #FEF2F2; }
+.pr-syll:disabled { cursor: default; }
